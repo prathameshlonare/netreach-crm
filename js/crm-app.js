@@ -37,6 +37,7 @@ function App() {
   var draftTemplateId = S(null);
   var showQuickAssets = S(false);
   var showShortcuts = S(false);
+  var showProfileForm = S(false);
 
   E(function () { ss("contacts", contacts[0]) }, [contacts[0]]);
   E(function () { ss("targets", targets[0]) }, [targets[0]]);
@@ -222,8 +223,12 @@ function App() {
           h("span", null, "Shortcuts"),
           h("span", { className: "ml-auto text-[10px] text-surface-600 font-mono" }, "?")),
 
-        // Profile
-        h("div", { className: "pt-3 border-t border-surface-800/60" },
+        // Profile (click opens the profile form)
+        h("div", {
+          className: "pt-3 border-t border-surface-800/60 cursor-pointer",
+          title: "Edit profile",
+          onClick: function () { showProfileForm[1](true) }
+        },
           h("div", { className: "text-xs font-medium text-slate-300" }, PROFILE.name),
           h("div", { className: "text-[10px] text-slate-500 font-mono mt-0.5" }, profileGradYear() ? ("Class of " + profileGradYear()) : (PROFILE.targetRoles || ""))))),
 
@@ -285,6 +290,7 @@ function App() {
           targets: targets[0],
           onOpenDraft: function (c, tplId) { draftContact[1](c); draftTemplateId[1](tplId || null) },
           onOpenDossier: function (c) { dossierContact[1](c) },
+          onEditProfile: function () { showProfileForm[1](true) },
           setTab: switchTab
         }) :
           tab[0] === "pipeline" ? h(PipelineBoardView, {
@@ -359,6 +365,11 @@ function App() {
         }))),
 
     // ---- Modals ----
+    showProfileForm[0] ? h(ProfileFormModal, {
+      onClose: function () { showProfileForm[1](false) },
+      showToast: showToast
+    }) : null,
+
     showQuickAssets[0] ? h(QuickAssetsModal, {
       onClose: function () { showQuickAssets[1](false) },
       showToast: showToast

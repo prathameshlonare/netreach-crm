@@ -4,7 +4,12 @@ function DashboardView(props) {
   var targets = props.targets;
   var onOpenDraft = props.onOpenDraft;
   var onOpenDossier = props.onOpenDossier;
+  var onEditProfile = props.onEditProfile;
   var setTab = props.setTab;
+
+  var obDismissed = S((function () {
+    try { return localStorage.getItem("crm_onboarding_dismissed") === "1"; } catch (e) { return false; }
+  })());
 
   var stats = M(function () {
     var total = contacts.length;
@@ -52,6 +57,63 @@ function DashboardView(props) {
   }, [contacts]);
 
   return h("div", { className: "p-6 max-w-[1400px] mx-auto space-y-5" },
+    // Getting-started onboarding card. Shown until profile is filled,
+    // one contact exists, and no contact needs review. Dismissible,
+    // stored in localStorage only, reopenable while contacts are zero.
+    (function () {
+      var step1 = !!(PROFILE && PROFILE.name && PROFILE.name !== "Your Name");
+      var step2 = contacts.length > 0;
+      var reviewN = contacts.filter(isReviewNeeded).length;
+      var step3 = step2 && reviewN === 0;
+      if (step1 && step2 && step3) return null;
+      if (obDismissed[0]) {
+        return contacts.length === 0 ? h("button", {
+          className: "text-[11px] text-brand-400 hover:text-brand-300 font-medium",
+          onClick: function () {
+            try { localStorage.removeItem("crm_onboarding_dismissed"); } catch (e) {}
+            obDismissed[1](false);
+          }
+        }, "Getting started") : null;
+      }
+      function stepRow(done, title, body, action) {
+        return h("div", { className: "flex gap-3 items-start" },
+          h("span", { className: "mt-0.5 text-sm font-mono " + (done ? "text-emerald-400" : "text-slate-500") }, done ? "✓" : "○"),
+          h("div", { className: "flex-1 min-w-0" },
+            h("div", { className: "text-xs font-semibold text-slate-100" }, title),
+            h("div", { className: "text-[11px] text-slate-400 leading-snug mt-0.5" }, body)),
+          action || null);
+      }
+      return h("div", { className: "card border-brand-600/40 p-4" },
+        h("div", { className: "flex items-center justify-between mb-3" },
+          h("div", null,
+            h("div", { className: "text-sm font-semibold text-white" }, "Getting started"),
+            h("p", { className: "text-[11px] text-slate-500 mt-0.5" }, "Four steps to your first networking session. This card hides itself as each step completes.")),
+          h("button", {
+            className: "text-[11px] text-slate-500 hover:text-slate-300 font-medium shrink-0",
+            onClick: function () {
+              try { localStorage.setItem("crm_onboarding_dismissed", "1"); } catch (e) {}
+              obDismissed[1](true);
+            }
+          }, "Dismiss")),
+        h("div", { className: "space-y-3" },
+          stepRow(step1, "Add your details",
+            step1 ? (PROFILE.name + (profileGradYear() ? " · Class of " + profileGradYear() : "") + " · Edit anytime from the sidebar profile.")
+                  : "Name, graduation year, target roles, skills, and project bullets feed every draft. Takes about 2 minutes.",
+            h("button", {
+              className: "px-3 py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-xs font-medium shrink-0",
+              onClick: function () { if (onEditProfile) onEditProfile(); }
+            }, step1 ? "Edit profile" : "Add your details")),
+          stepRow(step2, "Add your first contacts",
+            "Recommended: open a LinkedIn profile, click the CRM pill, correct job title and company, hit Sync. Or import from the connections page after scrolling to load cards. Or use Add Contact in the CRM."),
+          h("details", { className: "text-[11px] text-slate-400 pl-7" },
+            h("summary", { className: "cursor-pointer text-brand-400 font-medium" }, "Extension install help"),
+            h("div", { className: "mt-1 leading-snug" }, "1. Start the server: node server.js. 2. In Firefox open about:debugging, This Firefox, Load Temporary Add-on, pick extension/manifest.json from this folder. 3. Open any LinkedIn tab and confirm the CRM pill appears in the corner.")),
+          stepRow(step3, "Clean up guesses",
+            "Open Directory and use the Needs review filter. Fix blank role or company." + (step2 && reviewN > 0 ? " " + reviewN + " need review now." : "")),
+          stepRow(false, "Start today's networking",
+            "Open this folder in your AI tool and say: let's start today's networking. Or hit Draft on any contact. Cap 5 messages a day, one follow-up bump after 5 silent days.")));
+    })(),
+
     // Header
     h("div", { className: "flex items-end justify-between" },
       h("div", null,
@@ -348,6 +410,8 @@ function PipelineBoardView(props) {
   }, [contacts, filterSearch[0], filterTier[0]]);
 
   return h("div", { className: "p-6 h-full flex flex-col" },
+    contacts.length === 0 ? h("div", { className: "mb-4 text-xs text-slate-400 border border-surface-700 rounded-lg px-3 py-2" }, "No contacts yet. Sync a LinkedIn profile with the extension pill, or use Add Contact.") : null,
+
     // Controls
     h("div", { className: "flex items-center gap-3 mb-4 flex-wrap" },
       h("div", { className: "relative flex-1 min-w-[200px] max-w-md" },
@@ -678,6 +742,8 @@ function ContactsDirectoryView(props) {
   ];
 
   return h("div", { className: "p-6 max-w-[1400px] mx-auto space-y-4" },
+    contacts.length === 0 ? h("div", { className: "text-xs text-slate-400 border border-surface-700 rounded-lg px-3 py-2" }, "No contacts yet. Sync a LinkedIn profile with the extension pill, or use Add Contact. After importing, use the Needs review filter here to fix blank role or company.") : null,
+
     // Consolidated Single-Rail Filter Card
     h("div", { className: "card p-3 space-y-2.5" },
       // Top Rail: Search + Primary Persona Tabs + View Switcher + Live Count

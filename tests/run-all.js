@@ -10,6 +10,7 @@ const files = [
   'classify-test.js',   // classifier table + both company sanitizers agreeing
   'detect-test.js',     // profile headline detection and the honest empty prefill
   'boundary-test.js',   // import/sync validation at the server boundary
+  'profile-test.js',    // profile form save: contacts preserved, broken file refused
   'flow-test.js',       // Sankey flow layout, ribbons, and KPI metric projections
   'views-test.js',      // needs-review queue predicate and rendered control
   'modal-test.js',      // the three send-time guards in the composer

@@ -20,6 +20,7 @@ tell green from red without parsing output.
 | `classify-test.js` | The intake classification table (hr/senior/peer/ambiguous/aspiring, tier, target flag), the company sanitizer, and a drift check that `content.js sanitizeCompany()` and `server.js cleanCompany()` produce identical output. |
 | `detect-test.js` | `detectProfileIdentity()`: title parsing, the `og:description` fallback, rejection of bios and multi-line metas, and the honest "Nothing detected" prefill. |
 | `boundary-test.js` | `/api/contacts/import` and `/api/contacts/sync-profile`: name validation, legal-suffix stripping, tier clamping, the `needsReview` rule, and the `checked` / `confirmed` / `guessed` trust rules. |
+| `profile-test.js` | `POST /api/profile`: creates `personal-data.js` from nothing, preserves contacts/targets across a save, refuses to overwrite a file that fails to parse, and enforces validation caps. |
 | `views-test.js` | `isReviewNeeded()` against the real state file, plus a render of `ContactsDirectoryView` confirming the "Needs review (N)" control exists. |
 | `modal-test.js` | The three send-time guards in the composer: role-not-verified, the lost company name, and the clickable verify badge. |
 | `intake-test.js` | The intake modal in a real DOM: tier selector precedence, per-row selection, and the two-step staged import. |

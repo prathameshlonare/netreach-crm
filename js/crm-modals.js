@@ -92,6 +92,162 @@ function QuickAssetsModal(props) {
       })));
 }
 
+// --- PROFILE FORM MODAL ---
+// Edits PROFILE (name, roles, projects). Save posts to POST /api/profile,
+// which regenerates js/personal-data.js on the server while preserving
+// the contacts/targets arrays. Reload after save so PROFILE refreshes.
+function ProfileFormModal(props) {
+  var onClose = props.onClose;
+  var showToast = props.showToast || function () {};
+  var dialogRef = U(null);
+
+  E(function () {
+    var el = dialogRef.current;
+    if (el && !el.open) {
+      try { el.showModal(); } catch (e) {}
+    }
+  }, []);
+
+  var fName = S(PROFILE.name || "");
+  var fGradYear = S(PROFILE.graduationYear || "");
+  var fEducation = S(PROFILE.education || "");
+  var fLocation = S(PROFILE.location || "");
+  var fTargetRoles = S(PROFILE.targetRoles || "");
+  var fCoreSkills = S(PROFILE.coreSkills || "");
+  var fEmail = S(PROFILE.email || "");
+  var fPhone = S(PROFILE.phone || "");
+  var fLinkedin = S(PROFILE.linkedin || "");
+  var fGithub = S(PROFILE.github || "");
+  var fPortfolio = S(PROFILE.portfolio || "");
+  var fResumeName = S(PROFILE.resumeFileName || "");
+  var fResumeUrl = S(PROFILE.resumeUrl || "");
+
+  var initialProjects = (PROFILE.projects || []).map(function (p) {
+    return { name: p.name || "", highlights: p.highlights || "" };
+  });
+  if (!initialProjects.length) initialProjects = [{ name: "", highlights: "" }];
+  var fProjects = S(initialProjects);
+
+  function setProject(i, key, val) {
+    var next = fProjects[0].slice();
+    var row = { name: next[i].name, highlights: next[i].highlights };
+    row[key] = val;
+    next[i] = row;
+    fProjects[1](next);
+  }
+
+  function handleSave() {
+    var profile = {
+      name: fName[0], graduationYear: fGradYear[0], education: fEducation[0],
+      location: fLocation[0], targetRoles: fTargetRoles[0], coreSkills: fCoreSkills[0],
+      email: fEmail[0], phone: fPhone[0], linkedin: fLinkedin[0], github: fGithub[0],
+      portfolio: fPortfolio[0], resumeFileName: fResumeName[0], resumeUrl: fResumeUrl[0],
+      projects: fProjects[0]
+    };
+    fetch('/api/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ profile: profile })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (data && data.ok) {
+        showToast("Profile saved");
+        onClose();
+        try { window.location.reload(); } catch (e) {}
+      } else {
+        showToast("Save failed: " + ((data && data.error) || "unknown error"));
+      }
+    }).catch(function () {
+      showToast("Save failed: server unreachable. Is node server.js running?");
+    });
+  }
+
+  var inputCls = "w-full px-2.5 py-2 text-xs bg-surface-950 border border-surface-700/80 rounded-lg text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-brand-500";
+
+  function renderField(label, state, placeholder) {
+    return h("div", null,
+      h("label", { className: "block text-[10px] font-semibold text-slate-400 mb-1 uppercase tracking-wide" }, label),
+      h("input", {
+        type: "text", value: state[0], placeholder: placeholder || "",
+        onChange: function (e) { state[1](e.target.value) },
+        className: inputCls
+      }));
+  }
+
+  return h("dialog", {
+    ref: dialogRef,
+    className: "bg-surface-900 border border-surface-700/80 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 text-slate-200 backdrop:bg-black/75 backdrop:backdrop-blur-sm modal-enter m-auto",
+    onCancel: function (e) { e.preventDefault(); onClose(); },
+    onClick: function (e) { if (e.target === e.currentTarget) onClose(); }
+  },
+    h("div", { className: "flex items-start justify-between" },
+      h("div", null,
+        h("h3", { className: "font-bold text-white text-base" }, "Your Profile"),
+        h("p", { className: "text-xs text-slate-400 mt-0.5" }, "Saved to js/personal-data.js on this machine. Drafts and templates read from here.")),
+      h("button", { type: "button", className: "text-slate-400 hover:text-white p-1", onClick: onClose },
+        h(Icon, { name: "x", className: "w-4 h-4" }))),
+    h("div", { className: "space-y-3 max-h-[65vh] overflow-y-auto pr-1" },
+      h("div", { className: "grid grid-cols-2 gap-3" },
+        renderField("Name", fName, "Your full name"),
+        renderField("Graduation Year", fGradYear, "e.g. 2026")),
+      h("div", { className: "grid grid-cols-2 gap-3" },
+        renderField("Education", fEducation, "Degree, University"),
+        renderField("Location", fLocation, "City (open to relocate)")),
+      renderField("Target Roles", fTargetRoles, "First role is featured in drafts, e.g. DevOps Engineer / Cloud Support"),
+      renderField("Core Skills", fCoreSkills, "Comma separated skills"),
+      h("div", { className: "grid grid-cols-2 gap-3" },
+        renderField("Email", fEmail, "you@example.com"),
+        renderField("Phone", fPhone, "Optional")),
+      h("div", { className: "grid grid-cols-2 gap-3" },
+        renderField("LinkedIn URL", fLinkedin, "https://www.linkedin.com/in/you"),
+        renderField("GitHub URL", fGithub, "https://github.com/you")),
+      h("div", { className: "grid grid-cols-2 gap-3" },
+        renderField("Portfolio URL", fPortfolio, "Optional"),
+        renderField("Resume File Name", fResumeName, "resume.pdf")),
+      renderField("Resume URL", fResumeUrl, "Optional, never sent in touch 1"),
+      h("div", null,
+        h("div", { className: "text-[10px] font-semibold text-slate-400 mb-1 uppercase tracking-wide" }, "Projects"),
+        h("p", { className: "text-[11px] text-slate-500 mb-2" }, "First project is featured in draft templates. One real number per highlight beats adjectives."),
+        h("div", { className: "space-y-2" },
+          fProjects[0].map(function (p, i) {
+            return h("div", { key: i, className: "flex gap-2 items-start" },
+              h("input", {
+                type: "text", value: p.name, placeholder: "Project name",
+                onChange: function (e) { setProject(i, "name", e.target.value) },
+                className: inputCls + " w-1/3 shrink-0"
+              }),
+              h("input", {
+                type: "text", value: p.highlights, placeholder: "Highlights with a real number, e.g. 500+ users, <0.1% errors",
+                onChange: function (e) { setProject(i, "highlights", e.target.value) },
+                className: inputCls + " flex-1"
+              }),
+              fProjects[0].length > 1 ? h("button", {
+                type: "button",
+                className: "px-2 py-2 text-[11px] text-slate-400 hover:text-red-300 shrink-0",
+                onClick: function () {
+                  var next = fProjects[0].slice();
+                  next.splice(i, 1);
+                  fProjects[1](next);
+                }
+              }, "Remove") : null);
+          })),
+        h("button", {
+          type: "button",
+          className: "mt-2 text-[11px] text-brand-400 hover:text-brand-300 font-medium",
+          onClick: function () { fProjects[1](fProjects[0].concat([{ name: "", highlights: "" }])); }
+        }, "+ Add project"))),
+    h("div", { className: "flex items-center justify-end gap-2 pt-2 border-t border-surface-800" },
+      h("button", {
+        type: "button",
+        className: "px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-800 hover:bg-surface-700 text-slate-300",
+        onClick: onClose
+      }, "Cancel"),
+      h("button", {
+        type: "button",
+        className: "px-4 py-1.5 rounded-lg text-xs font-medium bg-brand-600 hover:bg-brand-500 text-white",
+        onClick: handleSave
+      }, "Save Profile")));
+}
+
 // --- KEYBOARD SHORTCUTS MODAL ---
 function ShortcutsModal(props) {
   var onClose = props.onClose;

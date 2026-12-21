@@ -9,7 +9,7 @@ const state = JSON.parse(fs.readFileSync(path.join(ROOT, 'NETWORKING-STATE.json'
 let api;
 try {
   api = loadChain(['js/crm-data.js', 'js/crm-icons.js', 'js/crm-views.js'],
-    '{ ContactsDirectoryView, PipelineBoardView, isReviewNeeded }');
+    '{ ContactsDirectoryView, PipelineBoardView, DashboardView, isReviewNeeded }');
 } catch (e) {
   check('crm-views.js loads in the sandbox', false, e.message);
   finish('views-test');
@@ -78,5 +78,53 @@ const boardTree = walkTree(board);
 const marks = boardTree.strings.filter(s => s === 'Needs review');
 check('incomplete card is marked', marks.length === 1, 'marks=' + marks.length);
 check('complete card is not marked', marks.length === 1);
+
+section('Onboarding card (empty CRM teaches instead of showing zeros)');
+function dashProps(contacts) {
+  return {
+    contacts: contacts, targets: [],
+    onOpenDraft: function () {}, onOpenDossier: function () {},
+    onEditProfile: function () {}, setTab: function () {}
+  };
+}
+let dash0 = null, dashErr = null;
+try { dash0 = api.DashboardView(dashProps([])); } catch (e) { dashErr = e; }
+const dash0Tree = dash0 ? walkTree(dash0) : { strings: [] };
+check('dashboard renders with zero contacts', !dashErr, dashErr ? dashErr.message : '');
+check('card shows the Add your details step', dash0Tree.strings.some(s => s.indexOf('Add your details') !== -1));
+check('card points at the CRM pill path', dash0Tree.strings.some(s => s.indexOf('CRM pill') !== -1));
+check('no step ticked yet when empty', dash0Tree.strings.indexOf('✓') === -1 && dash0Tree.strings.indexOf('○') !== -1);
+
+let dash1 = null;
+try {
+  dash1 = api.DashboardView(dashProps([
+    { id: 1, name: 'Clean Person', role: 'SRE', company: 'Infosys', tier: 3,
+      status: 'not_contacted', needsReview: false, history: [] }
+  ]));
+} catch (e) { dash1 = null; }
+const dash1Tree = dash1 ? walkTree(dash1) : { strings: [] };
+check('steps 2-3 tick with one clean contact', dash1Tree.strings.indexOf('✓') !== -1);
+
+section('Empty states in Pipeline and Directory');
+let pipe0 = null;
+try {
+  pipe0 = api.PipelineBoardView({
+    contacts: [], setContacts: function () {}, targets: [],
+    onOpenDraft: function () {}, onOpenDossier: function () {}, showToast: function () {}
+  });
+} catch (e) { pipe0 = null; }
+check('pipeline explains the empty state',
+  !!pipe0 && walkTree(pipe0).strings.some(s => s.indexOf('No contacts yet') !== -1));
+
+let dir0 = null;
+try {
+  dir0 = api.ContactsDirectoryView({
+    contacts: [], targets: [],
+    onOpenDraft: function () {}, onOpenDossier: function () {}, onAddNew: function () {},
+    onBulkStatus: function () {}, setContacts: function () {}, showToast: function () {}
+  });
+} catch (e) { dir0 = null; }
+check('directory explains the empty state',
+  !!dir0 && walkTree(dir0).strings.some(s => s.indexOf('No contacts yet') !== -1));
 
 finish('views-test');

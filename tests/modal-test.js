@@ -9,7 +9,7 @@ const state = JSON.parse(fs.readFileSync(path.join(ROOT, 'NETWORKING-STATE.json'
 let api;
 try {
   api = loadChain(['js/crm-data.js', 'js/crm-icons.js', 'js/crm-modals.js'],
-    '{ OutreachDraftModal, window }');
+    '{ OutreachDraftModal, ProfileFormModal, window }');
 } catch (e) {
   check('crm-modals.js loads in the sandbox', false, e.message);
   finish('modal-test');
@@ -277,5 +277,13 @@ check('Generate Outreach Draft saves edits and passes edited contact', e2eSaved.
 // Delete button present in dossier footer for existing contact
 const delContactBtn = t3.nodes.find(n => n.type === 'button' && n.children && n.children.indexOf('Delete') !== -1);
 check('Delete button shown in dossier footer for saved contact', !!delContactBtn);
+
+section('ProfileFormModal renders profile + project rows');
+const pfOut = api.ProfileFormModal({ onClose: function () {}, showToast: function () {} });
+const pfTree = walkTree(pfOut);
+const pfHas = s => pfTree.strings.some(x => x.indexOf(s) !== -1);
+check('form title renders', pfHas('Your Profile'));
+check('save button renders', pfHas('Save Profile'));
+check('project row seeded from PROFILE.projects', pfHas('Portfolio Project'));
 
 finish('modal-test');

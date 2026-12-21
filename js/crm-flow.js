@@ -788,6 +788,8 @@ function PipelineFlowView(props) {
         background: '#08090c'
       } : {}
     },
+      contacts.length === 0 ? h('div', { className: 'px-6 py-3 text-xs text-slate-400 border-b border-surface-800/80' }, 'Nothing in motion yet. Message a contact from the dashboard draft button to start the flow.') : null,
+
       // ── KPI Summary Cards Bar ─────────────────────────────────────────
       h('div', { className: 'px-6 pt-5 pb-3 border-b border-surface-800/80 bg-surface-950/60 flex flex-wrap items-center justify-between gap-4 shrink-0' },
         h('div', { className: 'flex flex-wrap items-center gap-3' },

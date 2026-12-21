@@ -1,6 +1,8 @@
 NETWORKING-STATE.json
 NETWORKING-STATE.backup*.json
 js/personal-data.js
+js/personal-data.backup.js
+js/.personal-data.tmp.js
 parser-fixtures/last-fetched.html
 parser-fixtures/(1)*/
 *.xpi
