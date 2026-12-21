@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { ROOT, check, section, finish } = require('./helpers');
 
-const src = fs.readFileSync(path.join(ROOT, 'extension', 'content.js'), 'utf8');
+const src = fs.readFileSync(path.join(ROOT, 'extension', 'content.js'), 'utf8').replace(/\r\n/g, '\n');
 
 function slice(from, to) {
   const a = src.indexOf(from);
