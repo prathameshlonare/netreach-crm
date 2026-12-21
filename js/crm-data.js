@@ -14,7 +14,9 @@ var DEFAULT_PROFILE = {
   portfolio: "",
   resumeFileName: "resume.pdf",
   resumeUrl: "",
-  education: "College Graduate (2026)",
+  education: "Degree, University (Year)",
+  graduationYear: "",
+  location: "",
   targetRoles: "Software / Cloud / DevOps Engineer",
   coreSkills: "Git, Linux, Python, Docker, CI/CD",
   projects: [
@@ -31,6 +33,30 @@ var _persTargets = (typeof PERSONAL_TARGETS !== "undefined" && Array.isArray(PER
 
 // Use personal profile if defined in personal-data.js, else fallback to default blueprint
 var PROFILE = _persProfile || DEFAULT_PROFILE;
+
+// Dynamic profile helpers. Templates read these instead of hardcoding
+// any one person's projects, graduation year, or target roles. The local
+// personal-data.js supplies the real values; the example file supplies
+// placeholders shaped the same way.
+function profileGradYear() {
+  if (PROFILE.graduationYear) return String(PROFILE.graduationYear);
+  var years = String(PROFILE.education || "").match(/\d{4}/g);
+  return years ? years[years.length - 1] : "";
+}
+
+function profileIntro() {
+  var year = profileGradYear();
+  // First listed role only. A full slash list pushes touch-1 drafts
+  // past the 65-word limit once the project sentence is included.
+  var roles = String(PROFILE.targetRoles || "entry-level tech").split("/")[0].trim() || "entry-level tech";
+  return (year ? year + " graduate" : "recent graduate") + " targeting " + roles + " roles";
+}
+
+function profileProjectSentence() {
+  var p = (PROFILE.projects || [])[0];
+  if (p && p.highlights) return "I built " + (p.name || "a hands-on project") + ": " + p.highlights + ".";
+  return "I build hands-on projects with Git, Linux, Docker, and CI/CD.";
+}
 
 // Initial Contacts & Targets are loaded authoritatively from NETWORKING-STATE.json via API
 var INITIAL_CONTACTS = [];
@@ -66,11 +92,9 @@ var DEFAULT_TEMPLATES = [
       var co = c.company || (t && t.company);
       var name = (c.name || "there").split(" ")[0];
       var myName = PROFILE.name || "there";
-      var resume = PROFILE.resumeUrl || PROFILE.resumeFileName || "";
-      var portfolio = PROFILE.portfolio ? ("\nPortfolio: " + PROFILE.portfolio) : "";
-      var ask = co ? ("Are there any upcoming fresher or intern cloud engineering openings at " + co + "? If so, I would appreciate the chance to apply.") : "Are there any upcoming fresher or intern cloud engineering openings on your team? If so, I would appreciate the chance to apply.";
+      var ask = co ? ("Any fresher or intern openings coming up at " + co + "? I would value a chance to apply.") : "Any fresher or intern openings coming up on your team? I would value a chance to apply.";
 
-      return "Hi " + name + ",\n\nI am " + myName + ", graduating in 2026 and targeting entry-level Cloud / DevOps roles.\n\nI recently built a serverless voting platform on AWS (Lambda, DynamoDB, API Gateway) that supported 500+ active users with a <0.1% error rate.\n\n" + ask + "\n\nResume: " + resume + portfolio + "\n\nThank you,\n" + myName;
+      return "Hi " + name + ",\n\nI am " + myName + ", a " + profileIntro() + ". " + profileProjectSentence() + "\n\n" + ask + "\n\nHappy to share my 1-page resume if useful.\n\nThank you,\n" + myName;
     }
   },
   {
@@ -83,11 +107,9 @@ var DEFAULT_TEMPLATES = [
       var co = c.company || (t && t.company);
       var name = (c.name || "there").split(" ")[0];
       var myFirst = (PROFILE.name || "there").split(" ")[0];
-      var portfolio = PROFILE.portfolio ? ("\nPortfolio: " + PROFILE.portfolio) : "";
-      var teamPhrase = co ? ("on the engineering team at " + co) : "in cloud infrastructure";
-      var hirePhrase = co ? ("or does " + co + " hire primarily through campus drives?") : "or does your company hire primarily through campus drives?";
+      var teamPhrase = co ? ("on the engineering team at " + co) : "in your field";
 
-      return "Hi " + name + ",\n\nI am " + myFirst + ", an aspiring cloud engineer graduating in 2026. I build hands-on infrastructure projects with AWS, Terraform, and Docker.\n\nI noticed your work " + teamPhrase + ". Does your team bring on fresher or intern engineers, " + hirePhrase + portfolio + "\n\nThanks for your time,\n" + myFirst;
+      return "Hi " + name + ",\n\nI am " + myFirst + ", a " + profileIntro() + ". " + profileProjectSentence() + "\n\nI noticed your work " + teamPhrase + ". Does your team take on fresher or intern engineers, or mainly hire through campus drives?\n\nThanks for your time,\n" + myFirst;
     }
   },
   {
@@ -99,9 +121,8 @@ var DEFAULT_TEMPLATES = [
     render: function (c, t) {
       var name = (c.name || "there").split(" ")[0];
       var myFirst = (PROFILE.name || "there").split(" ")[0];
-      var resume = PROFILE.resumeUrl || PROFILE.resumeFileName || "";
 
-      return "Hi " + name + ",\n\nI am " + myFirst + ", an engineering student preparing for entry-level DevOps and Cloud Support roles.\n\nI built a serverless voting platform on AWS (6 Lambdas, DynamoDB, API Gateway) handling 500+ active users, and a 20-microservice accommodation backend automated with CloudFormation.\n\nIf you have 2 minutes, would you be open to taking a look at my resume to see if the project depth reads clearly from a senior engineer's perspective?\n\nResume: " + resume + "\n\nNo worries if you are tight on time.\n\nBest,\n" + myFirst;
+      return "Hi " + name + ",\n\nI am " + myFirst + ", a " + profileIntro() + ". " + profileProjectSentence() + "\n\nIf you have 2 minutes, would you give my resume a gut-check from a senior perspective?\n\nNo worries if you are busy.\n\nBest,\n" + myFirst;
     }
   },
   {
@@ -113,9 +134,8 @@ var DEFAULT_TEMPLATES = [
     render: function (c, t) {
       var name = (c.name || "there").split(" ")[0];
       var myFirst = (PROFILE.name || "there").split(" ")[0];
-      var resume = PROFILE.resumeUrl || PROFILE.resumeFileName || "";
 
-      return "Hi " + name + ",\n\nI am " + myFirst + ", graduating in 2026 and preparing for entry-level cloud and DevOps roles.\n\nWould you be open to giving a quick 2-minute glance at my resume from a recruiter screening perspective? I want to make sure my AWS project metrics and technical foundation read clearly.\n\nResume: " + resume + "\n\nNo pressure at all, and thank you for your time.\n\nBest,\n" + myFirst;
+      return "Hi " + name + ",\n\nI am " + myFirst + ", a " + profileIntro() + ". " + profileProjectSentence() + "\n\nWould you give my resume a 2-minute screening glance? I want the project depth to read clearly. Happy to share it if useful.\n\nThank you,\n" + myFirst;
     }
   },
   {
@@ -128,11 +148,9 @@ var DEFAULT_TEMPLATES = [
       var co = c.company || (t && t.company);
       var name = (c.name || "there").split(" ")[0];
       var myName = PROFILE.name || "there";
-      var resume = PROFILE.resumeUrl || PROFILE.resumeFileName || "";
-      var portfolio = PROFILE.portfolio ? ("\nPortfolio: " + PROFILE.portfolio) : "";
-      var ask = co ? ("Does " + co + " have any upcoming fresher or intern openings on your cloud teams?") : "Does your team have any upcoming fresher or intern openings on your cloud teams?";
+      var ask = co ? ("Does " + co + " have upcoming fresher or intern openings on its teams?") : "Does your team have upcoming fresher or intern openings?";
 
-      return "Hi " + name + ",\n\nI am " + myName + ", graduating in 2026 and targeting junior Cloud / DevOps engineering roles.\n\nI have built production-style projects on AWS, including a serverless voting platform (6 Lambdas, DynamoDB) handling 500+ active users with <0.1% error rate.\n\n" + ask + " If you have 2 minutes, I would also welcome any quick feedback on my profile.\n\nResume: " + resume + portfolio + "\n\nThank you,\n" + myName;
+      return "Hi " + name + ",\n\nI am " + myName + ", a " + profileIntro() + ". " + profileProjectSentence() + "\n\n" + ask + " Happy to share my resume if useful, and any feedback is welcome.\n\nThank you,\n" + myName;
     }
   },
   {

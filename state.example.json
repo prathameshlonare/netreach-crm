@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "lastSessionDate": "",
+  "dailyMessageCap": 5,
+  "followUpAfterDays": 5,
+  "stats": {
+    "totalConnections": 0,
+    "totalContacts": 0,
+    "totalMessaged": 0,
+    "totalReplied": 0,
+    "totalClosed": 0,
+    "responseRate": 0
+  },
+  "dailyLog": {},
+  "contacts": [],
+  "targets": [],
+  "pendingOutreach": [],
+  "followUpQueue": [],
+  "todayMessageCount": 0
+}

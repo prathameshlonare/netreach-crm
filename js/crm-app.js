@@ -225,7 +225,7 @@ function App() {
         // Profile
         h("div", { className: "pt-3 border-t border-surface-800/60" },
           h("div", { className: "text-xs font-medium text-slate-300" }, PROFILE.name),
-          h("div", { className: "text-[10px] text-slate-500 font-mono mt-0.5" }, "B.Tech CSE '26")))),
+          h("div", { className: "text-[10px] text-slate-500 font-mono mt-0.5" }, profileGradYear() ? ("Class of " + profileGradYear()) : (PROFILE.targetRoles || ""))))),
 
     // ---- Main Content Area ----
     h("div", { className: "flex-1 flex flex-col overflow-hidden" },

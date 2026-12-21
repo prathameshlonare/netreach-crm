@@ -40,10 +40,10 @@ function QuickAssetsModal(props) {
     { label: "Email Address", value: PROFILE.email, desc: "Personal contact email" },
     { label: "Phone Number", value: PROFILE.phone, desc: "WhatsApp / Direct phone" },
     { label: "GitHub Portfolio", value: PROFILE.github, desc: "Projects and IaC code repositories" },
-    { label: "Core Skills Summary", value: PROFILE.coreSkills, desc: "AWS Lambda, DynamoDB, Terraform, Docker, CI/CD" },
-    { label: "Project 1: Serverless Voting", value: "Serverless Voting Platform (500+ users, 6 AWS Lambdas, DynamoDB, API Gateway, CloudFormation, CI/CD)", desc: "Production serverless platform" },
-    { label: "Project 2: Dorm & Dish Backend", value: "Dorm & Dish Accommodation (20 Lambda microservices, 7 DynamoDB tables, CloudFormation, Bandit security scan)", desc: "Multi-service cloud architecture" }
-  ];
+    { label: "Core Skills Summary", value: PROFILE.coreSkills, desc: "Pulled from your profile" }
+  ].concat((PROFILE.projects || []).map(function (p) {
+    return { label: "Project: " + (p.name || "Project"), value: (p.name || "") + " (" + (p.highlights || "") + ")", desc: "Pulled from your profile" };
+  }));
 
   function copyVal(val, key) {
     if (navigator.clipboard && navigator.clipboard.writeText) {

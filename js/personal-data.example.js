@@ -15,8 +15,12 @@ window.PERSONAL_PROFILE = {
   resumeFileName: "resume.pdf",
   resumeUrl: "",
   education: "Degree (Graduation Year), University",
+  graduationYear: "2026",
+  location: "City, State (open to relocate)",
   targetRoles: "Software Engineer / Cloud Engineer / DevOps",
   coreSkills: "Python, JavaScript, Docker, Linux, CI/CD, Git",
+  // Templates insert projects[0] name + highlights into drafts. Put your
+  // strongest project first, with one real number (users, latency, cost).
   projects: [
     {
       name: "Portfolio Project",

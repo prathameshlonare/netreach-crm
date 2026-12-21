@@ -41,12 +41,20 @@ check('no role warning', !hasText('Role not verified.'));
 check('no company warning', !hasText('Company not set.'));
 check('draft does not say "your company"', blob().indexOf('your company') === -1);
 check('no verify badge when trust is confirmed', !badge());
+check('draft inserts the profile project highlight dynamically',
+  hasText('Production-ready application'));
+check('touch-1 draft carries no Resume:/Portfolio: link lines',
+  blob().indexOf('resume:') === -1 && blob().indexOf('portfolio:') === -1 && blob().indexOf('http') === -1);
 
 section('empty company + peer template');
 render({ name: 'Om Bhagat', role: 'DevOps Engineer', company: '',
   tier: 3, trust: 'guessed', isVerified: false, status: 'not_contacted' }, 'job_inquiry_devops');
-check('draft really does contain "your company"', blob().indexOf('your company') !== -1);
-check('company warning shown', hasText('Company not set.'));
+// The default peer template now handles a missing company gracefully
+// ("in your field"), so per the guard design in crm-modals.js it must
+// neither say "your company" nor warn. The warning still protects
+// custom templates whose rendered text falls back to "your company".
+check('draft reads fine without a company (no "your company")', blob().indexOf('your company') === -1);
+check('no company warning when template handles it', !hasText('Company not set.'));
 check('role warning NOT shown (the role is known)', !hasText('Role not verified.'));
 check('verify badge present', !!badge());
 

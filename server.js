@@ -216,7 +216,7 @@ const server = http.createServer((req, res) => {
         }).length;
 
         const merged = Object.assign({}, current, {
-          contacts: incoming.contacts,
+          contacts: contacts,
           targets: Array.isArray(incoming.targets) ? incoming.targets : (current.targets || []),
           stats: updatedStats,
           dailyLog: dailyLog,
@@ -363,6 +363,12 @@ const server = http.createServer((req, res) => {
   // The last check's raw response lands in parser-fixtures/last-fetched.html, so a
   // LinkedIn front-end change can be diagnosed from real data without a live repro.
   if (req.url.split('?')[0] === '/api/debug/save-html' && req.method === 'POST') {
+    // Off by default. This endpoint writes raw page text to disk, so it
+    // only runs when the owner starts the server with CRM_DEBUG=1.
+    if (process.env.CRM_DEBUG !== '1') {
+      send(res, 404, JSON.stringify({ error: 'not found' }));
+      return;
+    }
     let body = '';
     req.on('data', chunk => { body += chunk; });
     req.on('end', () => {
@@ -511,4 +517,4 @@ const server = http.createServer((req, res) => {
   send(res, 404, JSON.stringify({ error: 'not found' }));
 });
 
-server.listen(PORT, () => console.log('CRM at http://localhost:' + PORT + ' | state: ' + STATE_FILE));
+server.listen(PORT, '127.0.0.1', () => console.log('CRM at http://localhost:' + PORT + ' | state: ' + STATE_FILE));

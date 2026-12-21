@@ -16,6 +16,7 @@ let contacts = rawContacts.map(c => ({
   id: c.id,
   name: c.name || '',
   role: c.role || '',
+  headline: c.headline || '',
   company: c.company || '',
   tier: c.tier || 3,
   signal: c.signal || '',
@@ -31,25 +32,20 @@ let contacts = rawContacts.map(c => ({
   history: c.history || []
 }));
 
-const state = {
-  version: '1.0',
-  lastSessionDate: '2026-08-27',
-  dailyMessageCap: 5,
-  followUpAfterDays: 5,
-  stats: {
-    totalConnections: contacts.length,
-    totalMessaged: 0,
-    totalReplied: 0,
-    totalClosed: 0,
-    responseRate: 0
-  },
-  dailyLog: {},
-  contacts: contacts,
-  pendingOutreach: [],
-  followUpQueue: [],
-  todayMessageCount: 0
-};
-
+// Refuse to clobber a live state file. Pass --force only when you mean
+// to rebuild NETWORKING-STATE.json from the seed contacts.
 const outPath = path.join(__dirname, 'NETWORKING-STATE.json');
+if (fs.existsSync(outPath) && !process.argv.includes('--force')) {
+  console.log('Refusing to overwrite existing NETWORKING-STATE.json. Delete it first, or pass --force.');
+  process.exit(1);
+}
+
+const templatePath = path.join(__dirname, 'state.example.json');
+const state = JSON.parse(fs.readFileSync(templatePath, 'utf8'));
+state.contacts = contacts;
+state.stats.totalConnections = contacts.length;
+state.stats.totalContacts = contacts.length;
+state.lastSessionDate = new Date().toLocaleDateString('en-CA');
+
 fs.writeFileSync(outPath, JSON.stringify(state, null, 2));
 console.log('Created NETWORKING-STATE.json with ' + contacts.length + ' contacts');
