@@ -144,9 +144,6 @@ function App() {
       else if (e.key === "2") switchTab("pipeline");
       else if (e.key === "3") switchTab("flow");
       else if (e.key === "4") switchTab("contacts");
-      else if (e.key === "5") switchTab("targets");
-      else if (e.key === "6") switchTab("templates");
-      else if (e.key === "7") switchTab("backup");
     }
 
     window.addEventListener("keydown", handleKeyDown);
@@ -158,17 +155,11 @@ function App() {
     return c.status !== "not_contacted" && c.status !== "closed";
   }).length;
 
-  var customTemplatesCount = (ls("custom_templates", []) || []).length;
-  var totalTemplatesCount = (typeof DEFAULT_TEMPLATES !== "undefined" ? DEFAULT_TEMPLATES.length : 7) + customTemplatesCount;
-
   var navItems = [
     { id: "dashboard", label: "Dashboard", icon: "flame", badge: null },
     { id: "pipeline", label: "Pipeline", icon: "kanban", badge: activePipelineCount },
     { id: "flow", label: "Flow", icon: "flow", badge: null },
-    { id: "contacts", label: "Directory", icon: "users", badge: contacts[0].length },
-    { id: "targets", label: "Targets", icon: "building", badge: targets[0].length },
-    { id: "templates", label: "Templates", icon: "send", badge: totalTemplatesCount },
-    { id: "backup", label: "Data", icon: "download", badge: null }
+    { id: "contacts", label: "Directory", icon: "users", badge: contacts[0].length }
   ];
 
   return h("div", { className: "flex h-screen overflow-hidden bg-surface-950 text-slate-200" },
@@ -306,7 +297,7 @@ function App() {
               targets: targets[0],
               onOpenDossier: function (c) { dossierContact[1](c) }
             }) :
-            tab[0] === "contacts" ? h(ContactsDirectoryView, {
+            h(ContactsDirectoryView, {
               contacts: contacts[0],
               setContacts: setContacts,
               targets: targets[0],
@@ -330,26 +321,7 @@ function App() {
                 });
               },
               showToast: showToast
-            }) :
-              tab[0] === "targets" ? h(TargetCompaniesView, {
-                targets: targets[0],
-                setTargets: setTargets,
-                contacts: contacts[0],
-                onOpenDraft: function (c, tplId) { draftContact[1](c); draftTemplateId[1](tplId) },
-                showToast: showToast
-              }) :
-                tab[0] === "templates" ? h(TemplateStudioView, {
-                  contacts: contacts[0],
-                  targets: targets[0],
-                  showToast: showToast
-                }) :
-                  h(DataBackupView, {
-                    contacts: contacts[0],
-                    setContacts: setContacts,
-                    targets: targets[0],
-                    setTargets: setTargets,
-                    showToast: showToast
-                  })),
+            })),
 
       // ---- Mobile Bottom Nav ----
       h("nav", { className: "mobile-nav bg-surface-900 border-t border-surface-800 px-2 py-2 justify-around" },

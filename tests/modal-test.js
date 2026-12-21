@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { ROOT, check, section, finish, loadChain, walkTree } = require('./helpers');
 
-const state = JSON.parse(fs.readFileSync(path.join(ROOT, 'NETWORKING-STATE.json'), 'utf8'));
+const state = { targets: [] };
 
 let api;
 try {

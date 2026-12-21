@@ -163,7 +163,7 @@ var DEFAULT_TEMPLATES = [
   {
     id: "followup_bump",
     category: "Follow-Up",
-    name: "5-7 Day Follow-Up Bump",
+    name: "5 Day Follow-Up Bump",
     description: "Respectful, zero-pressure follow-up under 35 words",
     isCustom: false,
     render: function (c, t) {

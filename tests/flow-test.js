@@ -3,7 +3,12 @@ const fs = require('fs');
 const path = require('path');
 const { ROOT, check, section, finish, loadChain, walkTree } = require('./helpers');
 
-const state = JSON.parse(fs.readFileSync(path.join(ROOT, 'NETWORKING-STATE.json'), 'utf8'));
+const synthContacts = Array.from({ length: 30 }, function (_, i) {
+  const statuses = ['not_contacted', 'messaged', 'replied', 'referred'];
+  return { id: i + 1, name: 'Flow Person ' + (i + 1), role: 'Engineer', company: 'Acme',
+    tier: (i % 3) + 1, status: statuses[i % 4], history: [] };
+});
+const state = { contacts: synthContacts, targets: [] };
 
 let api;
 try {

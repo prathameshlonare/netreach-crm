@@ -21,15 +21,17 @@ tell green from red without parsing output.
 | `detect-test.js` | `detectProfileIdentity()`: title parsing, the `og:description` fallback, rejection of bios and multi-line metas, and the honest "Nothing detected" prefill. |
 | `boundary-test.js` | `/api/contacts/import` and `/api/contacts/sync-profile`: name validation, legal-suffix stripping, tier clamping, the `needsReview` rule, and the `checked` / `confirmed` / `guessed` trust rules. |
 | `profile-test.js` | `POST /api/profile`: creates `personal-data.js` from nothing, preserves contacts/targets across a save, refuses to overwrite a file that fails to parse, and enforces validation caps. |
-| `views-test.js` | `isReviewNeeded()` against the real state file, plus a render of `ContactsDirectoryView` confirming the "Needs review (N)" control exists. |
+| `views-test.js` | `isReviewNeeded()` against synthetic contacts, plus renders of `ContactsDirectoryView`, `PipelineBoardView`, and `DashboardView` (onboarding card and empty states) confirming the "Needs review (N)" control exists. |
 | `modal-test.js` | The three send-time guards in the composer: role-not-verified, the lost company name, and the clickable verify badge. |
 | `intake-test.js` | The intake modal in a real DOM: tier selector precedence, per-row selection, and the two-step staged import. |
 
 ## Rules the suite is built around
 
-- **The project state file is never written.** `boundary-test.js` copies
-  `server.js` into a temp directory and points it at a throwaway state file.
-  `views-test.js` and `modal-test.js` only read `NETWORKING-STATE.json`.
+- **The project state file is never read or written.** `boundary-test.js` and
+  `profile-test.js` copy `server.js` into a temp directory and point it at a
+  throwaway state file. `views-test.js`, `modal-test.js`, and `flow-test.js`
+  use synthetic contacts in-process. A fresh clone with no state file and no
+  `personal-data.js` runs the whole suite.
 - **Suspicious results get a fidelity gate.** The A/B of the old and new
   company sanitizers reproduced five behaviours measured against the original
   file before it was edited, and aborted when the reconstruction was wrong. A

@@ -6,6 +6,17 @@ const vm = require('vm');
 const ROOT = __dirname;
 const STATE_FILE = path.join(ROOT, 'NETWORKING-STATE.json');
 const PROFILE_FILE = path.join(ROOT, 'js', 'personal-data.js');
+
+// First run on a fresh clone: create the state file from the tracked
+// empty template so imports work before the user ever opens the CRM.
+if (!fs.existsSync(STATE_FILE)) {
+  try {
+    fs.writeFileSync(STATE_FILE, fs.readFileSync(path.join(ROOT, 'state.example.json'), 'utf8'), 'utf8');
+    console.log('Created NETWORKING-STATE.json from state.example.json');
+  } catch (e) {
+    console.log('No state file and template missing: ' + e.message);
+  }
+}
 const PORT = 3099;
 
 const MIME = {

@@ -385,9 +385,6 @@ function ShortcutsModal(props) {
     { key: "2", desc: "Go to Pipeline Board" },
     { key: "3", desc: "Go to Pipeline Flow (Sankey)" },
     { key: "4", desc: "Go to Contacts Directory" },
-    { key: "5", desc: "Go to Target Companies" },
-    { key: "6", desc: "Go to Template Studio" },
-    { key: "7", desc: "Go to Data & Backup" },
     { key: "Esc", desc: "Cancel edit or close active modal" },
     { key: "?", desc: "Toggle this Keyboard Shortcuts cheat sheet" }
   ];
@@ -1015,7 +1012,7 @@ function OutreachDraftModal(props) {
       h("div", { className: "p-5 overflow-y-auto flex-1 space-y-3" },
         h("div", { className: "flex items-center justify-between text-xs text-slate-400" },
           h("span", null, "Personalized text (editable before copying):"),
-          h("span", { className: "font-mono" }, editedText[0].length + " chars")),
+          h("span", { className: "font-mono" }, (editedText[0].trim() ? editedText[0].trim().split(/\s+/).length : 0) + " words")),
         // Send-time guards. Both are stated here rather than only in the header
         // badge, because this is the last screen before the message leaves.
         (roleUnverified || lostCompanyName) ? h("div", { className: "rounded-xl border border-amber-900/70 bg-amber-950/40 p-3 space-y-1.5" },

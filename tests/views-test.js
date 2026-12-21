@@ -1,10 +1,17 @@
-// Renders ContactsDirectoryView against the real state file (read-only) and
-// checks the needs-review queue: predicate, count, and the rendered control.
-const fs = require('fs');
-const path = require('path');
-const { ROOT, check, section, finish, loadChain, walkTree } = require('./helpers');
+// Renders ContactsDirectoryView against synthetic contacts (never the real
+// state file, so a fresh clone with no data runs this suite) and checks
+// the needs-review queue: predicate, count, and the rendered control.
+const { check, section, finish, loadChain, walkTree } = require('./helpers');
 
-const state = JSON.parse(fs.readFileSync(path.join(ROOT, 'NETWORKING-STATE.json'), 'utf8'));
+const synthContacts = Array.from({ length: 30 }, function (_, i) {
+  if (i < 9) {
+    return { id: i + 1, name: 'Review Person ' + (i + 1), role: i % 2 ? 'Unverified' : 'SRE',
+      company: i % 2 ? 'Acme' : '', tier: 3, status: 'not_contacted', needsReview: true, history: [] };
+  }
+  return { id: i + 1, name: 'Clean Person ' + (i + 1), role: 'SRE', company: 'Acme',
+    tier: 3, status: 'not_contacted', needsReview: false, history: [] };
+});
+const state = { contacts: synthContacts, targets: [] };
 
 let api;
 try {
@@ -18,7 +25,7 @@ try {
 section('isReviewNeeded()');
 check('is a function', typeof api.isReviewNeeded === 'function');
 const flagged = state.contacts.filter(api.isReviewNeeded);
-check('flags some of the real contacts', flagged.length > 0,
+check('flags the synthetic incomplete contacts', flagged.length > 0,
   'flagged=' + flagged.length);
 check('silent on a clean contact',
   api.isReviewNeeded({ role: 'SRE', company: 'Infosys', needsReview: false }) === false);
