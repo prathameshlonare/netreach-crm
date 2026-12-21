@@ -1,0 +1,18 @@
+NETWORKING-STATE.json
+NETWORKING-STATE.backup*.json
+js/personal-data.js
+parser-fixtures/last-fetched.html
+parser-fixtures/(1)*/
+*.xpi
+*.zip
+node_modules/
+
+# Markdown: deny by default. Internal, planning, and temporary notes
+# stay local and untracked. Only the public set below is whitelisted.
+*.md
+!README.md
+!AGENTS.md
+!CLAUDE.md
+!GEMINI.md
+!tests/README.md
+!skills/networking-daily/SKILL.md

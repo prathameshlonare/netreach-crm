@@ -1,0 +1,49 @@
+# Tests
+
+Regression suite for the networking-crm extension, server and CRM. Written
+because the fixes it covers were previously re-checked by hand after every
+edit, which does not scale past one edit.
+
+```
+node tests/run-all.js      # everything
+node tests/classify-test.js    # just one
+```
+
+Plain Node, no build step, no test framework. Every suite prints `PASS` /
+`FAIL` per assertion and exits non-zero on any failure, so `run-all.js` can
+tell green from red without parsing output.
+
+## What each suite covers
+
+| Suite | Covers |
+|---|---|
+| `classify-test.js` | The intake classification table (hr/senior/peer/ambiguous/aspiring, tier, target flag), the company sanitizer, and a drift check that `content.js sanitizeCompany()` and `server.js cleanCompany()` produce identical output. |
+| `detect-test.js` | `detectProfileIdentity()`: title parsing, the `og:description` fallback, rejection of bios and multi-line metas, and the honest "Nothing detected" prefill. |
+| `boundary-test.js` | `/api/contacts/import` and `/api/contacts/sync-profile`: name validation, legal-suffix stripping, tier clamping, the `needsReview` rule, and the `checked` / `confirmed` / `guessed` trust rules. |
+| `views-test.js` | `isReviewNeeded()` against the real state file, plus a render of `ContactsDirectoryView` confirming the "Needs review (N)" control exists. |
+| `modal-test.js` | The three send-time guards in the composer: role-not-verified, the lost company name, and the clickable verify badge. |
+| `intake-test.js` | The intake modal in a real DOM: tier selector precedence, per-row selection, and the two-step staged import. |
+
+## Rules the suite is built around
+
+- **The project state file is never written.** `boundary-test.js` copies
+  `server.js` into a temp directory and points it at a throwaway state file.
+  `views-test.js` and `modal-test.js` only read `NETWORKING-STATE.json`.
+- **Suspicious results get a fidelity gate.** The A/B of the old and new
+  company sanitizers reproduced five behaviours measured against the original
+  file before it was edited, and aborted when the reconstruction was wrong. A
+  wrong harness produced a plausible-looking number, which is the failure mode
+  this suite exists to prevent.
+
+## jsdom
+
+`intake-test.js` needs `jsdom` to run the intake modal in a real DOM. Without
+it, that suite prints `SKIP` and exits 0, and `run-all.js` says so in the
+summary rather than passing silently. Install it only if you want that suite:
+
+```
+npm install jsdom
+```
+
+No `package.json` is checked in on purpose, so nothing else in the project
+starts depending on node_modules.

@@ -1,0 +1,740 @@
+/* ==========================================================================
+   Networking CRM — LinkedIn Content Script Stylesheet
+   LinkedIn Native Light Theme (Art Deco / System UI Design Tokens)
+   ========================================================================== */
+
+/* Floating Launcher Button (Pinned Bottom-Left to avoid Messaging dock) */
+#crm-floating-btn {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 999999;
+  background: #ffffff;
+  color: #0a66c2;
+  border: 1px solid #0a66c2;
+  border-radius: 20px;
+  padding: 7px 16px;
+  font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  transition: transform 120ms ease, background 120ms ease, box-shadow 120ms ease;
+}
+
+#crm-floating-btn:hover {
+  background: #f0f7fd;
+  border-color: #004182;
+  color: #004182;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+}
+
+#crm-floating-btn:active {
+  transform: scale(0.98);
+}
+
+#crm-floating-btn .crm-badge {
+  background: #0a66c2;
+  color: #ffffff;
+  border: none;
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 600;
+}
+
+/* Modal Overlay */
+#crm-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 1000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  color: rgba(0, 0, 0, 0.90);
+}
+
+#crm-modal-container {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+  width: 100%;
+  max-width: 760px;
+  height: 640px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.20), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  animation: crmFadeIn 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes crmFadeIn {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Header */
+.crm-modal-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+}
+
+.crm-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.crm-modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: rgba(0, 0, 0, 0.90);
+}
+
+.crm-session-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #057642;
+  background: #e6f4ea;
+  border: 1px solid #ceead6;
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+
+.crm-session-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #057642;
+}
+
+.crm-modal-close {
+  background: transparent;
+  border: none;
+  color: #666666;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 120ms ease, background 120ms ease;
+}
+
+.crm-modal-close:hover {
+  color: #191919;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* Body (Fixed outer wrapper, non-scrolling) */
+.crm-modal-body {
+  padding: 20px 24px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+/* Overview Strip */
+.crm-overview-strip {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.crm-headline-metric {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: rgba(0, 0, 0, 0.90);
+  line-height: 1.25;
+}
+
+.crm-sub-metric {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.60);
+  margin-top: 4px;
+}
+
+/* Segmented Filter Pills */
+.crm-segmented-tabs {
+  display: flex;
+  background: #f1f2f4;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.crm-tab-btn {
+  background: transparent;
+  border: none;
+  color: #595959;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.crm-tab-btn:hover {
+  color: #191919;
+}
+
+.crm-tab-btn.active {
+  background: #ffffff;
+  color: #0a66c2;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Linear Progress Track */
+.crm-progress-track {
+  background: #f8fafc;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.crm-progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.crm-progress-bar-bg {
+  width: 100%;
+  height: 4px;
+  background: #e2e8f0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.crm-progress-bar-fill {
+  height: 100%;
+  background: #0a66c2;
+  border-radius: 2px;
+  transition: width 200ms ease;
+}
+
+.crm-btn-cancel-link {
+  background: transparent;
+  border: none;
+  color: #dc2626;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.crm-btn-cancel-link:hover {
+  color: #b91c1c;
+}
+
+/* Action Toolbar */
+.crm-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.crm-toolbar-left {
+  font-size: 12px;
+  color: #666666;
+  font-weight: 500;
+}
+
+.crm-btn-verify-action {
+  background: #ffffff;
+  color: #0a66c2;
+  border: 1px solid #0a66c2;
+  border-radius: 16px;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 120ms ease;
+}
+
+.crm-btn-verify-action:hover {
+  background: rgba(10, 102, 194, 0.08);
+  border-color: #004182;
+  color: #004182;
+}
+
+.crm-btn-verify-action:active {
+  transform: scale(0.98);
+}
+
+/* Dossier List Rows (Exact mirror of CRM Kanban column scroll) */
+.crm-list-container {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  contain: content;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+/* Minimal Scrollbars (Exact match with CRM Kanban standard: 4px width) */
+.crm-list-container::-webkit-scrollbar {
+  width: 4px;
+}
+
+.crm-list-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.crm-list-container::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 2px;
+}
+
+.crm-list-container::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.crm-dossier-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f3f4f6;
+  transition: background 120ms ease;
+}
+
+.crm-dossier-row:last-child {
+  border-bottom: none;
+}
+
+.crm-dossier-row:hover {
+  background: #f9fafb;
+}
+
+.crm-row-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.crm-avatar-initials {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e5e7eb;
+  border: 1px solid #d1d5db;
+  color: #374151;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.crm-row-meta {
+  min-width: 0;
+}
+
+.crm-row-name-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.crm-row-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+  letter-spacing: -0.01em;
+}
+
+.crm-company-tag {
+  font-size: 11px;
+  color: #0a66c2;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+/* Row edit flow: pencil button → labeled edit form (audit item #1) */
+.crm-row-edit-btn {
+  border: none;
+  background: none;
+  padding: 2px;
+  cursor: pointer;
+  color: #9ca3af;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  visibility: hidden;
+  transition: color 120ms ease, background 120ms ease;
+}
+
+.crm-dossier-row:hover .crm-row-edit-btn {
+  visibility: visible;
+}
+
+.crm-row-edit-btn:hover {
+  color: #0a66c2;
+  background: #eff6ff;
+}
+
+.crm-row-editing {
+  background: #f9fafb;
+}
+
+.crm-row-edit-form {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 4px 0;
+}
+
+.crm-edit-fields {
+  display: flex;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.crm-edit-fields label {
+  flex: 1;
+  min-width: 0;
+}
+
+.crm-edit-fields label span {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #666;
+  margin-bottom: 3px;
+}
+
+.crm-edit-fields input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  font-size: 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.crm-edit-fields input:focus {
+  outline: none;
+  border-color: #2d72e6;
+  box-shadow: 0 0 0 2px rgba(45, 114, 230, 0.12);
+}
+
+/* The tier selector shares the edit row's styling with the text inputs,
+   but keeps a fixed width: role and company need the flex space, a
+   "T1 · Recruiter" option does not. */
+.crm-edit-fields select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  font-size: 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.crm-edit-fields select:focus {
+  outline: none;
+  border-color: #2d72e6;
+  box-shadow: 0 0 0 2px rgba(45, 114, 230, 0.12);
+}
+
+.crm-edit-fields label.crm-edit-tier-field {
+  flex: 0 0 138px;
+}
+
+/* Per-row selection for "Import Selected" (audit item #1, second half) */
+.crm-row-select {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.crm-row-select input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: #057642;
+}
+
+.crm-edit-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  padding-bottom: 1px;
+}
+
+.crm-row-headline {
+  font-size: 12px;
+  color: #4b5563;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 440px;
+  margin-top: 2px;
+}
+
+.crm-row-badges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  margin-left: 16px;
+}
+
+.crm-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.01em;
+}
+
+.crm-tag-t1 { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.crm-tag-t2 { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.crm-tag-t3 { background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; }
+.crm-tag-aspiring { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+
+.crm-status-indicator {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.crm-status-indicator.verified {
+  color: #057642;
+  font-weight: 600;
+}
+
+.crm-status-indicator.stage1 {
+  color: #6b7280;
+}
+
+/* Empty State */
+.crm-empty-state {
+  padding: 36px 20px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+/* Alert Banner */
+.crm-alert-banner {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+
+/* Footer */
+.crm-modal-footer {
+  padding: 14px 24px;
+  border-top: 1px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+}
+
+.crm-footer-meta {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.crm-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.crm-btn-secondary {
+  background: #ffffff;
+  color: #595959;
+  border: 1px solid #8c8c8c;
+  border-radius: 16px;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.crm-btn-secondary:hover {
+  background: rgba(0, 0, 0, 0.04);
+  color: #191919;
+  border-color: #191919;
+}
+
+.crm-btn-secondary:active {
+  transform: scale(0.98);
+}
+
+.crm-btn-secondary:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.crm-btn-primary {
+  background: #0a66c2;
+  color: #ffffff;
+  border: none;
+  border-radius: 16px;
+  padding: 6px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, opacity 120ms ease;
+}
+
+.crm-btn-primary:hover {
+  background: #004182;
+}
+
+.crm-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.crm-btn-primary:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Floating Live Profile Sync Badge */
+#crm-profile-badge {
+  position: fixed;
+  bottom: 80px; /* Floats above the 48px LinkedIn messaging bar */
+  right: 24px;
+  z-index: 2147483647; /* Top-most layer so LinkedIn cannot obstruct it */
+  background: #ffffff;
+  border: 1px solid #0a66c2;
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  animation: crmFadeIn 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.crm-profile-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #057642;
+  flex-shrink: 0;
+}
+
+.crm-profile-info {
+  display: flex;
+  flex-direction: column;
+  max-width: 280px;
+}
+
+.crm-profile-title {
+  font-size: 13px;
+  color: #191919;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.crm-profile-title strong {
+  color: #0a66c2;
+  font-weight: 600;
+}
+
+.crm-profile-sub {
+  font-size: 11px;
+  color: #666666;
+  margin-top: 2px;
+}
+
+.crm-pill-btn {
+  background: #0a66c2;
+  color: #ffffff;
+  border: none;
+  border-radius: 16px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 120ms ease;
+  white-space: nowrap;
+}
+
+.crm-pill-btn:hover {
+  background: #004182;
+  transform: translateY(-1px);
+}
+
+.crm-pill-btn.synced {
+  background: #057642;
+  cursor: default;
+}
+
+.crm-pill-btn:active {
+  transform: scale(0.97);
+}
+

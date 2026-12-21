@@ -1,0 +1,907 @@
+// --- TOAST NOTIFICATION ---
+function ToastNotification(props) {
+  E(function () {
+    var t = setTimeout(props.onClose, 3000);
+    return function () { clearTimeout(t) };
+  }, [props.message]);
+
+  return h("div", {
+    role: "status",
+    "aria-live": "polite",
+    className: "fixed bottom-6 right-6 z-50 toast-anim flex items-center gap-3 bg-surface-900 border border-surface-700 text-slate-100 px-4 py-3 rounded-xl shadow-lg backdrop-blur-xl"
+  },
+    h("div", { className: "w-6 h-6 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center shrink-0" },
+      h(Icon, { name: "check", className: "w-3.5 h-3.5" })),
+    h("div", { className: "text-xs font-semibold pr-2 font-mono" }, props.message),
+    h("button", {
+      className: "text-slate-400 hover:text-slate-200 p-1",
+      onClick: props.onClose
+    }, h(Icon, { name: "x", className: "w-4 h-4" })));
+}
+
+// --- QUICK ASSET COPY MODAL ---
+function QuickAssetsModal(props) {
+  var onClose = props.onClose;
+  var showToast = props.showToast;
+  var copiedKey = S(null);
+  var dialogRef = U(null);
+
+  E(function () {
+    var el = dialogRef.current;
+    if (el && !el.open) {
+      try { el.showModal(); } catch (e) {}
+    }
+  }, []);
+
+  var assets = [
+    { label: "Portfolio Website", value: PROFILE.portfolio, desc: "Live AWS architectures & project demos" },
+    { label: "Resume PDF File Name", value: PROFILE.resumeFileName, desc: "Standard PDF attachment name for DMs" },
+    { label: "LinkedIn Profile URL", value: PROFILE.linkedin, desc: "Direct profile link" },
+    { label: "Email Address", value: PROFILE.email, desc: "Personal contact email" },
+    { label: "Phone Number", value: PROFILE.phone, desc: "WhatsApp / Direct phone" },
+    { label: "GitHub Portfolio", value: PROFILE.github, desc: "Projects and IaC code repositories" },
+    { label: "Core Skills Summary", value: PROFILE.coreSkills, desc: "AWS Lambda, DynamoDB, Terraform, Docker, CI/CD" },
+    { label: "Project 1: Serverless Voting", value: "Serverless Voting Platform (500+ users, 6 AWS Lambdas, DynamoDB, API Gateway, CloudFormation, CI/CD)", desc: "Production serverless platform" },
+    { label: "Project 2: Dorm & Dish Backend", value: "Dorm & Dish Accommodation (20 Lambda microservices, 7 DynamoDB tables, CloudFormation, Bandit security scan)", desc: "Multi-service cloud architecture" }
+  ];
+
+  function copyVal(val, key) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).then(function () {
+        copiedKey[1](key);
+        showToast("Copied: " + val);
+        setTimeout(function () { copiedKey[1](null) }, 1500);
+      }).catch(function (err) {
+        showToast("Clipboard failed: " + (err.message || "permission denied"));
+      });
+    } else {
+      showToast("Clipboard API unavailable");
+    }
+  }
+
+  return h("dialog", {
+    ref: dialogRef,
+    className: "bg-surface-900 border border-surface-700/80 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 text-slate-200 backdrop:bg-black/75 backdrop:backdrop-blur-sm modal-enter m-auto",
+    onCancel: function (e) { e.preventDefault(); onClose(); },
+    onClick: function (e) { if (e.target === e.currentTarget) onClose(); }
+  },
+    h("div", { className: "flex items-center justify-between pb-3 border-b border-surface-800" },
+      h("div", null,
+        h("h3", { className: "font-bold text-white text-base flex items-center gap-2" },
+          h(Icon, { name: "zap", className: "w-4 h-4 text-amber-400" }), "Quick Outreach Assets"),
+        h("p", { className: "text-xs text-slate-400 mt-0.5" }, "One-click copy for snippets and credentials to paste into DMs")),
+      h("button", { type: "button", className: "text-slate-400 hover:text-white", onClick: onClose },
+        h(Icon, { name: "x", className: "w-4 h-4" }))),
+
+    h("div", { className: "space-y-2 max-h-96 overflow-y-auto pr-1" },
+      assets.map(function (a, i) {
+        var isCopied = copiedKey[0] === i;
+        return h("div", {
+          key: i,
+          className: "p-3 bg-surface-850 hover:bg-surface-800 border border-surface-700/70 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all",
+          onClick: function () { copyVal(a.value, i) }
+        },
+          h("div", { className: "min-w-0 flex-1" },
+            h("div", { className: "font-semibold text-xs text-slate-200" }, a.label),
+            h("div", { className: "text-[11px] font-mono text-brand-300 truncate mt-0.5" }, a.value),
+            h("div", { className: "text-[11px] text-slate-500 mt-0.5" }, a.desc)),
+          h("button", {
+            type: "button",
+            className: "px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-all flex items-center gap-1 " + (isCopied ? "bg-emerald-600 text-white" : "bg-surface-700 hover:bg-brand-600 text-slate-200 hover:text-white")
+          }, h(Icon, { name: isCopied ? "check" : "copy", className: "w-3.5 h-3.5" }), isCopied ? "Copied!" : "Copy"));
+      })));
+}
+
+// --- KEYBOARD SHORTCUTS MODAL ---
+function ShortcutsModal(props) {
+  var onClose = props.onClose;
+  var dialogRef = U(null);
+
+  E(function () {
+    var el = dialogRef.current;
+    if (el && !el.open) {
+      try { el.showModal(); } catch (e) {}
+    }
+  }, []);
+
+  var shortcuts = [
+    { key: "Ctrl + K or /", desc: "Focus search bar in Directory / Pipeline" },
+    { key: "N", desc: "Open 'Add New Contact' form" },
+    { key: "L", desc: "Jump to Activity Timeline & focus log input (in Dossier)" },
+    { key: "Ctrl + Enter", desc: "Submit Log Activity / Status Note / Inline Edit" },
+    { key: "1", desc: "Go to Dashboard" },
+    { key: "2", desc: "Go to Pipeline Board" },
+    { key: "3", desc: "Go to Pipeline Flow (Sankey)" },
+    { key: "4", desc: "Go to Contacts Directory" },
+    { key: "5", desc: "Go to Target Companies" },
+    { key: "6", desc: "Go to Template Studio" },
+    { key: "7", desc: "Go to Data & Backup" },
+    { key: "Esc", desc: "Cancel edit or close active modal" },
+    { key: "?", desc: "Toggle this Keyboard Shortcuts cheat sheet" }
+  ];
+
+  return h("dialog", {
+    ref: dialogRef,
+    className: "bg-surface-900 border border-surface-700/80 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-slate-200 backdrop:bg-black/75 backdrop:backdrop-blur-sm modal-enter m-auto",
+    onCancel: function (e) { e.preventDefault(); onClose(); },
+    onClick: function (e) { if (e.target === e.currentTarget) onClose(); }
+  },
+    h("div", { className: "flex items-center justify-between pb-3 border-b border-surface-800" },
+      h("h3", { className: "font-bold text-white text-base flex items-center gap-2" },
+        h(Icon, { name: "command", className: "w-4 h-4 text-brand-400" }), "Keyboard Shortcuts"),
+      h("button", { type: "button", className: "text-slate-400 hover:text-white", onClick: onClose },
+        h(Icon, { name: "x", className: "w-4 h-4" }))),
+
+    h("div", { className: "space-y-2 text-xs" },
+      shortcuts.map(function (s, i) {
+        return h("div", { key: i, className: "flex items-center justify-between p-2.5 bg-surface-850 rounded-xl border border-surface-800" },
+          h("span", { className: "text-slate-300" }, s.desc),
+          h("kbd", { className: "px-2.5 py-1 bg-surface-800 text-brand-300 font-mono text-[11px] rounded-lg border border-surface-700 font-semibold" }, s.key));
+      })));
+}
+
+// --- MODAL: CONTACT DOSSIER & ACTIVITY TIMELINE ---
+function ContactDossierModal(props) {
+  var contact = props.contact;
+  var onClose = props.onClose;
+  var onSave = props.onSave;
+  var onDelete = props.onDelete;
+  var onOpenDraft = props.onOpenDraft;
+  var targets = props.targets;
+
+  var tab = S("details");
+  var fm = S(Object.assign({}, contact));
+  var newAction = S("messaged");
+  var newNote = S("");
+  var editingLog = S(null);
+  var confirmDel = S(false);
+  var noteInputRef = U(null);
+  var focusNotePending = U(false);
+
+  var tgt = getMatchTarget(contact, targets);
+
+  E(function () {
+    fm[1](Object.assign({}, contact));
+    editingLog[1](null);
+    confirmDel[1](false);
+  }, [contact && contact.id]);
+
+  E(function () {
+    if (tab[0] === "history" && focusNotePending.current && noteInputRef.current) {
+      focusNotePending.current = false;
+      noteInputRef.current.focus();
+    }
+  }, [tab[0]]);
+
+  E(function () {
+    function handleDossierKeys(e) {
+      if (e.key === "Escape") {
+        if (editingLog[0]) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          editingLog[1](null);
+          return;
+        }
+        if (confirmDel[0]) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          confirmDel[1](false);
+          return;
+        }
+        return;
+      }
+
+      if ((e.key === "l" || e.key === "L") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        var el = e.target;
+        var tag = el && el.tagName ? el.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select" || (el && el.isContentEditable)) return;
+        e.preventDefault();
+        focusNotePending.current = true;
+        tab[1]("history");
+        if (noteInputRef.current) {
+          focusNotePending.current = false;
+          noteInputRef.current.focus();
+        }
+      }
+    }
+
+    window.addEventListener("keydown", handleDossierKeys, true);
+    return function () { window.removeEventListener("keydown", handleDossierKeys, true); };
+  }, [editingLog[0], confirmDel[0]]);
+
+  function handleSaveContact(e) {
+    e.preventDefault();
+    onSave(fm[0]);
+  }
+
+  function handleAddLog(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!newNote[0].trim()) return;
+    var hist = (fm[0].history || []).concat([{
+      id: Date.now(),
+      date: todayStr(),
+      action: newAction[0],
+      note: newNote[0].trim()
+    }]);
+    var updated = Object.assign({}, fm[0], {
+      status: newAction[0],
+      updatedAt: todayStr(),
+      history: hist
+    });
+    fm[1](updated);
+    onSave(updated, true);
+    newNote[1]("");
+    editingLog[1](null);
+    confirmDel[1](false);
+  }
+
+  function startEditLog(origIdx, hLog) {
+    confirmDel[1](false);
+    editingLog[1]({
+      idx: origIdx,
+      action: hLog.action || "messaged",
+      date: hLog.date || todayStr(),
+      note: hLog.note || ""
+    });
+  }
+
+  function handleSaveLogEdit(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    var ed = editingLog[0];
+    if (!ed || !ed.note.trim()) return;
+    var nextHist = (fm[0].history || []).map(function (item, idx) {
+      if (idx !== ed.idx) return item;
+      return Object.assign({}, item, {
+        action: ed.action,
+        date: ed.date || todayStr(),
+        note: ed.note.trim()
+      });
+    });
+    var updated = Object.assign({}, fm[0], {
+      updatedAt: todayStr(),
+      history: nextHist
+    });
+    fm[1](updated);
+    onSave(updated, true);
+    editingLog[1](null);
+  }
+
+  function handleDeleteLog(origIdx) {
+    var nextHist = (fm[0].history || []).filter(function (_, idx) { return idx !== origIdx });
+    var updated = Object.assign({}, fm[0], {
+      updatedAt: todayStr(),
+      history: nextHist
+    });
+    fm[1](updated);
+    onSave(updated, true);
+    confirmDel[1](false);
+    editingLog[1](null);
+  }
+
+  function setQuickFollowUp(days) {
+    var d = days === 0 ? "" : addDaysStr(days);
+    var updated = Object.assign({}, fm[0], { followUpDate: d, updatedAt: todayStr() });
+    fm[1](updated);
+    onSave(updated, true);
+  }
+
+  return h("div", { className: "fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4", onClick: onClose },
+    h("div", {
+      className: "bg-surface-900 border border-surface-700/80 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col shadow-2xl modal-enter",
+      onClick: function (e) { e.stopPropagation() }
+    },
+      // Header
+      h("div", { className: "p-6 border-b border-surface-800 flex items-start justify-between gap-3 bg-surface-950/60" },
+        h("div", null,
+          h("div", { className: "flex items-center gap-2 flex-wrap" },
+            h("h3", { className: "text-xl font-bold text-white tracking-tight" }, contact.name || "New Contact"),
+            h("span", { className: "text-xs px-2.5 py-0.5 rounded-full font-mono border " + (TIER_META[contact.tier] || TIER_META[2]).badge },
+              (TIER_META[contact.tier] || TIER_META[2]).short),
+            tgt ? h("span", { className: "text-xs px-2 py-0.5 rounded-full bg-purple-950/80 text-purple-300 border border-purple-800/60 font-medium" },
+              "Target: " + tgt.company) : null),
+          h("p", { className: "text-xs text-slate-400 mt-1" },
+            (contact.role || "Role Pending") + (contact.company ? " @ " + contact.company : ""))),
+        h("button", { className: "text-slate-400 hover:text-white p-1 rounded-lg", onClick: onClose },
+          h(Icon, { name: "x", className: "w-5 h-5" }))),
+
+      // Tabs
+      h("div", { className: "flex border-b border-surface-800 px-6 bg-surface-950/30 text-xs font-semibold" },
+        h("button", {
+          className: "py-3 px-4 border-b-2 " + (tab[0] === "details" ? "border-brand-500 text-brand-400" : "border-transparent text-slate-400 hover:text-slate-200"),
+          onClick: function () { tab[1]("details") }
+        }, "Contact Info & Edit"),
+        h("button", {
+          title: "Shortcut: L",
+          className: "py-3 px-4 border-b-2 " + (tab[0] === "history" ? "border-brand-500 text-brand-400" : "border-transparent text-slate-400 hover:text-slate-200"),
+          onClick: function () { tab[1]("history") }
+        }, "Activity Timeline (" + ((fm[0].history || []).length) + ")")),
+
+      // Body
+      h("div", { className: "p-6 overflow-y-auto flex-1 space-y-4" },
+        tab[0] === "details" ? h("form", { onSubmit: handleSaveContact, className: "space-y-4 text-xs" },
+          h("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" },
+            h("div", null,
+              h("label", { className: "block" },
+                h("div", { className: "text-slate-400 mb-1" }, "Full Name *"),
+                h("input", {
+                  name: "fullName",
+                  autoComplete: "name",
+                  spellCheck: false,
+                  required: true,
+                  value: fm[0].name || "",
+                  onChange: function (e) { fm[1](Object.assign({}, fm[0], { name: e.target.value })) },
+                  className: "w-full bg-surface-800 border border-surface-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-brand-500 font-mono"
+                }))),
+            h("div", null,
+              h("label", { className: "block" },
+                h("div", { className: "text-slate-400 mb-1" }, "Company"),
+                h("input", {
+                  name: "organization",
+                  autoComplete: "organization",
+                  spellCheck: false,
+                  value: fm[0].company || "",
+                  onChange: function (e) { fm[1](Object.assign({}, fm[0], { company: e.target.value })) },
+                  className: "w-full bg-surface-800 border border-surface-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-brand-500 font-mono"
+                }))),
+            h("div", null,
+              h("label", { className: "block" },
+                h("div", { className: "text-slate-400 mb-1" }, "Job Title / Role"),
+                h("input", {
+                  name: "organization-title",
+                  autoComplete: "organization-title",
+                  spellCheck: false,
+                  value: fm[0].role || "",
+                  onChange: function (e) { fm[1](Object.assign({}, fm[0], { role: e.target.value })) },
+                  className: "w-full bg-surface-800 border border-surface-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-brand-500 font-mono"
+                }))),
+            h("div", null,
+              h("label", { className: "block" },
+                h("div", { className: "text-slate-400 mb-1" }, "Network Tier"),
+                h("select", {
+                  name: "tier",
+                  value: fm[0].tier || 2,
+                  onChange: function (e) { fm[1](Object.assign({}, fm[0], { tier: parseInt(e.target.value) })) },
+                  className: "w-full bg-surface-800 border border-surface-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none"
+                },
+                  h("option", { value: 1 }, "Tier 1: Hiring Manager / Recruiter"),
+                  h("option", { value: 2 }, "Tier 2: Senior Engineer / SRE / Lead"),
+                  h("option", { value: 3 }, "Tier 3: Peer / Engineer")))),
+            h("div", null,
+              h("label", { className: "block" },
+                h("div", { className: "text-slate-400 mb-1" }, "Outreach Status"),
+                h("select", {
+                  name: "status",
+                  value: fm[0].status || "not_contacted",
+                  onChange: function (e) { fm[1](Object.assign({}, fm[0], { status: e.target.value })) },
+                  className: "w-full bg-surface-800 border border-surface-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none"
+                },
+                  Object.keys(STATUS_META).map(function (sk) {
+                    return h("option", { key: sk, value: sk }, STATUS_META[sk].label);
+                  }))))),
+            h("div", null,
+              h("label", { className: "block text-slate-400 mb-1" }, "Follow-Up Date"),
+              h("input", {
+                type: "date",
+                value: fm[0].followUpDate || "",
+                onChange: function (e) { fm[1](Object.assign({}, fm[0], { followUpDate: e.target.value })) },
+                className: "w-full bg-surface-800 border border-surface-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none font-mono"
+              })),
+
+            // Quick Follow Up Presets
+            h("div", { className: "flex items-center gap-1.5 flex-wrap pt-1" },
+              h("span", { className: "text-[11px] text-slate-400 mr-1" }, "Quick Snooze:"),
+              [{ l: "In 3 Days", d: 3 }, { l: "In 5 Days", d: 5 }, { l: "In 1 Week", d: 7 }, { l: "Clear", d: 0 }].map(function (b, i) {
+                return h("button", {
+                  key: i,
+                  type: "button",
+                  className: "px-2.5 py-1 bg-surface-800 hover:bg-surface-700 text-slate-300 rounded-lg text-[11px] border border-surface-700",
+                  onClick: function () { setQuickFollowUp(b.d) }
+                }, b.l);
+              })),
+
+            h("div", null,
+              h("label", { className: "block text-slate-400 mb-1" }, "Signals / Tags"),
+              h("input", {
+                value: fm[0].signal || "",
+                onChange: function (e) { fm[1](Object.assign({}, fm[0], { signal: e.target.value })) },
+                placeholder: "e.g. 3x AWS, CKA cert, Hiring tag, Ex-Amazon",
+                className: "w-full bg-surface-800 border border-surface-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none"
+              })),
+
+            h("div", null,
+              h("label", { className: "block text-slate-400 mb-1" }, "Notes & Context"),
+              h("textarea", {
+                rows: 3,
+                value: fm[0].notes || "",
+                onChange: function (e) { fm[1](Object.assign({}, fm[0], { notes: e.target.value })) },
+                placeholder: "Conversation notes, referral links, resume feedback...",
+                className: "w-full bg-surface-800 border border-surface-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none resize-none"
+              })),
+
+            h("div", { className: "pt-2 flex justify-end" },
+              h("button", {
+                type: "submit",
+                className: "px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl font-semibold shadow-sm cursor-pointer"
+              }, "Save Contact Changes")))
+        :
+          // Activity History Tab
+          h("div", { className: "space-y-4 text-xs" },
+            // Log New Activity Form
+            h("form", {
+              onSubmit: handleAddLog,
+              onKeyDown: function (e) {
+                if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                  handleAddLog(e);
+                }
+              },
+              className: "bg-surface-950 p-4 rounded-2xl border border-surface-800 space-y-3"
+            },
+              h("div", { className: "flex items-center justify-between" },
+                h("span", { className: "font-semibold text-slate-200" }, "Log New Interaction"),
+                h("span", { className: "text-[10px] text-slate-500 font-mono" }, "Enter / Ctrl+Enter to log")),
+              h("div", { className: "grid grid-cols-3 gap-2" },
+                h("select", {
+                  value: newAction[0],
+                  onChange: function (e) { newAction[1](e.target.value) },
+                  className: "bg-surface-850 border border-surface-700 rounded-lg px-3 py-2 text-slate-200 focus:outline-none"
+                },
+                  Object.keys(STATUS_META).map(function (sk) {
+                    return h("option", { key: sk, value: sk }, STATUS_META[sk].label);
+                  })),
+                h("input", {
+                  ref: noteInputRef,
+                  value: newNote[0],
+                  onChange: function (e) { newNote[1](e.target.value) },
+                  placeholder: "What was discussed / sent?",
+                  className: "col-span-2 bg-surface-850 border border-surface-700 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-brand-500"
+                })),
+              h("div", { className: "flex justify-end" },
+                h("button", {
+                  type: "submit",
+                  title: "Shortcut: Enter or Ctrl+Enter",
+                  className: "px-4 py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl font-medium cursor-pointer"
+                }, "Log Activity"))),
+
+            // Activity List
+            h("div", { className: "space-y-2 pt-2" },
+              (!fm[0].history || fm[0].history.length === 0) ? h("div", { className: "text-center py-6 text-slate-500 font-mono text-xs" }, "No interactions logged yet.") :
+                (function () {
+                  var histList = fm[0].history || [];
+                  return histList.slice().reverse().map(function (hLog, revIdx) {
+                    var origIdx = histList.length - 1 - revIdx;
+                    var isLast = origIdx === histList.length - 1;
+                    var isEditing = isLast && editingLog[0] && editingLog[0].idx === origIdx;
+                    var sm = STATUS_META[hLog.action] || STATUS_META.messaged;
+
+                    if (isEditing) {
+                      var ed = editingLog[0];
+                      return h("form", {
+                        key: hLog.id || origIdx,
+                        onSubmit: handleSaveLogEdit,
+                        onKeyDown: function (e) {
+                          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                            handleSaveLogEdit(e);
+                          }
+                        },
+                        className: "p-3 bg-surface-900 border border-brand-500/60 rounded-2xl space-y-2"
+                      },
+                        h("div", { className: "grid grid-cols-2 gap-2" },
+                          h("select", {
+                            value: ed.action,
+                            onChange: function (e) { editingLog[1](Object.assign({}, ed, { action: e.target.value })) },
+                            className: "bg-surface-850 border border-surface-700 rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none"
+                          },
+                            Object.keys(STATUS_META).map(function (sk) {
+                              return h("option", { key: sk, value: sk }, STATUS_META[sk].label);
+                            })),
+                          h("input", {
+                            type: "date",
+                            value: ed.date,
+                            onChange: function (e) { editingLog[1](Object.assign({}, ed, { date: e.target.value })) },
+                            className: "bg-surface-850 border border-surface-700 rounded-lg px-2.5 py-1.5 text-slate-200 font-mono focus:outline-none"
+                          })),
+                        h("input", {
+                          autoFocus: true,
+                          value: ed.note,
+                          onChange: function (e) { editingLog[1](Object.assign({}, ed, { note: e.target.value })) },
+                          placeholder: "Update note...",
+                          className: "w-full bg-surface-850 border border-surface-700 rounded-lg px-2.5 py-1.5 text-slate-100 focus:outline-none focus:border-brand-500"
+                        }),
+                        h("div", { className: "flex items-center justify-end gap-2" },
+                          h("button", {
+                            type: "button",
+                            onClick: function () { editingLog[1](null) },
+                            className: "px-3 py-1 bg-surface-800 hover:bg-surface-700 text-slate-300 rounded-lg"
+                          }, "Cancel"),
+                          h("button", {
+                            type: "submit",
+                            title: "Shortcut: Enter or Ctrl+Enter",
+                            className: "px-3 py-1 bg-brand-600 hover:bg-brand-500 text-white rounded-lg font-medium"
+                          }, "Save")));
+                    }
+
+                    return h("div", { key: hLog.id || origIdx, className: "group p-3 bg-surface-850 border border-surface-800 rounded-2xl flex items-start gap-3" },
+                      h("div", { className: "w-2 h-2 rounded-full mt-1.5 shrink-0 " + sm.dot }),
+                      h("div", { className: "flex-1 min-w-0" },
+                        h("div", { className: "flex items-center justify-between gap-2" },
+                          h("span", { className: "font-semibold text-slate-200" }, sm.label),
+                          h("div", { className: "flex items-center gap-2 shrink-0" },
+                            isLast ? h("div", {
+                              className: "flex items-center gap-1 transition-opacity " + (confirmDel[0] ? "opacity-100" : "sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100")
+                            },
+                              h("button", {
+                                type: "button",
+                                title: "Edit last activity",
+                                "aria-label": "Edit last activity",
+                                onClick: function () { startEditLog(origIdx, hLog) },
+                                className: "p-1 rounded-md text-slate-400 hover:text-brand-300 hover:bg-surface-800"
+                              }, h(Icon, { name: "edit", className: "w-3.5 h-3.5" })),
+                              confirmDel[0] ? h("button", {
+                                type: "button",
+                                title: "Confirm delete",
+                                onClick: function () { handleDeleteLog(origIdx) },
+                                className: "px-2 py-0.5 rounded-md bg-rose-700 hover:bg-rose-600 text-white text-[10px] font-semibold"
+                              }, "Delete?") : h("button", {
+                                type: "button",
+                                title: "Delete last activity",
+                                "aria-label": "Delete last activity",
+                                onClick: function () { confirmDel[1](true) },
+                                className: "p-1 rounded-md text-slate-400 hover:text-rose-400 hover:bg-surface-800"
+                              }, h(Icon, { name: "trash", className: "w-3.5 h-3.5" }))) : null,
+                            h("span", { className: "text-[11px] text-slate-500 font-mono" }, hLog.date))),
+                        h("div", { className: "text-slate-400 mt-0.5 leading-relaxed" }, hLog.note)));
+                  });
+                })()))),
+
+      // Footer
+      h("div", { className: "p-4 border-t border-surface-800 bg-surface-950/60 flex items-center justify-between gap-2 flex-wrap" },
+        h("div", { className: "flex items-center gap-2" },
+          h("button", {
+            type: "button",
+            className: "px-4 py-2 bg-surface-800 hover:bg-surface-700 text-slate-300 rounded-xl text-xs font-medium flex items-center gap-1.5",
+            onClick: function () { window.open(getLinkedInSearchUrl(fm[0]), "_blank") }
+          }, h(Icon, { name: "external", className: "w-3.5 h-3.5" }), "Search on LinkedIn"),
+          (onDelete && (contact.name || "").trim()) ? h("button", {
+            type: "button",
+            className: "px-3 py-2 bg-red-950/30 hover:bg-red-900/50 text-red-300 border border-red-900/40 rounded-xl text-xs font-medium flex items-center gap-1.5",
+            onClick: function () {
+              if (confirm("Delete '" + (fm[0].name || contact.name) + "'?")) {
+                onDelete(fm[0]);
+              }
+            }
+          }, h(Icon, { name: "trash", className: "w-3.5 h-3.5" }), "Delete") : null),
+        h("div", { className: "flex gap-2" },
+          h("button", {
+            type: "button",
+            className: "px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5",
+            onClick: function () {
+              var current = fm[0];
+              if ((current.name || "").trim()) {
+                onSave(current);
+              } else {
+                onClose();
+              }
+              onOpenDraft(current);
+            }
+          }, h(Icon, { name: "send", className: "w-3.5 h-3.5" }), "Generate Outreach Draft")))));
+}
+
+// --- MODAL: OUTREACH DRAFT GENERATOR ---
+function OutreachDraftModal(props) {
+  var contact = props.contact;
+  var defaultTemplateId = props.defaultTemplateId || "job_inquiry_hr";
+  var targets = props.targets;
+  var onClose = props.onClose;
+  var onMarkMessaged = props.onMarkMessaged;
+  var showToast = props.showToast;
+
+  var customTemplates = ls("custom_templates", []);
+  var allTemplates = M(function () {
+    var customs = customTemplates.map(function (ct) {
+      return {
+        id: ct.id,
+        category: ct.category || "Custom",
+        name: ct.name,
+        description: ct.description,
+        isCustom: true,
+        render: function (c, t) {
+          var name = (c.name || "there").split(" ")[0];
+          var co = c.company || (t && t.company) || "your company";
+          var role = (t && t.role) || c.role || "open roles";
+          return ct.body
+            .replace(/\{firstName\}/g, name)
+            .replace(/\{name\}/g, c.name || "there")
+            .replace(/\{company\}/g, co)
+            .replace(/\{role\}/g, role)
+            .replace(/\{myProjects\}/g, PROFILE.projects.map(function (p) { return p.name + " (" + p.highlights + ")" }).join("\n"))
+            .replace(/\{mySkills\}/g, PROFILE.coreSkills);
+        }
+      };
+    });
+    return DEFAULT_TEMPLATES.concat(customs);
+  }, []);
+
+  var selectedTplId = S(defaultTemplateId);
+  var tgt = getMatchTarget(contact, targets);
+
+  E(function () {
+    if (!props.defaultTemplateId) {
+      if (tgt) selectedTplId[1]("fresher_inquiry_review");
+      else if (contact.tier === 1) selectedTplId[1]("job_inquiry_hr");
+      else if (contact.tier === 2) selectedTplId[1]("resume_review_senior");
+      else selectedTplId[1]("job_inquiry_devops");
+    }
+  }, [contact]);
+
+  var activeTpl = M(function () {
+    return allTemplates.find(function (t) { return t.id === selectedTplId[0] }) || allTemplates[0];
+  }, [allTemplates, selectedTplId[0]]);
+
+  var initialText = M(function () {
+    return activeTpl ? activeTpl.render(contact, tgt) : "";
+  }, [activeTpl, contact, tgt]);
+
+  var editedText = S(initialText);
+
+  E(function () {
+    editedText[1](initialText);
+  }, [initialText]);
+
+  function handleCopyOnly() {
+    navigator.clipboard.writeText(editedText[0]).then(function () {
+      showToast("Draft copied to clipboard!");
+    }).catch(function (err) {
+      showToast("Clipboard copy failed: " + (err.message || "permission denied"));
+    });
+  }
+
+  function handleCopyAndLinkedIn() {
+    navigator.clipboard.writeText(editedText[0]).then(function () {
+      showToast("Draft copied! Opening LinkedIn...");
+      window.open(getLinkedInSearchUrl(contact), "_blank");
+    }).catch(function (err) {
+      showToast("Clipboard copy failed: " + (err.message || "permission denied"));
+    });
+  }
+
+  var isBumpTemplate = activeTpl && (activeTpl.id === "followup_bump" || contact.status === "follow_up_due");
+
+  // Warn only on data nobody has looked at. trust === 'confirmed' means a
+  // human typed the role/company in the intake modal, so nagging them again
+  // to "verify" is noise. Missing role/company still warns — that is real.
+  var needsVerify = !contact.role || contact.role === "Unverified" ||
+    !contact.company ||
+    (!contact.isVerified && contact.trust !== "confirmed");
+
+  // Audit item 9: the auto-select above keys on tier alone, so a tier-1
+  // contact with an unverified role still gets the senior/resume-review
+  // template as if the title were confirmed. The pick stays editable; this
+  // only says out loud that it came from the tier, not from a known title.
+  var roleUnverified = !contact.role || contact.role === "Unverified";
+
+  // Audit item 2, send-time half. This tests the rendered draft for the literal
+  // string instead of testing whether the company field is empty, because
+  // templates that handle a missing company gracefully fall back to "your
+  // team" and read fine. Only drafts that actually lost the employer name
+  // get flagged, so the warning cannot be wrong about its own case.
+  var lostCompanyName = editedText[0].toLowerCase().indexOf("your company") !== -1;
+
+  function handleCopyAndLog() {
+    navigator.clipboard.writeText(editedText[0]).then(function () {
+      if (isBumpTemplate) {
+        onMarkMessaged(contact, activeTpl.name, "bump_sent");
+        showToast("Copied & moved to Bump Sent (Touch 2 — Auto-archive in 5d)!");
+      } else {
+        onMarkMessaged(contact, activeTpl.name, "messaged");
+        showToast("Copied & marked as Messaged (Follow-up in 5d)!");
+      }
+      onClose();
+    }).catch(function (err) {
+      showToast("Clipboard copy failed: " + (err.message || "permission denied"));
+    });
+  }
+
+  return h("div", { className: "fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4", onClick: onClose },
+    h("div", {
+      className: "bg-surface-900 border border-surface-700/80 rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-hidden flex flex-col shadow-2xl modal-enter",
+      onClick: function (e) { e.stopPropagation() }
+    },
+      // Header
+      h("div", { className: "p-5 border-b border-surface-800 flex items-start justify-between gap-3 bg-surface-950/60" },
+        h("div", null,
+          h("div", { className: "flex items-center gap-2 flex-wrap" },
+            h("span", { className: "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-500/20 text-brand-300 border border-brand-500/30 font-mono" }, "OUTREACH COMPOSER"),
+            tgt ? h("span", { className: "text-xs px-2 py-0.5 rounded-full bg-purple-950/80 text-purple-300 border border-purple-800/60 font-medium" }, "Target: " + tgt.company) : null,
+            needsVerify ? h("button", {
+              type: "button",
+              className: "text-xs px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-800/60 font-medium cursor-pointer hover:bg-amber-900/70 hover:text-amber-200 transition-all",
+              title: "Open this contact on LinkedIn and confirm their current role",
+              onClick: function (e) {
+                e.stopPropagation();
+                window.open(getLinkedInSearchUrl(contact), "_blank");
+              }
+            }, "⚠️ Verify Role on LinkedIn") : null),
+          h("h3", { className: "text-lg font-bold text-white tracking-tight mt-1" }, "Draft Message for " + contact.name),
+          h("p", { className: "text-xs text-slate-400 mt-0.5" }, (contact.role || "Role Pending") + (contact.company ? " @ " + contact.company : ""))),
+        h("button", { className: "text-slate-400 hover:text-white p-1", onClick: onClose },
+          h(Icon, { name: "x", className: "w-5 h-5" }))),
+
+      // Template Selector Pills
+      h("div", { className: "px-5 py-3 border-b border-surface-800 bg-surface-950/30 flex gap-2 overflow-x-auto" },
+        allTemplates.map(function (tpl) {
+          var isSel = selectedTplId[0] === tpl.id;
+          return h("button", {
+            key: tpl.id,
+            className: "px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all " + (isSel ? "bg-brand-600 text-white shadow-sm" : "bg-surface-800 text-slate-400 hover:text-slate-200 border border-surface-700"),
+            onClick: function () { selectedTplId[1](tpl.id) }
+          }, tpl.name);
+        })),
+
+      // Draft Text Area
+      h("div", { className: "p-5 overflow-y-auto flex-1 space-y-3" },
+        h("div", { className: "flex items-center justify-between text-xs text-slate-400" },
+          h("span", null, "Personalized text (editable before copying):"),
+          h("span", { className: "font-mono" }, editedText[0].length + " chars")),
+        // Send-time guards. Both are stated here rather than only in the header
+        // badge, because this is the last screen before the message leaves.
+        (roleUnverified || lostCompanyName) ? h("div", { className: "rounded-xl border border-amber-900/70 bg-amber-950/40 p-3 space-y-1.5" },
+          roleUnverified ? h("p", { className: "text-xs text-amber-300 leading-relaxed" },
+            h("strong", null, "Role not verified. "),
+            "This template was chosen from the contact's tier, not from a confirmed job title. Confirm the title on LinkedIn before sending.") : null,
+          lostCompanyName ? h("p", { className: "text-xs text-amber-300 leading-relaxed" },
+            h("strong", null, "Company not set. "),
+            "This message says \u201cyour company\u201d instead of naming their employer. Add the company in the contact dossier to sharpen it.") : null) : null,
+        h("textarea", {
+          rows: 11,
+          value: editedText[0],
+          onChange: function (e) { editedText[1](e.target.value) },
+          className: "w-full bg-surface-950 border border-surface-800 rounded-2xl p-4 text-xs font-mono text-slate-100 leading-relaxed focus:outline-none focus:border-brand-500 resize-none selection:bg-brand-500"
+        })),
+
+      // Actions Footer
+      h("div", { className: "p-4 border-t border-surface-800 bg-surface-950/60 flex flex-col sm:flex-row items-center justify-between gap-3" },
+        h("button", {
+          className: "w-full sm:w-auto px-4 py-2.5 bg-surface-800 hover:bg-surface-700 text-slate-300 rounded-xl text-xs font-medium border border-surface-700 flex items-center justify-center gap-1.5 transition-all",
+          onClick: handleCopyAndLinkedIn
+        }, h(Icon, { name: "external", className: "w-3.5 h-3.5" }), "Copy & Open LinkedIn"),
+
+        h("div", { className: "flex items-center gap-2 w-full sm:w-auto justify-end" },
+          h("button", {
+            className: "px-4 py-2.5 bg-surface-800 hover:bg-surface-700 text-slate-300 rounded-xl text-xs font-medium border border-surface-700 transition-all",
+            onClick: handleCopyOnly
+          }, "Copy Only"),
+          h("button", {
+            className: "px-5 py-2.5 rounded-xl text-xs font-semibold shadow-sm flex items-center justify-center gap-2 transition-all " + (isBumpTemplate ? "bg-amber-600 hover:bg-amber-500 text-white" : "bg-brand-600 hover:bg-brand-500 text-white"),
+            onClick: handleCopyAndLog
+          }, h(Icon, { name: "check", className: "w-4 h-4" }), isBumpTemplate ? "Copy & Mark Bump Sent" : "Copy & Mark Messaged")))));
+}
+
+// --- MODAL: STATUS NOTE CAPTURE (Reply / Referred / Interview) ---
+// Pops up when user changes a contact's pipeline status to replied/referred/interview.
+// Lets them log what happened with a proper full-size textarea, then saves to history timeline.
+function StatusNoteModal(props) {
+  var contact = props.contact;       // the contact being moved
+  var newStatus = props.newStatus;   // the target status key
+  var onConfirm = props.onConfirm;   // fn(noteText) — called with the note to commit the move
+  var onCancel = props.onCancel;     // fn() — called to abort the status change
+
+  var noteText = S("");
+  var sm = STATUS_META[newStatus] || STATUS_META.replied;
+
+  // Recent history (last 5 entries) for context
+  var recentHistory = (contact.history || []).slice(-5).reverse();
+
+  E(function () {
+    function handleEsc(e) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onCancel();
+      }
+    }
+    window.addEventListener("keydown", handleEsc);
+    return function () { window.removeEventListener("keydown", handleEsc); };
+  }, []);
+
+  function handleSubmit(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    onConfirm(noteText[0]);
+  }
+
+  // Status-specific prompt text
+  var promptHints = {
+    replied: "What did they say? Paste their reply or summarize the conversation.",
+    referred: "Who referred you, or what did you apply to? Add any details.",
+    interview: "What stage? Phone screen, technical, onsite? Add notes."
+  };
+
+  var statusColors = {
+    replied: { accent: "emerald", bg: "bg-emerald-950/40", border: "border-emerald-800/50", text: "text-emerald-300", btnBg: "bg-emerald-700 hover:bg-emerald-600" },
+    referred: { accent: "purple", bg: "bg-purple-950/40", border: "border-purple-800/50", text: "text-purple-300", btnBg: "bg-purple-700 hover:bg-purple-600" },
+    interview: { accent: "cyan", bg: "bg-cyan-950/40", border: "border-cyan-800/50", text: "text-cyan-300", btnBg: "bg-cyan-700 hover:bg-cyan-600" }
+  };
+
+  var colors = statusColors[newStatus] || statusColors.replied;
+
+  return h("div", {
+    className: "fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4",
+    onClick: onCancel
+  },
+    h("div", {
+      className: "bg-surface-900 border border-surface-700/80 rounded-2xl max-w-lg w-full shadow-xl modal-enter",
+      onClick: function (e) { e.stopPropagation() }
+    },
+      // Header — contact info + status badge
+      h("div", { className: "p-5 pb-4 border-b border-surface-800" },
+        h("div", { className: "flex items-start justify-between gap-3" },
+          h("div", null,
+            h("h3", { className: "text-base font-bold text-white tracking-tight" }, contact.name),
+            h("p", { className: "text-xs text-slate-400 mt-0.5" },
+              (contact.role || "") + (contact.company ? " @ " + contact.company : ""))),
+          h("div", { className: "flex items-center gap-2" },
+            h("span", { className: "text-xs px-2.5 py-1 rounded-lg font-semibold " + colors.bg + " " + colors.text + " " + colors.border + " border" },
+              sm.label),
+            h("button", { className: "text-slate-400 hover:text-white p-1", onClick: onCancel },
+              h(Icon, { name: "x", className: "w-4 h-4" }))))),
+
+      // Form body
+      h("form", {
+        onSubmit: handleSubmit,
+        onKeyDown: function (e) {
+          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+            handleSubmit(e);
+          }
+        },
+        className: "p-5 space-y-4"
+      },
+        // Prompt
+        h("div", null,
+          h("label", { className: "block text-xs font-semibold " + colors.text + " mb-2 flex items-center gap-1.5" },
+            h(Icon, { name: "check", className: "w-4 h-4" }),
+            "Log this interaction"),
+          h("textarea", {
+            rows: 5,
+            autoFocus: true,
+            value: noteText[0],
+            onChange: function (e) { noteText[1](e.target.value) },
+            placeholder: promptHints[newStatus] || "Add notes about this status change…",
+            className: "w-full bg-surface-950 border " + colors.border + " rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 resize-none leading-relaxed"
+          }),
+          h("p", { className: "text-[11px] text-slate-500 mt-1.5" }, "Saved to activity timeline. Press Ctrl+Enter to save, Esc to cancel.")),
+
+        // Recent Activity Preview (so user can see context)
+        recentHistory.length > 0 ? h("div", { className: "border-t border-surface-800 pt-3" },
+          h("div", { className: "text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2" }, "Recent Activity"),
+          h("div", { className: "space-y-1.5 max-h-32 overflow-y-auto" },
+            recentHistory.map(function (hLog, idx) {
+              var logMeta = STATUS_META[hLog.action] || STATUS_META.messaged;
+              return h("div", { key: idx, className: "flex items-start gap-2 text-[11px] p-2 rounded-lg bg-surface-850 border border-surface-800" },
+                h("div", { className: "w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 " + logMeta.dot }),
+                h("div", { className: "flex-1 min-w-0" },
+                  h("div", { className: "flex items-center justify-between gap-2" },
+                    h("span", { className: "font-medium text-slate-300" }, logMeta.label),
+                    h("span", { className: "text-slate-500 font-mono shrink-0" }, hLog.date)),
+                  hLog.note ? h("div", { className: "text-slate-400 mt-0.5 line-clamp-2" }, hLog.note) : null));
+            }))) : null,
+
+        // Action buttons
+        h("div", { className: "flex items-center justify-between pt-1" },
+          h("button", {
+            type: "button",
+            onClick: onCancel,
+            className: "px-4 py-2 text-xs bg-surface-800 hover:bg-surface-700 text-slate-300 rounded-xl border border-surface-700"
+          }, "Cancel"),
+          h("div", { className: "flex items-center gap-2" },
+            h("button", {
+              type: "button",
+              onClick: function () { onConfirm("") },
+              className: "px-3 py-2 text-xs text-slate-400 hover:text-slate-200"
+            }, "Skip Note"),
+            h("button", {
+              type: "submit",
+              title: "Shortcut: Ctrl+Enter",
+              className: "px-5 py-2 text-xs text-white rounded-xl font-semibold flex items-center gap-1.5 " + colors.btnBg
+            }, h(Icon, { name: "check", className: "w-3.5 h-3.5" }), "Save & Move to " + sm.label))))));
+}
+

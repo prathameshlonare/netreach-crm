@@ -1,0 +1,362 @@
+/* ============================================
+   NETWORKING CRM — Functional Design System
+   Token-driven architecture.
+   All values reference theme.css variables.
+   ============================================ */
+
+* {
+  box-sizing: border-box;
+  font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, sans-serif);
+  font-display: swap;
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+body {
+  background-color: var(--surface-900);
+  color: var(--surface-100);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---- Functional Interactions ---- */
+button, [role="button"] {
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+a {
+  transition: color 120ms ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* ---- Scrollbars — Clean, Minimal ---- */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track, transparent);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* ---- Kanban Scrollbar ---- */
+.kanban-col-scroll {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+.kanban-col-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.kanban-col-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 2px;
+}
+
+/* ---- Modals ---- */
+.modal-enter {
+  animation: modalIn 140ms ease-out forwards;
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---- Toast Notifications ---- */
+.toast-anim {
+  animation: toastIn 150ms ease-out, toastOut 200ms ease-in 2.8s forwards;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toastOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* ---- Status Badges ---- */
+.badge-tier-1 {
+  background: var(--status-purple-bg);
+  color: var(--status-purple);
+  border: 1px solid var(--status-purple-border);
+}
+
+.badge-tier-2 {
+  background: var(--status-blue-bg);
+  color: var(--status-blue);
+  border: 1px solid var(--status-blue-border);
+}
+
+.badge-tier-3 {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--surface-300);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+/* ---- Status Colors ---- */
+.status-not_contacted { background: rgba(255, 255, 255, 0.04); color: var(--surface-300); border: 1px solid rgba(255, 255, 255, 0.08); }
+.status-messaged      { background: var(--status-blue-bg); color: var(--status-blue); border: 1px solid var(--status-blue-border); }
+.status-follow_up_due { background: var(--status-warn-bg); color: var(--status-warn); border: 1px solid var(--status-warn-border); }
+.status-replied       { background: var(--status-success-bg); color: var(--status-success); border: 1px solid var(--status-success-border); }
+.status-referred      { background: var(--status-purple-bg); color: var(--status-purple); border: 1px solid var(--status-purple-border); }
+.status-interview     { background: var(--status-info-bg); color: var(--status-info); border: 1px solid var(--status-info-border); }
+.status-closed        { background: rgba(255, 255, 255, 0.03); color: var(--surface-400); border: 1px solid rgba(255, 255, 255, 0.06); }
+
+/* ---- Card Styles ---- */
+.card {
+  background: var(--surface-800);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  box-shadow: 0 10px 25px -8px rgba(0, 0, 0, 0.4), 0 2px 6px -2px rgba(0, 0, 0, 0.2);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.card:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.5), 0 4px 10px -2px rgba(82, 102, 235, 0.1);
+}
+
+.card-active {
+  border-color: var(--brand-500);
+  background: var(--surface-800);
+  box-shadow: 0 0 0 1px var(--brand-500), 0 12px 28px -8px rgba(82, 102, 235, 0.2);
+}
+
+/* ---- Input Fields ---- */
+input, select, textarea {
+  background: var(--surface-950);
+  border: 1px solid var(--border-subtle);
+  color: var(--surface-100);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+textarea {
+  field-sizing: content;
+  min-height: 4.5rem;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 1px var(--brand-500);
+}
+
+input:user-invalid, select:user-invalid, textarea:user-invalid {
+  border-color: var(--status-danger);
+  box-shadow: 0 0 0 1px var(--status-danger);
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--surface-400);
+}
+
+/* ---- Sidebar Navigation ---- */
+.sidebar-nav {
+  width: 220px;
+  min-width: 220px;
+  background: var(--surface-950);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  color: var(--surface-400);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 6px;
+  margin: 2px 8px;
+  cursor: pointer;
+  transition: background-color 100ms ease, color 100ms ease;
+}
+
+.sidebar-nav-item:hover {
+  background: var(--surface-800);
+  color: var(--surface-100);
+}
+
+.sidebar-nav-item.active {
+  background: var(--surface-700);
+  color: var(--surface-100);
+}
+
+.sidebar-nav-item.active svg {
+  color: var(--brand-500);
+}
+
+/* ---- Kanban Column ---- */
+.kanban-col {
+  container-type: inline-size;
+  container-name: kanbancol;
+  background: var(--surface-800);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+
+@container kanbancol (max-width: 250px) {
+  .kanban-card {
+    padding: 8px;
+  }
+}
+
+.kanban-col.drag-over {
+  border-color: var(--brand-500);
+  background: var(--surface-700);
+}
+
+.kanban-card {
+  background: var(--surface-700);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 12px;
+  cursor: grab;
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.kanban-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 18px -4px rgba(0, 0, 0, 0.45);
+}
+
+.kanban-card:active {
+  cursor: grabbing;
+}
+
+/* ---- Directory List View Micro-interactions ---- */
+.table-row-hover {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 44px;
+  transition: background-color 100ms ease;
+}
+.table-row-hover:hover {
+  background-color: var(--surface-700) !important;
+}
+.table-row-hover:hover .hover-actions {
+  opacity: 1;
+  visibility: visible;
+}
+.hover-actions {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 120ms ease;
+}
+
+/* ---- Responsive Sidebar Collapse ---- */
+@media (max-width: 768px) {
+  .sidebar-nav {
+    display: none;
+  }
+  
+  .mobile-nav {
+    display: flex !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .mobile-nav {
+    display: none !important;
+  }
+}
+
+/* ---- Focus Visible ---- */
+:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+}
+
+/* ---- Selection ---- */
+::selection {
+  background: var(--brand-500);
+  color: var(--surface-50);
+}
+
+/* ---- Reduced Motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.1s !important;
+  }
+
+  .modal-enter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .toast-anim {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* ---- Ambient Elevation & Shadows ---- */
+.shadow-sm {
+  box-shadow: 0 2px 8px -1px rgba(0, 0, 0, 0.3) !important;
+}
+
+.shadow-md {
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45) !important;
+}
+
+.shadow-lg {
+  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Primary CTA Highlight */
+.primary-cta, #add-contact-btn {
+  background-color: var(--brand-500) !important;
+  color: var(--surface-50) !important;
+  box-shadow: 0 4px 14px -2px rgba(82, 102, 235, 0.45) !important;
+}

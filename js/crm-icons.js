@@ -1,0 +1,233 @@
+var R = React, h = R.createElement, S = R.useState, E = R.useEffect, M = R.useMemo, U = R.useRef;
+
+// --- SVG ICON COMPONENT ---
+function Icon(props) {
+  var name = props.name;
+  var cls = "inline-block shrink-0 " + (props.className || "w-4 h-4");
+
+  var paths = {
+    search: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" }),
+    plus: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M12 4v16m8-8H4" }),
+    edit: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" }),
+    trash: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" }),
+    external: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" }),
+    calendar: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" }),
+    copy: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" }),
+    check: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M5 13l4 4L19 7" }),
+    users: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" }),
+    building: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" }),
+    flame: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" }),
+    kanban: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" }),
+    list: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M4 6h16M4 10h16M4 14h16M4 18h16" }),
+    clock: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" }),
+    x: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M6 18L18 6M6 6l12 12" }),
+    send: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M12 19l9 2-9-18-9 18 9-2zm0 0v-8" }),
+    sparkles: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" }),
+    download: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" }),
+    upload: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" }),
+    alert: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" }),
+    zap: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M13 10V3L4 14h7v7l9-11h-7z" }),
+    command: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M18 3a3 3 0 00-3 3v12a3 3 0 003 3 3 3 0 003-3 3 3 0 00-3-3H6a3 3 0 00-3 3 3 3 0 003 3 3 3 0 003-3V6a3 3 0 00-3-3 3 3 0 00-3 3 3 3 0 003 3h12a3 3 0 003-3 3 3 0 00-3-3z" }),
+    flow: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M6 3v12M18 9a3 3 0 100-6 3 3 0 000 6zm-12 12a3 3 0 100-6 3 3 0 000 6zm0-12a3 3 0 100-6 3 3 0 000 6zm12 3a9 9 0 01-9 9" }),
+    help: h("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" })
+  };
+
+  return h("svg", {
+    className: cls,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    xmlns: "http://www.w3.org/2000/svg"
+  }, paths[name] || paths.sparkles);
+}
+
+// --- UTILITY & STORAGE FUNCTIONS ---
+function ls(k, fallback) {
+  try {
+    var v = localStorage.getItem("crm_v3_" + k);
+    if (v) return JSON.parse(v);
+    var old = localStorage.getItem("crm_v2_" + k);
+    if (old) return JSON.parse(old);
+    var oldest = localStorage.getItem("crm_" + k);
+    return oldest ? JSON.parse(oldest) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function ss(k, v) {
+  try {
+    localStorage.setItem("crm_v3_" + k, JSON.stringify(v));
+  } catch (e) {
+    console.error("Storage error:", e);
+  }
+  if (k === 'contacts' || k === 'targets') syncToDisk();
+}
+
+function isDiskSyncable() {
+  try {
+    return typeof window !== 'undefined' && window.location &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+  } catch (e) { return false; }
+}
+
+var _diskLoaded = false;
+
+function syncToDisk() {
+  if (!isDiskSyncable()) return;
+  if (!_diskLoaded) return; // Prevent overwriting disk before loading from disk!
+  try {
+    var contacts = ls('contacts', null);
+    var targets = ls('targets', null);
+    if (!contacts) return;
+    fetch('/api/state', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contacts: contacts, targets: targets || [] })
+    }).catch(function () {});
+  } catch (e) {}
+}
+
+function todayStr() {
+  return new Date().toLocaleDateString('en-CA');
+}
+
+function addDaysStr(days) {
+  var d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toLocaleDateString('en-CA');
+}
+
+function daysDiff(d) {
+  if (!d) return 999;
+  var target = new Date(d + "T00:00:00");
+  var now = new Date();
+  now.setHours(0, 0, 0, 0);
+  return Math.round((target.getTime() - now.getTime()) / 86400000);
+}
+
+function normalizeName(str) {
+  return (str || "").toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function getMatchTarget(contact, targets) {
+  if (!contact.company) return null;
+  var cc = normalizeName(contact.company);
+  return targets.find(function (t) {
+    var tc = normalizeName(t.company);
+    return cc.indexOf(tc) !== -1 || tc.indexOf(cc) !== -1;
+  });
+}
+
+function getLinkedInSearchUrl(contact) {
+  if (contact.linkedinUrl && contact.linkedinUrl.startsWith("http")) {
+    return contact.linkedinUrl;
+  }
+  var query = contact.name + " " + (contact.company || "") + " " + (contact.role || "");
+  return "https://www.linkedin.com/search/results/all/?keywords=" + encodeURIComponent(query.trim());
+}
+
+function dedupeContacts(arr) {
+  var seen = {};
+  return arr.filter(function (c) {
+    var k = (c.name || "").toLowerCase().trim();
+    if (!k || seen[k]) return false;
+    seen[k] = 1;
+    return true;
+  });
+}
+
+function autoReconcileLifecycle(contactsList) {
+  if (!contactsList || !Array.isArray(contactsList)) return contactsList;
+  var changed = false;
+  var reconciled = contactsList.map(function (c) {
+    // 1. If active conversation, won, already closed, or not contacted, preserve as-is
+    if (c.status === "replied" || c.status === "referred" || c.status === "interview" || c.status === "closed" || c.status === "not_contacted") {
+      return c;
+    }
+
+    // 2. Auto-Transition: messaged -> follow_up_due (when 5+ days have elapsed without reply)
+    if (c.status === "messaged" && c.followUpDate && daysDiff(c.followUpDate) <= 0) {
+      changed = true;
+      var hasDueLog = (c.history || []).some(function (hLog) { return hLog.action === "follow_up_due" && hLog.date === todayStr() });
+      var newHist = hasDueLog ? (c.history || []) : (c.history || []).concat([{
+        id: Date.now() + Math.random(),
+        date: todayStr(),
+        action: "follow_up_due",
+        note: "Auto-promoted to Follow-Up Due (5 days elapsed with no reply)"
+      }]);
+      return Object.assign({}, c, {
+        status: "follow_up_due",
+        updatedAt: todayStr(),
+        history: newHist
+      });
+    }
+
+    // 3. Auto-Archive: bump_sent -> closed (when 5+ days have elapsed post-bump with no reply)
+    if (c.status === "bump_sent" && c.followUpDate && daysDiff(c.followUpDate) <= 0) {
+      changed = true;
+      var hasClosedLog = (c.history || []).some(function (hLog) { return hLog.action === "closed" && hLog.date === todayStr() });
+      var newHist = hasClosedLog ? (c.history || []) : (c.history || []).concat([{
+        id: Date.now() + Math.random(),
+        date: todayStr(),
+        action: "closed",
+        note: "Auto-archived: 2 touchpoints completed with no response (2-Touch Rule)"
+      }]);
+      return Object.assign({}, c, {
+        status: "closed",
+        followUpDate: "",
+        notes: (c.notes ? c.notes.trim() + " | " : "") + "Auto-archived after 2 touchpoints",
+        updatedAt: todayStr(),
+        history: newHist
+      });
+    }
+
+    return c;
+  });
+
+  if (changed) {
+    ss("contacts", reconciled);
+  }
+  return reconciled;
+}
+
+function initializeData() {
+  var storedContacts = ls("contacts", null);
+  if (storedContacts && Array.isArray(storedContacts) && storedContacts.length > 0) {
+    var reconciled = autoReconcileLifecycle(storedContacts);
+    ss("contacts", reconciled);
+    return reconciled;
+  }
+  return [];
+}
+
+function initializeTargets() {
+  var storedTargets = ls("targets", null);
+  if (storedTargets && Array.isArray(storedTargets) && storedTargets.length > 0) {
+    return storedTargets;
+  }
+  return [];
+}
+
+function loadFromDiskIntoCache(onDone) {
+  if (!isDiskSyncable()) { _diskLoaded = true; if (onDone) onDone(false); return; }
+  fetch('/api/state', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function (data) {
+      if (data && Array.isArray(data.contacts) && data.contacts.length > 0) {
+        try { localStorage.setItem('crm_v3_contacts', JSON.stringify(data.contacts)); } catch (e) {}
+        if (Array.isArray(data.targets)) {
+          try { localStorage.setItem('crm_v3_targets', JSON.stringify(data.targets)); } catch (e) {}
+        }
+        _diskLoaded = true;
+        if (onDone) onDone(true, data.contacts);
+      } else {
+        _diskLoaded = true;
+        if (onDone) onDone(false);
+      }
+    })
+    .catch(function () {
+      _diskLoaded = true;
+      if (onDone) onDone(false);
+    });
+}

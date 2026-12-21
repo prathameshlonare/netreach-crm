@@ -1,0 +1,78 @@
+:root {
+  /* ==========================================================================
+     DESIGN TOKENS — Single Source of Truth
+     Update any value here to instantly re-theme the entire CRM.
+     ========================================================================== */
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Surfaces (Linear Monolith: Obsidian -> Graphite -> Elevated -> Titanium Text) */
+  --surface-950: #060709; /* Deepest base / Sidebar */
+  --surface-900: #08090c; /* Canvas / Main background */
+  --surface-850: #0d0e13; /* Table headers / Sub-panels */
+  --surface-800: #12141a; /* Card / Section background */
+  --surface-700: #1a1d26; /* Elevated surface / Secondary button */
+  --surface-600: #282c3a;
+  --surface-500: #4b5263; /* Slate border & dividers */
+  --surface-400: #858d9d; /* Tertiary helper text */
+  --surface-300: #b2b8c6; /* Secondary body text */
+  --surface-200: #d8dce5; /* Muted highlight text */
+  --surface-100: #f3f4f6; /* Titanium primary text */
+  --surface-50:  #ffffff; /* Pure white */
+
+  /* Brand Accent (Linear Electric Blue) */
+  --brand-50:  #eff4ff;
+  --brand-100: #d6e1ff;
+  --brand-200: #afc3ff;
+  --brand-300: #80a0ff;
+  --brand-400: #557eff;
+  --brand-500: #2e5cff; /* Primary CTA Action */
+  --brand-600: #1f4be5; /* Primary CTA Hover */
+  --brand-700: #1738b5;
+  --brand-800: #11298c;
+  --brand-900: #0d1e63;
+  --brand-950: #070f38;
+
+  /* Status Colors (Refined Translucent Tints: Zero AI-Slop Rainbow) */
+  --status-success: #34d399;
+  --status-success-bg: color-mix(in srgb, var(--status-success) 8%, transparent);
+  --status-success-border: color-mix(in srgb, var(--status-success) 25%, transparent);
+
+  --status-warn: #fbbf24;
+  --status-warn-bg: color-mix(in srgb, var(--status-warn) 8%, transparent);
+  --status-warn-border: color-mix(in srgb, var(--status-warn) 25%, transparent);
+
+  --status-danger: #f87171;
+  --status-danger-bg: color-mix(in srgb, var(--status-danger) 8%, transparent);
+  --status-danger-border: color-mix(in srgb, var(--status-danger) 25%, transparent);
+
+  --status-info: #38bdf8;
+  --status-info-bg: color-mix(in srgb, var(--status-info) 8%, transparent);
+  --status-info-border: color-mix(in srgb, var(--status-info) 25%, transparent);
+
+  --status-purple: #a78bfa;
+  --status-purple-bg: color-mix(in srgb, var(--status-purple) 8%, transparent);
+  --status-purple-border: color-mix(in srgb, var(--status-purple) 25%, transparent);
+
+  --status-blue: #60a5fa;
+  --status-blue-bg: color-mix(in srgb, var(--status-blue) 8%, transparent);
+  --status-blue-border: color-mix(in srgb, var(--status-blue) 25%, transparent);
+
+  /* Pipeline Columns */
+  --pipeline-idle: var(--surface-500);
+  --pipeline-active: var(--brand-500);
+  --pipeline-pending: var(--status-warn);
+  --pipeline-success: var(--status-success);
+  --pipeline-referral: var(--status-purple);
+  --pipeline-closing: var(--status-info);
+
+  /* Component UI Tokens */
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: var(--surface-700);
+  --scrollbar-thumb-hover: var(--surface-600);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-medium: rgba(255, 255, 255, 0.12);
+  --border-active: var(--brand-500);
+}

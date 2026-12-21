@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Networking CRM Sync</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { width: 320px; background: #fff; color: #191919; padding: 16px; }
+    .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e0e0e0; padding-bottom: 12px; margin-bottom: 14px; }
+    .title-box { display: flex; align-items: center; gap: 10px; }
+    .title { font-size: 13px; font-weight: 600; }
+    .subtitle { font-size: 10px; color: #666; }
+    .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 12px; font-size: 10px; background: #f3f4f6; border: 1px solid #e5e7eb; color: #374151; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: #9ca3af; }
+    .dot.online { background: #057642; }
+    .dot.offline { background: #dc2626; }
+    .card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-item { background: #fff; padding: 8px; border-radius: 6px; border: 1px solid #e5e7eb; }
+    .stat-label { font-size: 10px; color: #666; text-transform: uppercase; }
+    .stat-val { font-size: 16px; font-weight: 600; margin-top: 2px; }
+    .safety-banner { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 8px 10px; font-size: 11px; color: #1e40af; display: flex; justify-content: space-between; margin-bottom: 12px; }
+    .quota-count { font-weight: 600; color: #0a66c2; }
+    .btn-group { display: flex; flex-direction: column; gap: 8px; }
+    .btn { display: block; width: 100%; padding: 7px 14px; border-radius: 16px; font-size: 12px; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+    .btn-primary { background: #0a66c2; color: #fff; border: none; }
+    .btn-primary:hover { background: #004182; }
+    .btn-secondary { background: #fff; color: #595959; border: 1px solid #8c8c8c; }
+    .btn-secondary:hover { background: rgba(0,0,0,0.04); color: #191919; border-color: #191919; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title-box">
+      <img src="icons/icon48.png" width="28" height="28" style="border-radius: 6px; display: block;" alt="CRM Logo">
+      <div>
+        <div class="title">Networking Sync</div>
+        <div class="subtitle">Cloud & DevOps Outreach</div>
+      </div>
+    </div>
+    <div class="status-pill">
+      <span class="dot" id="server-dot"></span>
+      <span id="server-text">Checking...</span>
+    </div>
+  </div>
+
+  <div class="safety-banner">
+    <span>LinkedIn Safety Quota:</span>
+    <span class="quota-count" id="quota-val">0 / 10 used</span>
+  </div>
+
+  <div class="card">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-label">Total Contacts</div>
+        <div class="stat-val" id="stat-contacts">-</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Total Messaged</div>
+        <div class="stat-val" id="stat-messaged">-</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile sync moved into the CRM Intake modal (content.js), which stays
+       open and has room to type. See renderProfileSyncModal(). -->
+
+  <div class="btn-group">
+    <a href="http://localhost:3001" target="_blank" class="btn btn-primary">Open CRM Dashboard</a>
+    <a href="https://www.linkedin.com/mynetwork/invite-connect/connections/" target="_blank" class="btn btn-secondary">Open LinkedIn Connections</a>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
