@@ -1222,7 +1222,7 @@ function TemplateStudioView(props) {
             .replace(/\{name\}/g, c.name || "there")
             .replace(/\{company\}/g, co)
             .replace(/\{role\}/g, role)
-            .replace(/\{myProjects\}/g, PROFILE.projects.map(function (p) { return p.name + " (" + p.highlights + ")" }).join("\n"))
+            .replace(/\{myProjects\}/g, PROFILE.projects.map(function (p) { return p.name + " (" + profileProjectText(p) + ")" }).join("\n"))
             .replace(/\{mySkills\}/g, PROFILE.coreSkills);
         }
       };

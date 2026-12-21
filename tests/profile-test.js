@@ -94,6 +94,22 @@ setTimeout(async () => {
     check('more than 10 projects rejected', many.status === 400, 'HTTP ' + many.status);
     const huge = await post({ profile: { name: 'Ok Name', coreSkills: 'y'.repeat(101 * 1024), projects: [] } });
     check('payload over 100 KB rejected', huge.status === 400, 'HTTP ' + huge.status);
+
+    section('project bullets');
+    const withBullets = await post({ profile: { name: 'Ok Name', projects: [
+      { name: 'Bullet App', bullets: ['100 users', '99.9% uptime'] }
+    ]}});
+    check('bullets payload accepted', withBullets.status === 200, 'HTTP ' + withBullets.status);
+    const w3 = readProfileFile();
+    check('bullets stored and highlights derived',
+      w3.PERSONAL_PROFILE.projects.length === 1 &&
+      JSON.stringify(w3.PERSONAL_PROFILE.projects[0].bullets) === JSON.stringify(['100 users', '99.9% uptime']) &&
+      w3.PERSONAL_PROFILE.projects[0].highlights === '100 users, 99.9% uptime',
+      JSON.stringify(w3.PERSONAL_PROFILE.projects[0]));
+    const noBullets = await post({ profile: { name: 'Ok Name', projects: [
+      { name: 'Empty App', bullets: ['', '   '] }
+    ]}});
+    check('named project with only empty bullets rejected', noBullets.status === 400, 'HTTP ' + noBullets.status);
   } catch (e) {
     check('harness completed without throwing', false, e.message);
   } finally {

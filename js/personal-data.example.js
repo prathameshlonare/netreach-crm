@@ -19,12 +19,13 @@ window.PERSONAL_PROFILE = {
   location: "City, State (open to relocate)",
   targetRoles: "Software Engineer / Cloud Engineer / DevOps",
   coreSkills: "Python, JavaScript, Docker, Linux, CI/CD, Git",
-  // Templates insert projects[0] name + highlights into drafts. Put your
-  // strongest project first, with one real number (users, latency, cost).
+  // Templates insert projects[0] name + bullets into drafts. Put your
+  // strongest project first. One bullet per achievement, each with a real
+  // number where you have one (users, latency, cost, error rate).
   projects: [
     {
       name: "Portfolio Project",
-      highlights: "Key achievements, scale metrics, technologies used"
+      bullets: ["Key achievement with scale metric", "Second achievement with technology used"]
     }
   ]
 };

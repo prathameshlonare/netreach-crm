@@ -22,7 +22,7 @@ var DEFAULT_PROFILE = {
   projects: [
     {
       name: "Portfolio Project",
-      highlights: "Production-ready application, automated CI/CD pipeline, containerized services"
+      bullets: ["Production-ready application", "automated CI/CD pipeline", "containerized services"]
     }
   ]
 };
@@ -52,9 +52,16 @@ function profileIntro() {
   return (year ? year + " graduate" : "recent graduate") + " targeting " + roles + " roles";
 }
 
+function profileProjectText(p) {
+  if (!p) return "";
+  if (Array.isArray(p.bullets) && p.bullets.length) return p.bullets.join(", ");
+  return p.highlights || "";
+}
+
 function profileProjectSentence() {
   var p = (PROFILE.projects || [])[0];
-  if (p && p.highlights) return "I built " + (p.name || "a hands-on project") + ": " + p.highlights + ".";
+  var text = profileProjectText(p);
+  if (p && text) return "I built " + (p.name || "a hands-on project") + ": " + text + ".";
   return "I build hands-on projects with Git, Linux, Docker, and CI/CD.";
 }
 

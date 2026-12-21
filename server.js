@@ -6,7 +6,7 @@ const vm = require('vm');
 const ROOT = __dirname;
 const STATE_FILE = path.join(ROOT, 'NETWORKING-STATE.json');
 const PROFILE_FILE = path.join(ROOT, 'js', 'personal-data.js');
-const PORT = 3001;
+const PORT = 3099;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -394,11 +394,20 @@ const server = http.createServer((req, res) => {
         for (const item of raw.projects) {
           if (!item || typeof item !== 'object') continue;
           const pname = String(item.name || '').trim();
-          const phigh = String(item.highlights || '').trim();
           if (pname.length > 120) throw new Error('Project name too long (max 120 chars).');
-          if (phigh.length > 400) throw new Error('Project highlights too long (max 400 chars).');
-          if (!pname && !phigh) continue;
-          profile.projects.push({ name: pname, highlights: phigh });
+          let bullets = [];
+          if (Array.isArray(item.bullets)) {
+            for (const b of item.bullets) {
+              if (typeof b !== 'string') continue;
+              const t = b.trim();
+              if (t) bullets.push(t);
+            }
+          }
+          const joined = bullets.length ? bullets.join(', ') : String(item.highlights || '').trim();
+          if (joined.length > 400) throw new Error('Project bullets too long (max 400 chars together).');
+          if (!pname && !joined) continue;
+          if (pname && !joined) throw new Error('Project "' + pname + '" needs at least one bullet point.');
+          profile.projects.push({ name: pname, bullets: bullets, highlights: joined });
         }
 
         let existingContacts = [];

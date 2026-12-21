@@ -42,7 +42,7 @@ function QuickAssetsModal(props) {
     { label: "GitHub Portfolio", value: PROFILE.github, desc: "Projects and IaC code repositories" },
     { label: "Core Skills Summary", value: PROFILE.coreSkills, desc: "Pulled from your profile" }
   ].concat((PROFILE.projects || []).map(function (p) {
-    return { label: "Project: " + (p.name || "Project"), value: (p.name || "") + " (" + (p.highlights || "") + ")", desc: "Pulled from your profile" };
+    return { label: "Project: " + (p.name || "Project"), value: (p.name || "") + " (" + profileProjectText(p) + ")", desc: "Pulled from your profile" };
   }));
 
   function copyVal(val, key) {
@@ -122,27 +122,117 @@ function ProfileFormModal(props) {
   var fResumeName = S(PROFILE.resumeFileName || "");
   var fResumeUrl = S(PROFILE.resumeUrl || "");
 
+  var fErrors = S({});
+
+  function clearErr(key) {
+    if (!fErrors[0][key]) return;
+    var next = Object.assign({}, fErrors[0]);
+    delete next[key];
+    fErrors[1](next);
+  }
+
+  // Legacy profiles store one comma-joined highlights string. Split it
+  // into bullet inputs on load. Splitting happens in the form only, so
+  // the user sees every fragment and can fix or merge before saving.
   var initialProjects = (PROFILE.projects || []).map(function (p) {
-    return { name: p.name || "", highlights: p.highlights || "" };
+    var bullets = [];
+    if (Array.isArray(p.bullets) && p.bullets.length) {
+      bullets = p.bullets.slice();
+    } else if (p.highlights) {
+      bullets = String(p.highlights).split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    }
+    if (!bullets.length) bullets = [""];
+    return { name: p.name || "", bullets: bullets };
   });
-  if (!initialProjects.length) initialProjects = [{ name: "", highlights: "" }];
+  if (!initialProjects.length) initialProjects = [{ name: "", bullets: [""] }];
   var fProjects = S(initialProjects);
 
-  function setProject(i, key, val) {
+  function setProjectName(i, val) {
     var next = fProjects[0].slice();
-    var row = { name: next[i].name, highlights: next[i].highlights };
-    row[key] = val;
-    next[i] = row;
+    next[i] = { name: val, bullets: next[i].bullets.slice() };
+    fProjects[1](next);
+    clearErr("p" + i + "name");
+  }
+
+  function setBullet(i, j, val) {
+    var next = fProjects[0].slice();
+    var bullets = next[i].bullets.slice();
+    bullets[j] = val;
+    next[i] = { name: next[i].name, bullets: bullets };
+    fProjects[1](next);
+    clearErr("p" + i + "bullets");
+  }
+
+  function addBullet(i) {
+    var next = fProjects[0].slice();
+    next[i] = { name: next[i].name, bullets: next[i].bullets.concat([""]) };
     fProjects[1](next);
   }
 
+  function removeBullet(i, j) {
+    var next = fProjects[0].slice();
+    var bullets = next[i].bullets.slice();
+    bullets.splice(j, 1);
+    if (!bullets.length) bullets = [""];
+    next[i] = { name: next[i].name, bullets: bullets };
+    fProjects[1](next);
+  }
+
+  function validateProfile() {
+    var errs = {};
+    if (fName[0].replace(/\s+/g, "").length < 2) errs.name = "Name is required (at least 2 characters).";
+    var year = fGradYear[0].trim();
+    if (year && (!/^\d{4}$/.test(year) || Number(year) < 1950 || Number(year) > 2100)) {
+      errs.graduationYear = "Enter a 4-digit year like 2026, or leave blank.";
+    }
+    if (!fTargetRoles[0].trim()) errs.targetRoles = "Target roles are required. Drafts use the first role listed.";
+    var email = fEmail[0].trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.email = "Enter a valid email, or leave blank.";
+    var urlFields = [
+      ["linkedin", fLinkedin[0]], ["github", fGithub[0]],
+      ["portfolio", fPortfolio[0]], ["resumeUrl", fResumeUrl[0]]
+    ];
+    urlFields.forEach(function (pair) {
+      var v = pair[1].trim();
+      if (v && !/^https?:\/\//i.test(v)) errs[pair[0]] = "Enter a full URL starting with http:// or https://, or leave blank.";
+    });
+    var projects = fProjects[0];
+    if (!projects.length) errs.projects = "Add at least one project.";
+    projects.forEach(function (p, i) {
+      if (!p.name.trim()) errs["p" + i + "name"] = "Project name is required.";
+      var cleaned = p.bullets.map(function (b) { return b.trim(); });
+      if (cleaned.some(function (b) { return b.length < 3; })) {
+        errs["p" + i + "bullets"] = "Every bullet needs real text (at least 3 characters). Fill it or remove it.";
+      }
+      var joined = cleaned.filter(Boolean).join(", ");
+      if (joined.length > 400) {
+        errs["p" + i + "bullets"] = "Bullets together are " + joined.length + " characters. Limit is 400. Shorten or drop one.";
+      }
+      var seen = {};
+      cleaned.forEach(function (b) {
+        var k = b.toLowerCase();
+        if (b && seen[k]) errs["p" + i + "bullets"] = "Duplicate bullet: \"" + b + "\".";
+        seen[k] = true;
+      });
+    });
+    return errs;
+  }
+
   function handleSave() {
+    var errs = validateProfile();
+    fErrors[1](errs);
+    if (Object.keys(errs).length) {
+      showToast("Please fix the highlighted fields");
+      return;
+    }
     var profile = {
       name: fName[0], graduationYear: fGradYear[0], education: fEducation[0],
       location: fLocation[0], targetRoles: fTargetRoles[0], coreSkills: fCoreSkills[0],
       email: fEmail[0], phone: fPhone[0], linkedin: fLinkedin[0], github: fGithub[0],
       portfolio: fPortfolio[0], resumeFileName: fResumeName[0], resumeUrl: fResumeUrl[0],
-      projects: fProjects[0]
+      projects: fProjects[0].map(function (p) {
+        return { name: p.name.trim(), bullets: p.bullets.map(function (b) { return b.trim(); }).filter(Boolean) };
+      })
     };
     fetch('/api/profile', {
       method: 'POST',
@@ -163,14 +253,19 @@ function ProfileFormModal(props) {
 
   var inputCls = "w-full px-2.5 py-2 text-xs bg-surface-950 border border-surface-700/80 rounded-lg text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-brand-500";
 
-  function renderField(label, state, placeholder) {
+  function renderField(label, state, placeholder, errKey) {
+    var err = errKey ? fErrors[0][errKey] : null;
     return h("div", null,
       h("label", { className: "block text-[10px] font-semibold text-slate-400 mb-1 uppercase tracking-wide" }, label),
       h("input", {
         type: "text", value: state[0], placeholder: placeholder || "",
-        onChange: function (e) { state[1](e.target.value) },
-        className: inputCls
-      }));
+        onChange: function (e) {
+          state[1](e.target.value);
+          if (errKey) clearErr(errKey);
+        },
+        className: inputCls + (err ? " border-red-500" : "")
+      }),
+      err ? h("div", { className: "text-[11px] text-red-400 mt-1" }, err) : null);
   }
 
   return h("dialog", {
@@ -187,53 +282,74 @@ function ProfileFormModal(props) {
         h(Icon, { name: "x", className: "w-4 h-4" }))),
     h("div", { className: "space-y-3 max-h-[65vh] overflow-y-auto pr-1" },
       h("div", { className: "grid grid-cols-2 gap-3" },
-        renderField("Name", fName, "Your full name"),
-        renderField("Graduation Year", fGradYear, "e.g. 2026")),
+        renderField("Name", fName, "Your full name", "name"),
+        renderField("Graduation Year", fGradYear, "e.g. 2026", "graduationYear")),
       h("div", { className: "grid grid-cols-2 gap-3" },
         renderField("Education", fEducation, "Degree, University"),
         renderField("Location", fLocation, "City (open to relocate)")),
-      renderField("Target Roles", fTargetRoles, "First role is featured in drafts, e.g. DevOps Engineer / Cloud Support"),
+      renderField("Target Roles", fTargetRoles, "First role is featured in drafts, e.g. DevOps Engineer / Cloud Support", "targetRoles"),
       renderField("Core Skills", fCoreSkills, "Comma separated skills"),
       h("div", { className: "grid grid-cols-2 gap-3" },
-        renderField("Email", fEmail, "you@example.com"),
+        renderField("Email", fEmail, "you@example.com", "email"),
         renderField("Phone", fPhone, "Optional")),
       h("div", { className: "grid grid-cols-2 gap-3" },
-        renderField("LinkedIn URL", fLinkedin, "https://www.linkedin.com/in/you"),
-        renderField("GitHub URL", fGithub, "https://github.com/you")),
+        renderField("LinkedIn URL", fLinkedin, "https://www.linkedin.com/in/you", "linkedin"),
+        renderField("GitHub URL", fGithub, "https://github.com/you", "github")),
       h("div", { className: "grid grid-cols-2 gap-3" },
-        renderField("Portfolio URL", fPortfolio, "Optional"),
+        renderField("Portfolio URL", fPortfolio, "Optional", "portfolio"),
         renderField("Resume File Name", fResumeName, "resume.pdf")),
-      renderField("Resume URL", fResumeUrl, "Optional, never sent in touch 1"),
+      renderField("Resume URL", fResumeUrl, "Optional, never sent in touch 1", "resumeUrl"),
       h("div", null,
         h("div", { className: "text-[10px] font-semibold text-slate-400 mb-1 uppercase tracking-wide" }, "Projects"),
-        h("p", { className: "text-[11px] text-slate-500 mb-2" }, "First project is featured in draft templates. One real number per highlight beats adjectives."),
-        h("div", { className: "space-y-2" },
+        h("p", { className: "text-[11px] text-slate-500 mb-2" }, "First project is featured in draft templates. One bullet per achievement, each with a real number where you have one (users, latency, error rate)."),
+        fErrors[0].projects ? h("div", { className: "text-[11px] text-red-400 mb-2" }, fErrors[0].projects) : null,
+        h("div", { className: "space-y-3" },
           fProjects[0].map(function (p, i) {
-            return h("div", { key: i, className: "flex gap-2 items-start" },
-              h("input", {
-                type: "text", value: p.name, placeholder: "Project name",
-                onChange: function (e) { setProject(i, "name", e.target.value) },
-                className: inputCls + " w-1/3 shrink-0"
+            var nameErr = fErrors[0]["p" + i + "name"];
+            var bulletErr = fErrors[0]["p" + i + "bullets"];
+            return h("div", { key: i, className: "border border-surface-700/70 rounded-lg p-3 space-y-2" },
+              h("div", { className: "flex gap-2 items-start" },
+                h("input", {
+                  type: "text", value: p.name, placeholder: "Project name" + (i === 0 ? " (featured in drafts)" : ""),
+                  onChange: function (e) { setProjectName(i, e.target.value) },
+                  className: inputCls + " flex-1" + (nameErr ? " border-red-500" : "")
+                }),
+                fProjects[0].length > 1 ? h("button", {
+                  type: "button",
+                  className: "px-2 py-2 text-[11px] text-slate-400 hover:text-red-300 shrink-0",
+                  onClick: function () {
+                    var next = fProjects[0].slice();
+                    next.splice(i, 1);
+                    fProjects[1](next);
+                    fErrors[1]({});
+                  }
+                }, "Remove project") : null),
+              nameErr ? h("div", { className: "text-[11px] text-red-400" }, nameErr) : null,
+              p.bullets.map(function (b, j) {
+                return h("div", { key: j, className: "flex gap-2 items-start" },
+                  h("span", { className: "text-slate-500 text-xs mt-2.5 shrink-0" }, "•"),
+                  h("input", {
+                    type: "text", value: b, placeholder: "One achievement, e.g. 500+ active users on AWS Lambda",
+                    onChange: function (e) { setBullet(i, j, e.target.value) },
+                    className: inputCls + " flex-1" + (bulletErr ? " border-red-500" : "")
+                  }),
+                  p.bullets.length > 1 ? h("button", {
+                    type: "button",
+                    className: "px-2 py-2 text-[11px] text-slate-400 hover:text-red-300 shrink-0",
+                    onClick: function () { removeBullet(i, j); }
+                  }, "Remove") : null);
               }),
-              h("input", {
-                type: "text", value: p.highlights, placeholder: "Highlights with a real number, e.g. 500+ users, <0.1% errors",
-                onChange: function (e) { setProject(i, "highlights", e.target.value) },
-                className: inputCls + " flex-1"
-              }),
-              fProjects[0].length > 1 ? h("button", {
+              bulletErr ? h("div", { className: "text-[11px] text-red-400" }, bulletErr) : null,
+              h("button", {
                 type: "button",
-                className: "px-2 py-2 text-[11px] text-slate-400 hover:text-red-300 shrink-0",
-                onClick: function () {
-                  var next = fProjects[0].slice();
-                  next.splice(i, 1);
-                  fProjects[1](next);
-                }
-              }, "Remove") : null);
+                className: "text-[11px] text-brand-400 hover:text-brand-300 font-medium",
+                onClick: function () { addBullet(i); }
+              }, "+ Add bullet"));
           })),
         h("button", {
           type: "button",
           className: "mt-2 text-[11px] text-brand-400 hover:text-brand-300 font-medium",
-          onClick: function () { fProjects[1](fProjects[0].concat([{ name: "", highlights: "" }])); }
+          onClick: function () { fProjects[1](fProjects[0].concat([{ name: "", bullets: [""] }])); }
         }, "+ Add project"))),
     h("div", { className: "flex items-center justify-end gap-2 pt-2 border-t border-surface-800" },
       h("button", {
@@ -771,7 +887,7 @@ function OutreachDraftModal(props) {
             .replace(/\{name\}/g, c.name || "there")
             .replace(/\{company\}/g, co)
             .replace(/\{role\}/g, role)
-            .replace(/\{myProjects\}/g, PROFILE.projects.map(function (p) { return p.name + " (" + p.highlights + ")" }).join("\n"))
+            .replace(/\{myProjects\}/g, PROFILE.projects.map(function (p) { return p.name + " (" + profileProjectText(p) + ")" }).join("\n"))
             .replace(/\{mySkills\}/g, PROFILE.coreSkills);
         }
       };
