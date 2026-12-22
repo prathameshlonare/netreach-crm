@@ -17,7 +17,7 @@ if (!fs.existsSync(STATE_FILE)) {
     console.log('No state file and template missing: ' + e.message);
   }
 }
-const PORT = 3099;
+const PORT = 3001;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
