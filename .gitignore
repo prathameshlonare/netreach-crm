@@ -13,6 +13,7 @@ node_modules/
 # stay local and untracked. Only the public set below is whitelisted.
 *.md
 !README.md
+!SETUP.md
 !AGENTS.md
 !CLAUDE.md
 !GEMINI.md

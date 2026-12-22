@@ -21,9 +21,17 @@ you paste by hand.
 
 ## Setup (10 minutes)
 
+New here? Follow the step-by-step guide in [SETUP.md](SETUP.md). It walks
+through install, first profile fill, extension install, and the daily
+loop with expected results at each step.
+
+Easiest on Windows: download `networking-crm-v0.1.0.zip` from Releases,
+unzip it anywhere, and double-click `start.bat`. Your browser opens the
+dashboard. Keep that window open while you use the CRM.
+
 You need Node.js 18 or newer and Firefox.
 
-1. Clone this repo and open the folder.
+1. Clone this repo (or unzip the release pack) and open the folder.
 2. Start the server:
 
    ```
@@ -123,6 +131,9 @@ want that suite: `npm install jsdom`.
 ## Project structure
 
 ```
+SETUP.md                   step-by-step first-run guide
+start.bat / start.ps1      Windows one-double-click server starter
+pack-release.ps1           maintainer script that builds the release zips
 server.js                  local server, port 3001, zero dependencies
 index.html                 CRM page (React + Tailwind from vendor/, no build)
 js/crm-*.js                dashboard, pipeline, flow, directory, drafts
