@@ -23,7 +23,9 @@ git archive --format=zip --output=$pack HEAD
 if ($LASTEXITCODE -ne 0) { throw 'git archive failed' }
 
 Compress-Archive -Path 'extension\*' -DestinationPath $extZip -Force
-Compress-Archive -Path 'extension\*' -DestinationPath $extXpi -Force
+# An .xpi is a zip with manifest.json at the root. Compress-Archive only
+# accepts .zip destinations, so copy the identical extension zip.
+Copy-Item $extZip $extXpi -Force
 
 foreach ($f in @($pack, $extZip, $extXpi)) {
   $size = [math]::Round((Get-Item $f).Length / 1KB, 1)
