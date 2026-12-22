@@ -11,7 +11,7 @@ const PROFILE_FILE = path.join(ROOT, 'js', 'personal-data.js');
 // empty template so imports work before the user ever opens the CRM.
 if (!fs.existsSync(STATE_FILE)) {
   try {
-    fs.writeFileSync(STATE_FILE, fs.readFileSync(path.join(ROOT, 'state.example.json'), 'utf8'), 'utf8');
+    fs.writeFileSync(STATE_FILE, fs.readFileSync(path.join(ROOT, 'config', 'state.example.json'), 'utf8'), 'utf8');
     console.log('Created NETWORKING-STATE.json from state.example.json');
   } catch (e) {
     console.log('No state file and template missing: ' + e.message);

@@ -63,7 +63,7 @@ cd netreach-crm
 node server.js
 ```
 
-First run creates `NETWORKING-STATE.json` from `state.example.json`. Open `http://localhost:3001` and follow the **Getting started** card:
+First run creates `NETWORKING-STATE.json` from `config/state.example.json`. Open `http://localhost:3001` and follow the **Getting started** card:
 
 1. **Add your details.** The form asks for name, graduation year, target roles, skills, and project bullet points. Save writes `js/personal-data.js`. The sidebar name reopens the form later.
 2. **Install the extension.** In Firefox open `about:debugging`, choose **This Firefox**, then **Load Temporary Add-on**, and select `extension/manifest.json`. Reload a LinkedIn tab and confirm the **CRM Intake** pill appears.
@@ -75,7 +75,7 @@ Verify the install:
 node tests/run-all.js
 ```
 
-Stop the server with Ctrl+C in its terminal, or close the `start.bat` window. Full plain-words walkthrough: [SETUP.md](SETUP.md).
+Stop the server with Ctrl+C in its terminal, or close the `start.bat` window. Full plain-words walkthrough: [SETUP.md](docs/SETUP.md).
 
 > [!WARNING]
 > Unofficial LinkedIn tooling carries account risk. The extension reads LinkedIn pages in your browser. The optional Employment Check calls an internal LinkedIn endpoint at most 10 times a day with delays, and LinkedIn can change its pages or limit accounts without notice. Messages are never auto-sent. You paste each one yourself.
@@ -123,9 +123,9 @@ Agent rules, templates, and the propose-only write rule are defined in [AGENTS.m
 | --- | --- | --- | --- |
 | `CRM_DEBUG` (env) | unset | No | Set to `1` to enable the debug HTML endpoint. Leave unset in normal use. |
 | Port | `3001` in `server.js` | Yes | Fixed for server, extension manifest, popup, and background relay. Change every occurrence together or change none. |
-| `NETWORKING-STATE.json` | Created from `state.example.json` | No | Your contacts, stats, and daily log. Gitignored. This is your backup responsibility. |
+| `NETWORKING-STATE.json` | Created from `config/state.example.json` | No | Your contacts, stats, and daily log. Gitignored. This is your backup responsibility. |
 | `js/personal-data.js` | Created by the profile form | No | Your profile and project bullets. Gitignored. The example file documents the shape for hand editing. |
-| `state.example.json` | Cap 5, follow-up 5 days, empty contacts | No | First-run template for state. Edit after first run by hand only if you stop the server first. |
+| `config/state.example.json` | Cap 5, follow-up 5 days, empty contacts | No | First-run template for state. Edit after first run by hand only if you stop the server first. |
 
 Daily limits are rules, not settings: 5 fresh messages a day, 1 follow-up bump after 5 silent days, 10 employment checks a day in the extension.
 
@@ -161,11 +161,14 @@ Daily limits are rules, not settings: 5 fresh messages a day, 1 follow-up bump a
 
 ```text
 netreach-crm/
-├── SETUP.md                  # Step-by-step first-run guide
-├── start.bat / start.ps1     # Windows double-click starter
-├── pack-release.ps1          # Maintainer script that builds both release zips
 ├── server.js                 # Local server on port 3001, zero dependencies
 ├── index.html                # CRM page shell, no build step
+├── start.bat                 # Windows double-click starter (calls scripts/start.ps1)
+├── README.md / LICENSE       # Project page and MIT license
+├── AGENTS.md                 # Canonical agent rules for this folder
+├── CLAUDE.md / GEMINI.md     # Tool shims pointing at AGENTS.md
+├── opencode.json             # OpenCode instruction pointer
+├── css/                      # theme.css tokens and crm.css component styles
 ├── js/
 │   ├── crm-data.js           # Profile helpers and the seven message templates
 │   ├── crm-app.js            # App shell, sidebar, keyboard shortcuts
@@ -174,12 +177,16 @@ netreach-crm/
 │   ├── crm-modals.js         # Draft composer, dossier, profile form
 │   ├── crm-icons.js          # Icons, storage, disk sync
 │   └── personal-data.example.js  # Profile shape for hand editing
-├── state.example.json        # Empty first-run state template
+├── config/
+│   └── state.example.json    # Empty first-run state template
+├── docs/
+│   └── SETUP.md              # Step-by-step first-run guide
 ├── extension/                # Firefox extension: pill, intake modal, popup
+├── scripts/
+│   ├── start.ps1             # Server starter used by start.bat
+│   ├── pack-release.ps1      # Maintainer script that builds both release zips
+│   └── init-state.js         # Manual state seed rebuild (the server auto-creates state)
 ├── skills/networking-daily/  # Generic daily workflow skill for AI tools
-├── AGENTS.md                 # Canonical agent rules for this folder
-├── CLAUDE.md / GEMINI.md     # Tool shims pointing at AGENTS.md
-├── opencode.json             # OpenCode instruction pointer
 ├── tests/                    # Plain-Node regression suites
 └── vendor/                   # React, ReactDOM, Tailwind Play build (offline)
 ```

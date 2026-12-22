@@ -9,7 +9,7 @@ the LinkedIn messages the user pastes by hand.
 
 - Start: `node server.js`, dashboard at `http://localhost:3001`.
 - Single source of truth: `NETWORKING-STATE.json` in this folder. The server
-  creates it from `state.example.json` on first run.
+  creates it from `config/state.example.json` on first run.
 - Your profile (name, graduation year, target roles, skills, projects with
   bullet points) lives in `js/personal-data.js`. It is gitignored and local
   only. If it is missing, the user fills it through the CRM profile form

@@ -18,7 +18,7 @@ detailed daily procedure. If the two ever disagree, `AGENTS.md` wins.
 ## Inputs (read in this order)
 
 1. `NETWORKING-STATE.json` - contacts, statuses, history, daily cap.
-   The server creates it from `state.example.json` on first run.
+   The server creates it from `config/state.example.json` on first run.
 2. `js/personal-data.js` - the user's profile: name, graduation year,
    target roles, location, core skills, `projects[]` with `name` and
    `bullets[]`. If missing, point the user at the CRM profile form

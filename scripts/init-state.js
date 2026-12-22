@@ -2,8 +2,9 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const personalDataPath = path.join(__dirname, 'js', 'personal-data.js');
-const crmDataPath = path.join(__dirname, 'js', 'crm-data.js');
+const ROOTDIR = path.join(__dirname, '..');
+const personalDataPath = path.join(ROOTDIR, 'js', 'personal-data.js');
+const crmDataPath = path.join(ROOTDIR, 'js', 'crm-data.js');
 const targetFile = fs.existsSync(personalDataPath) ? personalDataPath : crmDataPath;
 const content = fs.readFileSync(targetFile, 'utf8');
 
@@ -34,13 +35,13 @@ let contacts = rawContacts.map(c => ({
 
 // Refuse to clobber a live state file. Pass --force only when you mean
 // to rebuild NETWORKING-STATE.json from the seed contacts.
-const outPath = path.join(__dirname, 'NETWORKING-STATE.json');
+const outPath = path.join(ROOTDIR, 'NETWORKING-STATE.json');
 if (fs.existsSync(outPath) && !process.argv.includes('--force')) {
   console.log('Refusing to overwrite existing NETWORKING-STATE.json. Delete it first, or pass --force.');
   process.exit(1);
 }
 
-const templatePath = path.join(__dirname, 'state.example.json');
+const templatePath = path.join(ROOTDIR, 'config', 'state.example.json');
 const state = JSON.parse(fs.readFileSync(templatePath, 'utf8'));
 state.contacts = contacts;
 state.stats.totalConnections = contacts.length;

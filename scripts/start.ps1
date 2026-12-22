@@ -1,5 +1,6 @@
 $ErrorActionPreference = 'Stop'
-Set-Location $PSScriptRoot
+$repoRoot = Split-Path -Parent $PSScriptRoot
+Set-Location $repoRoot
 
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
   Write-Host 'Node.js was not found. Install Node.js LTS from https://nodejs.org and run this again.'
