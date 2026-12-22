@@ -66,18 +66,57 @@ needs fixing before saving works.
 
 ## Step 4: Install the browser extension (Firefox)
 
+Two install methods. The signed `.xpi` method is permanent. The temporary
+method needs no signing and works right away, but unloads on restart.
+
+### Option A: Permanent install from the signed `.xpi` (recommended)
+
+1. On the GitHub Releases page, download
+   `networking-crm-extension-v0.1.0.xpi` (the signed build).
+2. In Firefox, open the menu and choose **Add-ons and themes**.
+3. Click the gear icon at the top of the add-ons tab and choose
+   **Install Add-on From File**.
+4. Select the downloaded `.xpi` and click Open, then confirm **Add**.
+5. Open a LinkedIn tab. A small **CRM Intake** pill appears at the bottom
+   corner. That means it worked, and it keeps working after restarts.
+6. Click the extension toolbar icon. It should say the server is online.
+   If it says offline, your `node server.js` window is not running.
+
+Updating later: download the newer `.xpi` and repeat steps 3 to 4.
+Firefox replaces the old version in place.
+
+### Option B: Temporary install (debug load, no signing needed)
+
 1. Open Firefox and go to `about:debugging`.
 2. Click **This Firefox** on the left.
 3. Click **Load Temporary Add-on**.
 4. In the file picker, open the CRM folder, go into the `extension`
    folder, and select `manifest.json`. Click Open.
-5. Open LinkedIn in a tab. A small **CRM Intake** pill appears at the
-   bottom corner. That means it worked.
-6. Click the extension toolbar icon. It should say the server is online.
-   If it says offline, your `node server.js` window is not running.
+5. Open LinkedIn in a tab and confirm the pill appears.
 
 Good to know: temporary add-ons unload when Firefox restarts. After a
-restart, repeat these steps. That takes 30 seconds.
+restart, repeat these steps. That takes 30 seconds. Use this option for
+testing, or while no signed `.xpi` asset is published yet.
+
+### How the signed `.xpi` gets built (maintainers)
+
+Firefox requires add-ons installed from file to carry an AMO signature.
+An unsigned `.xpi` only installs in Firefox Developer Edition or Nightly
+after setting `xpinstall.signatures.required` to `false` in `about:config`.
+
+1. Build the unsigned package from this folder:
+   `powershell -ExecutionPolicy Bypass -File .\scripts\pack-release.ps1`
+   builds `networking-crm-extension-v0.1.0.xpi` next to the pack zips.
+   The `.xpi` is a zip with `extension/manifest.json` at its root.
+2. Sign it at https://addons.mozilla.org/developer (developer account):
+   **Submit a New Add-on**, upload the `.xpi`, choose the
+   **self-distribution** distribution option (unlisted, install from your
+   own download link only). Automated signing returns a signed `.xpi`.
+3. Replace or add the signed `.xpi` as a GitHub Release asset with the
+   same file name. Users then install it with Option A above.
+
+Do not commit the built `.xpi` to git. The `*.xpi` ignore rule keeps it
+out of the repo. The signed file lives only on the Release page.
 
 ## Step 5: Add your first contacts
 

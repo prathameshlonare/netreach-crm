@@ -43,7 +43,7 @@ flowchart LR
 | **Agent daily pack** | `AGENTS.md` and `skills/networking-daily/SKILL.md` read state and profile, ask about replies, then draft up to 5 messages a day. | The routine runs in OpenCode, Claude Code, Codex, or Antigravity without a custom setup per tool. |
 | **Guardrails** | Headline and role regex set tier 1 to 3. `needsReview` flags missing role or company. Trust is `guessed`, `confirmed`, or `checked`. One bump after 5 silent days, then closed. | Guessed data stays visible for review instead of passing as fact. Follow-up stops by rule. |
 
-**Verified on 2026-12-22** (`node tests/run-all.js`, plus a fresh-clone run): 215 assertions passed across 7 suites (classify 68, detect 13, boundary 23, profile 18, flow 29, views 22, modal 42). `intake-test.js` prints SKIP when `jsdom` is absent. The release pack zip (322 KB) was extracted to an empty folder and run end to end: state auto-created, profile save and contact import returned 200, full suite exit code 0.
+**Verified on 2026-12-22** (`node tests/run-all.js`, plus a fresh-clone run): 215 assertions passed across 7 suites (classify 68, detect 13, boundary 23, profile 18, flow 29, views 22, modal 42). `intake-test.js` prints SKIP when `jsdom` is absent. The release pack zip was extracted to an empty folder and run end to end: state auto-created, profile save and contact import returned 200, full suite exit code 0.
 
 ## Quick Start
 
@@ -66,7 +66,7 @@ node server.js
 First run creates `NETWORKING-STATE.json` from `config/state.example.json`. Open `http://localhost:3001` and follow the **Getting started** card:
 
 1. **Add your details.** The form asks for name, graduation year, target roles, skills, and project bullet points. Save writes `js/personal-data.js`. The sidebar name reopens the form later.
-2. **Install the extension.** In Firefox open `about:debugging`, choose **This Firefox**, then **Load Temporary Add-on**, and select `extension/manifest.json`. Reload a LinkedIn tab and confirm the **CRM Intake** pill appears.
+2. **Install the extension.** Permanent option: download the signed `networking-crm-extension-v0.1.0.xpi` from Releases, then in Firefox open **Add-ons and themes**, click the gear icon, and choose **Install Add-on From File**. It survives restarts. Quick-test option: `about:debugging` > **This Firefox** > **Load Temporary Add-on** > `extension/manifest.json` (unloads on restart). Reload a LinkedIn tab and confirm the **CRM Intake** pill appears. Maintainer build and AMO signing steps: [docs/SETUP.md](docs/SETUP.md).
 3. **Add contacts.** Recommended: sync from a profile page with the pill. Also supported: connections-page import after scrolling to load cards, or Add Contact in the CRM.
 
 Verify the install:
@@ -148,7 +148,7 @@ Daily limits are rules, not settings: 5 fresh messages a day, 1 follow-up bump a
 **Known limitations:**
 
 - Chrome is not supported yet. The manifest uses the Firefox background format.
-- Temporary add-ons unload on Firefox restart. Re-run Load Temporary Add-on, or wait for a signed build.
+- Temporary debug loads unload on Firefox restart. Permanent installs use the AMO-signed `.xpi` from Releases. Unsigned packages install only in Firefox Developer Edition or Nightly with signature checks turned off.
 - Connections import reads only cards already loaded on screen. Scroll first.
 - Tier classification is regex over headlines and roles, tuned for entry-level Cloud and DevOps job seekers. `needsReview` exists because headline guesses are often wrong.
 - The Employment Check depends on an internal LinkedIn RSC endpoint. Format changes break it without notice. The profile pill path does not depend on it.
@@ -199,7 +199,7 @@ netreach-crm/
 | Symptom | Fix |
 | --- | --- |
 | Extension popup says Offline | Start `node server.js` in this folder. Port must be 3001. |
-| CRM pill missing on LinkedIn | Reload the LinkedIn tab. Still missing: reinstall with Load Temporary Add-on. |
+| CRM pill missing on LinkedIn | Reload the LinkedIn tab. Still missing: reinstall the signed `.xpi` via Install Add-on From File, or Load Temporary Add-on for a quick test. |
 | Port 3001 already in use | A CRM server is already running. Open `http://localhost:3001`, or stop the other process. |
 | Profile values did not persist | A hand edit broke JS syntax and the CRM fell back to defaults. Fix the file, or re-save through the form. The form refuses to overwrite a file it cannot parse. |
 | Import finds no cards | Scroll the connections page to load cards first. |
