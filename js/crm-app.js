@@ -175,7 +175,7 @@ function App() {
             h(Icon, { name: "users", className: "w-4 h-4 text-white" })),
           h("div", null,
             h("div", { className: "text-sm font-semibold text-white" }, "Networking CRM"),
-            h("div", { className: "text-[10px] text-slate-500 font-mono" }, "Cloud & DevOps")))),
+            h("div", { className: "text-[12px] text-slate-500 font-mono" }, "Cloud & DevOps")))),
 
       // Nav Items
       h("nav", { className: "flex-1 py-3 overflow-y-auto" },
@@ -190,7 +190,7 @@ function App() {
             h(Icon, { name: item.icon, className: "w-4 h-4" }),
             h("span", null, item.label),
             item.badge !== null ? h("span", {
-              className: "ml-auto text-[10px] px-1.5 py-0.2 rounded-full font-mono font-medium " +
+              className: "ml-auto text-[12px] px-1.5 py-0.2 rounded-full font-mono font-medium " +
                 (isActive ? "bg-brand-500/30 text-brand-200" : "bg-surface-800 text-slate-400")
             }, item.badge) : null);
         })),
@@ -212,7 +212,7 @@ function App() {
         },
           h(Icon, { name: "help", className: "w-3.5 h-3.5" }),
           h("span", null, "Shortcuts"),
-          h("span", { className: "ml-auto text-[10px] text-surface-600 font-mono" }, "?")),
+          h("span", { className: "ml-auto text-[12px] text-surface-600 font-mono" }, "?")),
 
         // Profile (click opens the profile form)
         h("div", {
@@ -221,7 +221,7 @@ function App() {
           onClick: function () { showProfileForm[1](true) }
         },
           h("div", { className: "text-xs font-medium text-slate-300" }, PROFILE.name),
-          h("div", { className: "text-[10px] text-slate-500 font-mono mt-0.5" }, profileGradYear() ? ("Class of " + profileGradYear()) : (PROFILE.targetRoles || ""))))),
+          h("div", { className: "text-[12px] text-slate-500 font-mono mt-0.5" }, profileGradYear() ? ("Class of " + profileGradYear()) : (PROFILE.targetRoles || ""))))),
 
     // ---- Main Content Area ----
     h("div", { className: "flex-1 flex flex-col overflow-hidden" },
@@ -333,7 +333,7 @@ function App() {
             onClick: function () { switchTab(item.id) }
           },
             h(Icon, { name: item.icon, className: "w-4 h-4" }),
-            h("span", { className: "text-[9px] font-medium" }, item.label));
+            h("span", { className: "text-[11px] font-medium" }, item.label));
         }))),
 
     // ---- Modals ----

@@ -135,7 +135,7 @@ function DashboardView(props) {
         { label: "Referrals", value: stats.referrals, sub: targets.length + " target companies", color: "text-violet-400" }
       ].map(function (k, idx) {
         return h("div", { key: idx, className: "card p-4" },
-          h("div", { className: "text-2xl font-semibold font-mono " + k.color }, k.value),
+          h("div", { className: "text-2xl font-semibold font-mono tabular-nums " + k.color }, k.value),
           h("div", { className: "text-xs font-medium text-slate-300 mt-1" }, k.label),
           h("div", { className: "text-[11px] text-slate-500 mt-0.5" }, k.sub));
       })),
@@ -154,7 +154,7 @@ function DashboardView(props) {
             h("div", { className: "p-1 rounded bg-amber-500/10 text-amber-400" },
               h(Icon, { name: "flame", className: "w-3.5 h-3.5" })),
             h("span", { className: "text-xs font-semibold text-slate-200" }, "Daily Outreach Pacer")),
-          h("span", { className: "text-[10px] font-mono px-2 py-0.5 rounded-full bg-surface-700 text-slate-300 border border-white/5" }, "Safe Cap: 5/day")),
+          h("span", { className: "text-[12px] font-mono px-2 py-0.5 rounded-full bg-surface-700 text-slate-300 border border-white/5" }, "Safe Cap: 5/day")),
         h("div", { className: "flex items-center gap-5 py-2" },
           h("div", { className: "relative w-20 h-20 shrink-0 flex items-center justify-center" },
             h("svg", { className: "w-full h-full -rotate-90 transform", viewBox: "0 0 80 80" },
@@ -174,8 +174,8 @@ function DashboardView(props) {
             h("div", { className: "absolute flex flex-col items-center justify-center" },
               h("span", { className: "text-lg font-semibold font-mono " + (isCapped ? "text-amber-400" : "text-white") },
                 dailyCount,
-                h("span", { className: "text-[10px] text-slate-500 font-normal" }, "/5")),
-              h("span", { className: "text-[9px] text-slate-400 font-mono" }, "SENT"))),
+                h("span", { className: "text-[12px] text-slate-500 font-normal" }, "/5")),
+              h("span", { className: "text-[11px] text-slate-400 font-mono" }, "SENT"))),
           h("div", { className: "space-y-1 text-xs min-w-0" },
             h("div", { className: "flex items-center gap-1.5" },
               h("span", { className: "w-2 h-2 rounded-full " + (isCapped ? "bg-amber-400" : "bg-emerald-400") }),
@@ -184,7 +184,7 @@ function DashboardView(props) {
               isCapped
                 ? "Daily 5-touch limit hit. Pause outreach to protect LinkedIn account health."
                 : (5 - dailyCount) + " messages remaining today before threshold."),
-            h("div", { className: "text-[10px] text-slate-500 font-mono pt-1" },
+            h("div", { className: "text-[12px] text-slate-500 font-mono pt-1" },
               "Safe reset window: 24h rolling cadence"))));
     })(),
 
@@ -193,8 +193,8 @@ function DashboardView(props) {
       h("div", { className: "flex items-center gap-2 mb-3" },
         h(Icon, { name: "alert", className: "w-4 h-4 text-amber-400" }),
         h("span", { className: "text-xs font-semibold text-amber-300" }, "Follow-Up Radar"),
-        overdueFollowUps.length > 0 ? h("span", { className: "status-follow_up_due text-[10px] px-2 py-0.5 rounded-full font-mono" }, overdueFollowUps.length + " overdue") : null,
-        dueTodayFollowUps.length > 0 ? h("span", { className: "status-messaged text-[10px] px-2 py-0.5 rounded-full font-mono" }, dueTodayFollowUps.length + " due today") : null),
+        overdueFollowUps.length > 0 ? h("span", { className: "status-follow_up_due text-[12px] px-2 py-0.5 rounded-full font-mono" }, overdueFollowUps.length + " overdue") : null,
+        dueTodayFollowUps.length > 0 ? h("span", { className: "status-messaged text-[12px] px-2 py-0.5 rounded-full font-mono" }, dueTodayFollowUps.length + " due today") : null),
       h("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2" },
         overdueFollowUps.concat(dueTodayFollowUps).slice(0, 6).map(function (c) {
           var isOverdue = daysDiff(c.followUpDate) < 0;
@@ -236,11 +236,11 @@ function DashboardView(props) {
                 h("div", { className: "min-w-0 flex-1" },
                   h("div", { className: "flex items-center gap-2" },
                     h("span", { className: "text-xs font-medium text-slate-200 truncate" }, c.name),
-                    h("span", { className: "text-[10px] px-1.5 py-0.5 rounded font-mono " + tm.badge }, tm.short)),
+                    h("span", { className: "text-[12px] px-1.5 py-0.5 rounded font-mono " + tm.badge }, tm.short)),
                   h("div", { className: "text-[11px] text-slate-500 truncate mt-0.5" }, c.role)),
                 h("div", { className: "flex items-center gap-2 shrink-0" },
-                  tgt ? h("span", { className: "text-[10px] px-1.5 py-0.5 rounded bg-violet-950/80 text-violet-300 border border-violet-800/50" }, tgt.company) : null,
-                  h("span", { className: "text-[10px] px-1.5 py-0.5 rounded " + sm.bg }, sm.label),
+                  tgt ? h("span", { className: "text-[12px] px-1.5 py-0.5 rounded bg-violet-950/80 text-violet-300 border border-violet-800/50" }, tgt.company) : null,
+                  h("span", { className: "text-[12px] px-1.5 py-0.5 rounded " + sm.bg }, sm.label),
                   h("button", {
                     className: "px-2 py-1 bg-brand-600 hover:bg-brand-500 text-white rounded text-[11px] font-medium",
                     onClick: function () { onOpenDraft(c, "fresher_inquiry_review") }
@@ -475,13 +475,13 @@ function PipelineBoardView(props) {
                       className: "text-xs font-medium text-slate-200 hover:text-brand-300 cursor-pointer truncate flex-1",
                       onClick: function () { onOpenDossier(c) }
                     }, c.name),
-                    h("span", { className: "text-[9px] px-1.5 py-0.5 rounded font-mono shrink-0 " + tm.badge }, tm.short)),
+                    h("span", { className: "text-[11px] px-1.5 py-0.5 rounded font-mono shrink-0 " + tm.badge }, tm.short)),
 
                   // Role
                   h("div", { className: "text-[11px] text-slate-500 truncate mb-1.5" }, c.role),
 
                   // Target Match
-                  tgt ? h("div", { className: "text-[10px] text-violet-400 mb-1.5 flex items-center gap-1" },
+                  tgt ? h("div", { className: "text-[12px] text-violet-400 mb-1.5 flex items-center gap-1" },
                     h(Icon, { name: "building", className: "w-3 h-3" }),
                     "Target: " + tgt.company) : null,
 
@@ -493,7 +493,7 @@ function PipelineBoardView(props) {
                   // a missing role or company, so bad data walked into the
                   // pipeline looking identical to a good record.
                   isReviewNeeded(c) ? h("div", {
-                    className: "text-[10px] text-amber-400 mb-1.5 flex items-center gap-1",
+                    className: "text-[12px] text-amber-400 mb-1.5 flex items-center gap-1",
                     title: "Missing a role or company, or flagged by the server on import"
                   }, h(Icon, { name: "alert", className: "w-3 h-3" }), "Needs review") : null,
 
@@ -516,14 +516,14 @@ function PipelineBoardView(props) {
                         }
                       }, c.status === "follow_up_due" ? "Bump" : (c.status === "bump_sent" ? "Bump Sent" : "Draft")),
                       c.status === "follow_up_due" ? h("button", {
-                        className: "p-1 hover:bg-orange-950/60 text-orange-400 hover:text-orange-300 rounded border border-orange-900/40 text-[10px]",
+                        className: "p-1 hover:bg-orange-950/60 text-orange-400 hover:text-orange-300 rounded border border-orange-900/40 text-[12px]",
                         title: "1-Click: Mark Bump Sent (Touch 2)",
                         onClick: function () { moveStatus(c.id, "bump_sent", "Sent follow-up bump (Touch 2)"); }
                       }, h(Icon, { name: "check", className: "w-3 h-3" })) : null),
                     h("select", {
                       value: pendingMove[0] && pendingMove[0].contactId === c.id ? pendingMove[0].newStatus : c.status,
                       onChange: function (e) { handleStatusSelectChange(c.id, e.target.value) },
-                      className: "text-[10px] py-1 px-1.5 max-w-[100px]"
+                      className: "text-[12px] py-1 px-1.5 max-w-[100px]"
                     },
                       Object.keys(STATUS_META).map(function (sk) {
                         return h("option", { key: sk, value: sk }, STATUS_META[sk].label);
@@ -767,7 +767,7 @@ function ContactsDirectoryView(props) {
               onClick: function () { personaFilter[1](pt.key) }
             },
               h("span", null, pt.label),
-              h("span", { className: "text-[10px] font-mono " + (isSel ? "text-white/80" : "text-slate-500") }, pt.count));
+              h("span", { className: "text-[12px] font-mono " + (isSel ? "text-white/80" : "text-slate-500") }, pt.count));
           })),
 
         // View Mode Switcher + Live Count
@@ -904,7 +904,7 @@ function ContactsDirectoryView(props) {
                   onChange: function () { toggleSelect(c.id) },
                   className: "rounded bg-surface-800 border-surface-600 text-brand-500 shrink-0"
                 }),
-                h("div", { className: "w-6 h-6 rounded bg-surface-700 text-slate-300 font-mono font-semibold text-[10px] flex items-center justify-center shrink-0" }, initials),
+                h("div", { className: "w-6 h-6 rounded bg-surface-700 text-slate-300 font-mono font-semibold text-[12px] flex items-center justify-center shrink-0" }, initials),
                 h("div", { className: "min-w-0" },
                   h("div", {
                     className: "font-semibold text-slate-100 hover:text-brand-400 cursor-pointer truncate",
@@ -917,17 +917,17 @@ function ContactsDirectoryView(props) {
                 h("div", { className: "flex items-center gap-1.5 truncate" },
                   h(Icon, { name: "building", className: "w-3 h-3 text-slate-500 shrink-0" }),
                   h("span", { className: "font-medium text-slate-200 truncate" }, c.company || "Unspecified"),
-                  tgt ? h("span", { className: "text-[9px] px-1.5 py-0.2 rounded bg-purple-950/80 text-purple-300 border border-purple-800/50 font-mono shrink-0" }, "TARGET") : null),
-                h("div", { className: "text-[10px] text-slate-500 font-mono truncate mt-0.5" }, c.signal || c.notes || "No signal recorded")),
+                  tgt ? h("span", { className: "text-[11px] px-1.5 py-0.2 rounded bg-purple-950/80 text-purple-300 border border-purple-800/50 font-mono shrink-0" }, "TARGET") : null),
+                h("div", { className: "text-[12px] text-slate-500 font-mono truncate mt-0.5" }, c.signal || c.notes || "No signal recorded")),
 
               // Col 3: Unified Tier Badge
               h("div", { className: "col-span-2" },
-                h("span", { className: "text-[10px] font-mono px-2 py-0.5 rounded-full border " + tm.badge }, tierLabel)),
+                h("span", { className: "text-[12px] font-mono px-2 py-0.5 rounded-full border " + tm.badge }, tierLabel)),
 
               // Col 4: Status Badge + Overdue Flag
               h("div", { className: "col-span-2 flex items-center gap-1.5 flex-wrap" },
-                h("span", { className: "text-[10px] font-mono px-2 py-0.5 rounded-full border " + sm.bg }, sm.label),
-                isOverdue ? h("span", { className: "text-[10px] text-red-400 font-mono" }, "Overdue") : null),
+                h("span", { className: "text-[12px] font-mono px-2 py-0.5 rounded-full border " + sm.bg }, sm.label),
+                isOverdue ? h("span", { className: "text-[12px] text-red-400 font-mono" }, "Overdue") : null),
 
               // Col 5: Actions
               h("div", { className: "col-span-1 flex items-center justify-end gap-1" },
@@ -980,18 +980,18 @@ function ContactsDirectoryView(props) {
                     className: "text-xs font-semibold text-slate-200 truncate cursor-pointer hover:text-brand-400",
                     onClick: function () { onOpenDossier(c) }
                   }, c.name)),
-                h("span", { className: "text-[10px] font-mono px-2 py-0.5 rounded-full border shrink-0 " + tm.badge }, tierLabel)),
+                h("span", { className: "text-[12px] font-mono px-2 py-0.5 rounded-full border shrink-0 " + tm.badge }, tierLabel)),
               h("div", { className: "text-[11px] text-slate-400 truncate mb-1" }, c.role || "Role Pending"),
               h("div", { className: "text-[11px] text-slate-500 space-y-1 mb-3" },
                 c.company ? h("div", { className: "flex items-center gap-1.5 truncate" },
                   h(Icon, { name: "building", className: "w-3 h-3 text-slate-600 shrink-0" }),
                   h("span", null, c.company),
-                  tgt ? h("span", { className: "text-[9px] px-1 py-0.2 bg-violet-950/80 text-violet-300 rounded border border-violet-800/50 font-mono" }, "TARGET") : null) : null,
-                c.signal ? h("div", { className: "text-[10px] font-mono text-slate-500 truncate" }, c.signal) : null),
+                  tgt ? h("span", { className: "text-[11px] px-1 py-0.2 bg-violet-950/80 text-violet-300 rounded border border-violet-800/50 font-mono" }, "TARGET") : null) : null,
+                c.signal ? h("div", { className: "text-[12px] font-mono text-slate-500 truncate" }, c.signal) : null),
               h("div", { className: "flex items-center justify-between pt-2 border-t border-surface-700/40" },
                 h("div", { className: "flex items-center gap-1.5" },
-                  h("span", { className: "text-[10px] font-mono px-2 py-0.5 rounded-full border " + sm.bg }, sm.label),
-                  isOverdue ? h("span", { className: "text-[10px] text-red-400 font-mono" }, "Overdue") : null),
+                  h("span", { className: "text-[12px] font-mono px-2 py-0.5 rounded-full border " + sm.bg }, sm.label),
+                  isOverdue ? h("span", { className: "text-[12px] text-red-400 font-mono" }, "Overdue") : null),
                 h("div", { className: "flex items-center gap-1" },
                   h("button", {
                     className: "p-1 hover:bg-surface-800 text-slate-500 hover:text-slate-300 rounded",

@@ -797,35 +797,35 @@ function PipelineFlowView(props) {
           h('div', { className: 'px-3.5 py-2 rounded-xl bg-surface-800/80 border border-surface-700/60 flex items-center gap-3' },
             h('div', { className: 'w-2 h-2 rounded-full bg-brand-500' }),
             h('div', null,
-              h('div', { className: 'text-[10px] font-mono text-slate-400' }, 'Contacts'),
+              h('div', { className: 'text-[12px] font-mono text-slate-400' }, 'Contacts'),
               h('div', { className: 'text-sm font-semibold text-white font-mono' }, metrics.total + ' Contacts'))),
 
           // T1/T2 Ratio Badge
           h('div', { className: 'px-3.5 py-2 rounded-xl bg-surface-800/80 border border-surface-700/60 flex items-center gap-3' },
             h('div', { className: 'w-2 h-2 rounded-full bg-rose-500' }),
             h('div', null,
-              h('div', { className: 'text-[10px] font-mono text-slate-400' }, 'T1/T2 Seniority'),
+              h('div', { className: 'text-[12px] font-mono text-slate-400' }, 'T1/T2 Seniority'),
               h('div', { className: 'text-sm font-semibold text-rose-300 font-mono' }, metrics.t1t2Percent + '%'))),
 
           // Active In-Flight Badge
           h('div', { className: 'px-3.5 py-2 rounded-xl bg-surface-800/80 border border-surface-700/60 flex items-center gap-3' },
             h('div', { className: 'w-2 h-2 rounded-full bg-amber-500' }),
             h('div', null,
-              h('div', { className: 'text-[10px] font-mono text-slate-400' }, 'In conversation'),
+              h('div', { className: 'text-[12px] font-mono text-slate-400' }, 'In conversation'),
               h('div', { className: 'text-sm font-semibold text-amber-300 font-mono' }, metrics.activeCount + ' Active'))),
 
           // Reply Rate Badge
           h('div', { className: 'px-3.5 py-2 rounded-xl bg-surface-800/80 border border-surface-700/60 flex items-center gap-3' },
             h('div', { className: 'w-2 h-2 rounded-full bg-emerald-500' }),
             h('div', null,
-              h('div', { className: 'text-[10px] font-mono text-slate-400' }, 'Inbound Reply Rate'),
+              h('div', { className: 'text-[12px] font-mono text-slate-400' }, 'Inbound Reply Rate'),
               h('div', { className: 'text-sm font-semibold text-emerald-300 font-mono' }, metrics.replyRate + '%'))),
 
           // Conversions Badge
           h('div', { className: 'px-3.5 py-2 rounded-xl bg-surface-800/80 border border-surface-700/60 flex items-center gap-3' },
             h('div', { className: 'w-2 h-2 rounded-full bg-cyan-500' }),
             h('div', null,
-              h('div', { className: 'text-[10px] font-mono text-slate-400' }, 'Referred & Loops'),
+              h('div', { className: 'text-[12px] font-mono text-slate-400' }, 'Referred & Loops'),
               h('div', { className: 'text-sm font-semibold text-cyan-300 font-mono' }, metrics.convertedCount + ' High-Value')))),
 
         // Filter Chips (All, T1, T2, T3, Active)
@@ -872,7 +872,7 @@ function PipelineFlowView(props) {
           },
           'data-no-pan': 'true'
         },
-          pinnedItem[0] ? h('span', { className: 'text-brand-400 font-mono text-[10px]' }, 'Pinned') : null,
+          pinnedItem[0] ? h('span', { className: 'text-brand-400 font-mono text-[12px]' }, 'Pinned') : null,
           activeInspect.color ? h('div', { className: 'w-2 h-2 rounded-full shrink-0', style: { background: activeInspect.color } }) : null,
           h('span', { className: 'font-semibold text-white' }, activeInspect.name || activeInspect.short || 'Selection'),
           h('span', {
@@ -884,7 +884,7 @@ function PipelineFlowView(props) {
             }
           }, activeInspect.count + ' contacts (' + Math.round((activeInspect.count / (graph.totalContacts || 1)) * 100) + '%)'),
           pinnedItem[0] ? h('button', {
-            className: 'ml-2 text-[10px] text-slate-400 hover:text-white underline',
+            className: 'ml-2 text-[12px] text-slate-400 hover:text-white underline',
             onClick: function () { pinnedItem[1](null) }
           }, 'Close Drawer (Esc)') : null
         ) : null,
@@ -905,7 +905,7 @@ function PipelineFlowView(props) {
           }, '+'),
 
           // Zoom % Label
-          h('span', { className: 'text-[9px] font-mono text-slate-400 select-none py-0.5' }, zoomPercent + '%'),
+          h('span', { className: 'text-[11px] font-mono text-slate-400 select-none py-0.5' }, zoomPercent + '%'),
 
           // Zoom Out
           h('button', {
@@ -1321,8 +1321,8 @@ function PipelineFlowView(props) {
                 h('div', { className: 'flex items-center justify-between gap-2' },
                   h('span', { className: 'text-xs font-semibold text-slate-200 group-hover:text-brand-300 transition-colors truncate' }, c.name || 'Unnamed Contact'),
                   h('div', { className: 'flex items-center gap-1.5 shrink-0' },
-                    h('span', { className: 'text-[9px] px-1.5 py-0.5 rounded font-mono font-medium border ' + tm.badge }, tm.short),
-                    h('span', { className: 'text-[9px] px-1.5 py-0.5 rounded border ' + sm.bg }, sm.label)
+                    h('span', { className: 'text-[11px] px-1.5 py-0.5 rounded font-mono font-medium border ' + tm.badge }, tm.short),
+                    h('span', { className: 'text-[11px] px-1.5 py-0.5 rounded border ' + sm.bg }, sm.label)
                   )
                 ),
 
@@ -1334,7 +1334,7 @@ function PipelineFlowView(props) {
                 ),
 
                 // Line 3: Actions row
-                h('div', { className: 'pt-1.5 mt-0.5 border-t border-surface-750/40 flex items-center justify-between text-[10px]' },
+                h('div', { className: 'pt-1.5 mt-0.5 border-t border-surface-750/40 flex items-center justify-between text-[12px]' },
                   h('span', { className: 'text-brand-400 group-hover:underline flex items-center gap-1' },
                     'Open contact',
                     h(Icon, { name: 'external', className: 'w-2.5 h-2.5' })
@@ -1357,7 +1357,7 @@ function PipelineFlowView(props) {
           // Drawer Footer
           h('div', { className: 'px-4 py-2.5 border-t border-surface-800 bg-surface-950 flex items-center justify-between text-[11px] text-slate-400 font-mono shrink-0' },
             h('span', null, filteredDrawerContacts.length + ' of ' + drawerContacts.length + ' listed'),
-            h('span', { className: 'text-[10px] text-slate-500' }, 'Press Esc to close')
+            h('span', { className: 'text-[12px] text-slate-500' }, 'Press Esc to close')
           )
         ) : null
       )

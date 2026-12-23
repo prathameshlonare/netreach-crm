@@ -256,7 +256,7 @@ function ProfileFormModal(props) {
   function renderField(label, state, placeholder, errKey) {
     var err = errKey ? fErrors[0][errKey] : null;
     return h("div", null,
-      h("label", { className: "block text-[10px] font-semibold text-slate-400 mb-1" }, label),
+      h("label", { className: "block text-[12px] font-semibold text-slate-400 mb-1" }, label),
       h("input", {
         type: "text", value: state[0], placeholder: placeholder || "",
         onChange: function (e) {
@@ -300,7 +300,7 @@ function ProfileFormModal(props) {
         renderField("Resume File Name", fResumeName, "resume.pdf")),
       renderField("Resume URL", fResumeUrl, "Optional, never sent in touch 1", "resumeUrl"),
       h("div", null,
-        h("div", { className: "text-[10px] font-semibold text-slate-400 mb-1" }, "Projects"),
+        h("div", { className: "text-[12px] font-semibold text-slate-400 mb-1" }, "Projects"),
         h("p", { className: "text-[11px] text-slate-500 mb-2" }, "First project is featured in draft templates. One bullet per achievement, each with a real number where you have one (users, latency, error rate)."),
         fErrors[0].projects ? h("div", { className: "text-[11px] text-red-400 mb-2" }, fErrors[0].projects) : null,
         h("div", { className: "space-y-3" },
@@ -709,7 +709,7 @@ function ContactDossierModal(props) {
             },
               h("div", { className: "flex items-center justify-between" },
                 h("span", { className: "font-semibold text-slate-200" }, "Log New Interaction"),
-                h("span", { className: "text-[10px] text-slate-500 font-mono" }, "Enter / Ctrl+Enter to log")),
+                h("span", { className: "text-[12px] text-slate-500 font-mono" }, "Enter / Ctrl+Enter to log")),
               h("div", { className: "grid grid-cols-3 gap-2" },
                 h("select", {
                   value: newAction[0],
@@ -811,7 +811,7 @@ function ContactDossierModal(props) {
                                 type: "button",
                                 title: "Confirm delete",
                                 onClick: function () { handleDeleteLog(origIdx) },
-                                className: "px-2 py-0.5 rounded-md bg-rose-700 hover:bg-rose-600 text-white text-[10px] font-semibold"
+                                className: "px-2 py-0.5 rounded-md bg-rose-700 hover:bg-rose-600 text-white text-[12px] font-semibold"
                               }, "Delete?") : h("button", {
                                 type: "button",
                                 title: "Delete last activity",
