@@ -468,7 +468,7 @@ function PipelineBoardView(props) {
                       }, c.status === "follow_up_due" ? "Bump" : (c.status === "bump_sent" ? "Bump Sent" : "Draft")),
                       c.status === "follow_up_due" ? h("button", {
                         className: "p-1 hover:bg-orange-950/60 text-orange-400 hover:text-orange-300 rounded border border-orange-900/40 text-[12px]",
-                        title: "1-Click: Mark Bump Sent (Touch 2)",
+                        title: "Mark bump sent. Only use after you paste and send the bump on LinkedIn.",
                         onClick: function () { moveStatus(c.id, "bump_sent", "Sent follow-up bump (Touch 2)"); }
                       }, h(Icon, { name: "check", className: "w-3 h-3" })) : null),
                     h("select", {
@@ -679,7 +679,7 @@ function ContactsDirectoryView(props) {
 
   function handleBulkStatus(newStatus) {
     if (!selectedIds[0].length) return;
-    var updated = contacts.map(function (c) {
+    var picked = contacts.map(function (c) {
       if (selectedIds[0].indexOf(c.id) === -1) return c;
       var newHist = (c.history || []).concat([{
         id: Date.now() + Math.random(),
@@ -687,26 +687,59 @@ function ContactsDirectoryView(props) {
         action: newStatus,
         note: "Bulk updated to " + (STATUS_META[newStatus] ? STATUS_META[newStatus].label : newStatus)
       }]);
-      return Object.assign({}, c, { status: newStatus, updatedAt: todayStr(), history: newHist });
+      // Same lifecycle bookkeeping as Pipeline moveStatus, so bulk moves
+      // cannot write a status with stale follow-up or reply fields.
+      var nextFollowUp = c.followUpDate;
+      var lastMsg = c.lastMessageDate || "";
+      var firstContact = c.firstContactDate || "";
+      var replyRec = c.replyReceived || false;
+      var followUpDone = c.followUpSent || false;
+      if (newStatus === "messaged") {
+        nextFollowUp = addDaysStr(5);
+        lastMsg = todayStr();
+        if (!firstContact) firstContact = todayStr();
+      } else if (newStatus === "bump_sent") {
+        nextFollowUp = addDaysStr(5);
+        lastMsg = todayStr();
+        followUpDone = true;
+      } else if (newStatus === "replied" || newStatus === "referred" || newStatus === "interview") {
+        nextFollowUp = "";
+        replyRec = true;
+      } else if (newStatus === "closed") {
+        nextFollowUp = "";
+      }
+      return Object.assign({}, c, {
+        status: newStatus,
+        followUpDate: nextFollowUp,
+        lastMessageDate: lastMsg,
+        firstContactDate: firstContact,
+        replyReceived: replyRec,
+        followUpSent: followUpDone,
+        updatedAt: todayStr(),
+        history: newHist
+      });
     });
-    setContacts(updated);
+    setContacts(picked);
     showToast("Updated " + selectedIds[0].length + " contacts");
     selectedIds[1]([]);
   }
 
   function handleBulkDelete() {
     if (!selectedIds[0].length) return;
-    if (confirm("Delete " + selectedIds[0].length + " contacts?")) {
+    if (confirm("Delete " + selectedIds[0].length + " contacts permanently? This removes them and their history. You can undo right after from the toast.")) {
+      var before = contacts;
+      var count = selectedIds[0].length;
       setContacts(contacts.filter(function (c) { return selectedIds[0].indexOf(c.id) === -1 }));
-      showToast("Deleted " + selectedIds[0].length + " contacts");
+      showToast("Deleted " + count + " contacts", { label: "Undo", onClick: function () { setContacts(before); } });
       selectedIds[1]([]);
     }
   }
 
   function handleDelete(id, name) {
-    if (confirm("Delete '" + name + "'?")) {
+    if (confirm("Delete '" + name + "' permanently? This removes the contact and its history. You can undo right after from the toast.")) {
+      var before = contacts;
       setContacts(contacts.filter(function (c) { return c.id !== id }));
-      showToast("Contact deleted");
+      showToast("Contact deleted", { label: "Undo", onClick: function () { setContacts(before); } });
     }
   }
 

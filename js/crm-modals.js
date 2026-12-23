@@ -1,7 +1,8 @@
 // --- TOAST NOTIFICATION ---
 function ToastNotification(props) {
+  var isError = /failed|error/i.test(props.message || "");
   E(function () {
-    var t = setTimeout(props.onClose, 3000);
+    var t = setTimeout(props.onClose, props.actionLabel ? 6000 : 3000);
     return function () { clearTimeout(t) };
   }, [props.message]);
 
@@ -10,9 +11,13 @@ function ToastNotification(props) {
     "aria-live": "polite",
     className: "fixed bottom-6 right-6 z-50 toast-anim flex items-center gap-3 bg-surface-900 border border-surface-700 text-slate-100 px-4 py-3 rounded-xl shadow-lg backdrop-blur-xl"
   },
-    h("div", { className: "w-6 h-6 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center shrink-0" },
-      h(Icon, { name: "check", className: "w-3.5 h-3.5" })),
+    h("div", { className: "w-6 h-6 rounded-lg flex items-center justify-center shrink-0 " + (isError ? "bg-red-500/20 text-red-400" : "bg-brand-500/20 text-brand-400") },
+      h(Icon, { name: isError ? "alert" : "check", className: "w-3.5 h-3.5" })),
     h("div", { className: "text-xs font-semibold pr-2 font-mono" }, props.message),
+    props.actionLabel ? h("button", {
+      className: "text-xs font-semibold text-brand-300 hover:text-brand-200 shrink-0",
+      onClick: props.onAction
+    }, props.actionLabel) : null,
     h("button", {
       className: "text-slate-400 hover:text-slate-200 p-1",
       onClick: props.onClose
@@ -424,6 +429,7 @@ function ContactDossierModal(props) {
   var newNote = S("");
   var editingLog = S(null);
   var confirmDel = S(false);
+  var genErr = S("");
   var noteInputRef = U(null);
   var focusNotePending = U(false);
 
@@ -600,7 +606,7 @@ function ContactDossierModal(props) {
                   spellCheck: false,
                   required: true,
                   value: fm[0].name || "",
-                  onChange: function (e) { fm[1](Object.assign({}, fm[0], { name: e.target.value })) },
+                  onChange: function (e) { fm[1](Object.assign({}, fm[0], { name: e.target.value })); genErr[1](""); },
                   className: "w-full bg-surface-800 border border-surface-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-brand-500 font-mono"
                 }))),
             h("div", null,
@@ -841,18 +847,20 @@ function ContactDossierModal(props) {
               }
             }
           }, h(Icon, { name: "trash", className: "w-3.5 h-3.5" }), "Delete") : null),
-        h("div", { className: "flex gap-2" },
+        h("div", { className: "flex gap-2 items-center" },
+          genErr[0] ? h("span", { className: "text-red-400 text-xs" }, genErr[0]) : null,
           h("button", {
             type: "button",
             className: "px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5",
             onClick: function () {
               var current = fm[0];
               if ((current.name || "").trim()) {
+                genErr[1]("");
                 onSave(current);
+                onOpenDraft(current);
               } else {
-                onClose();
+                genErr[1]("Name is required before generating a draft.");
               }
-              onOpenDraft(current);
             }
           }, h(Icon, { name: "send", className: "w-3.5 h-3.5" }), "Generate Outreach Draft")))));
 }
@@ -865,6 +873,7 @@ function OutreachDraftModal(props) {
   var onClose = props.onClose;
   var onMarkMessaged = props.onMarkMessaged;
   var showToast = props.showToast;
+  var dailyRemaining = typeof props.dailyRemaining === "number" ? props.dailyRemaining : null;
 
   var customTemplates = ls("custom_templates", []);
   var allTemplates = M(function () {
@@ -913,6 +922,7 @@ function OutreachDraftModal(props) {
   }, [activeTpl, contact, tgt]);
 
   var editedText = S(initialText);
+  var warnOverride = S(false);
 
   E(function () {
     editedText[1](initialText);
@@ -958,13 +968,17 @@ function OutreachDraftModal(props) {
   var lostCompanyName = editedText[0].toLowerCase().indexOf("your company") !== -1;
 
   function handleCopyAndLog() {
+    if ((roleUnverified || lostCompanyName) && !warnOverride[0]) {
+      warnOverride[1](true);
+      return;
+    }
     navigator.clipboard.writeText(editedText[0]).then(function () {
       if (isBumpTemplate) {
         onMarkMessaged(contact, activeTpl.name, "bump_sent");
-        showToast("Copied & moved to Bump Sent (Touch 2 — Auto-archive in 5d)!");
+        showToast("Marked bump sent. Follow-up clock restarted (5 days).");
       } else {
         onMarkMessaged(contact, activeTpl.name, "messaged");
-        showToast("Copied & marked as Messaged (Follow-up in 5d)!");
+        showToast("Marked as Messaged (follow-up in 5 days). Paste it on LinkedIn and send now if you have not yet.");
       }
       onClose();
     }).catch(function (err) {
@@ -993,7 +1007,7 @@ function OutreachDraftModal(props) {
               }
             }, "Verify Role on LinkedIn") : null),
           h("h3", { className: "text-lg font-semibold text-white tracking-tight mt-1" }, "Draft Message for " + contact.name),
-          h("p", { className: "text-xs text-slate-400 mt-0.5" }, (contact.role || "Role Pending") + (contact.company ? " @ " + contact.company : ""))),
+          h("p", { className: "text-xs text-slate-400 mt-0.5" }, (contact.role || "Role Pending") + (contact.company ? " @ " + contact.company : "") + (dailyRemaining !== null ? " · " + dailyRemaining + " of 5 sends left today" : ""))),
         h("button", { className: "text-slate-400 hover:text-white p-1", onClick: onClose },
           h(Icon, { name: "x", className: "w-5 h-5" }))),
 
@@ -1021,11 +1035,25 @@ function OutreachDraftModal(props) {
             "This template was chosen from the contact's tier, not from a confirmed job title. Confirm the title on LinkedIn before sending.") : null,
           lostCompanyName ? h("p", { className: "text-xs text-amber-300 leading-relaxed" },
             h("strong", null, "Company not set. "),
-            "This message says \u201cyour company\u201d instead of naming their employer. Add the company in the contact dossier to sharpen it.") : null) : null,
+            "This message says \u201cyour company\u201d instead of naming their employer. Add the company in the contact details to sharpen it.") : null) : null,
+        warnOverride[0] && (roleUnverified || lostCompanyName) ? h("div", { className: "rounded-xl border border-red-900/70 bg-red-950/40 p-3 flex items-center justify-between gap-3" },
+          h("p", { className: "text-xs text-red-300 leading-relaxed" },
+            "Warnings above are still unresolved. Marking sent starts the follow-up clock. Continue only if you will paste and send this on LinkedIn now."),
+          h("div", { className: "flex items-center gap-2 shrink-0" },
+            h("button", {
+              type: "button",
+              className: "px-3 py-1.5 rounded-lg border border-surface-700 bg-surface-900 text-slate-300 text-xs font-medium",
+              onClick: function () { warnOverride[1](false); }
+            }, "Keep editing"),
+            h("button", {
+              type: "button",
+              className: "px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold",
+              onClick: handleCopyAndLog
+            }, "Mark sent anyway"))) : null,
         h("textarea", {
           rows: 11,
           value: editedText[0],
-          onChange: function (e) { editedText[1](e.target.value) },
+          onChange: function (e) { editedText[1](e.target.value); warnOverride[1](false); },
           className: "w-full bg-surface-950 border border-surface-800 rounded-2xl p-4 text-xs font-mono text-slate-100 leading-relaxed focus:outline-none focus:border-brand-500 resize-none selection:bg-brand-500"
         })),
 
@@ -1044,7 +1072,7 @@ function OutreachDraftModal(props) {
           h("button", {
             className: "px-5 py-2 rounded-xl text-xs font-semibold shadow-sm flex items-center justify-center gap-2 transition-colors " + (isBumpTemplate ? "bg-amber-600 hover:bg-amber-500 text-white" : "bg-brand-600 hover:bg-brand-500 text-white"),
             onClick: handleCopyAndLog
-          }, h(Icon, { name: "check", className: "w-4 h-4" }), isBumpTemplate ? "Copy & Mark Bump Sent" : "Copy & Mark Messaged")))));
+          }, h(Icon, { name: "check", className: "w-4 h-4" }), isBumpTemplate ? "Mark bump sent after pasting" : "Mark sent after pasting")))));
 }
 
 // --- MODAL: STATUS NOTE CAPTURE (Reply / Referred / Interview) ---

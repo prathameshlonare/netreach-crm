@@ -46,8 +46,8 @@ function App() {
     tab[1](newTab);
   }
 
-  function showToast(msg) {
-    toast[1](msg);
+  function showToast(msg, action) {
+    toast[1]({ text: msg, action: action || null });
   }
 
   function handleSaveContact(updated) {
@@ -164,7 +164,12 @@ function App() {
 
   return h("div", { className: "flex h-screen overflow-hidden bg-surface-950 text-slate-200" },
     // Toast Alert
-    toast[0] ? h(ToastNotification, { message: toast[0], onClose: function () { toast[1](null) } }) : null,
+    toast[0] ? h(ToastNotification, {
+      message: toast[0].text,
+      actionLabel: toast[0].action ? toast[0].action.label : null,
+      onAction: toast[0].action ? function () { toast[0].action.onClick(); toast[1](null); } : null,
+      onClose: function () { toast[1](null) }
+    }) : null,
 
     // ---- Sidebar Navigation ----
     h("aside", { className: "sidebar-nav" },
@@ -360,9 +365,10 @@ function App() {
         dossierContact[1](keepOpen ? updated : null);
       },
       onDelete: function (c) {
+        var before = contacts[0];
         setContacts(contacts[0].filter(function (x) { return x.id !== c.id }));
         dossierContact[1](null);
-        showToast("Contact deleted");
+        showToast("Contact deleted", { label: "Undo", onClick: function () { setContacts(before); } });
       },
       onOpenDraft: function (c) { draftContact[1](c); draftTemplateId[1](null) }
     }) : null,
@@ -373,6 +379,9 @@ function App() {
       targets: targets[0],
       onClose: function () { draftContact[1](null); draftTemplateId[1](null) },
       onMarkMessaged: handleMarkMessaged,
+      dailyRemaining: Math.max(0, 5 - contacts[0].filter(function (c) {
+        return (c.history || []).some(function (hh) { return hh.action === "messaged" && hh.date === todayStr(); });
+      }).length),
       showToast: showToast
     }) : null);
 }
