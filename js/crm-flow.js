@@ -1020,40 +1020,39 @@ function PipelineFlowView(props) {
               var opacity = isActive ? 0.8 : 0.08;
               var dRibbon = ribbonPath(r.x1, r.srcT, r.srcB, r.x2, r.dstT, r.dstB);
               var dSpline = splinePath(r.x1, (r.srcT + r.srcB) / 2, r.x2, (r.dstT + r.dstB) / 2);
+              var ribbonName = (r.sourceName && r.targetName) ? (r.sourceName + ' → ' + r.targetName) : (r.count + ' Contacts Flowing');
+              function hoverIn() {
+                hoverItem[1]({
+                  kind: 'ribbon', id: r.id, stage: r.stage,
+                  sourceId: r.sourceId, targetId: r.targetId,
+                  sourceName: r.sourceName, targetName: r.targetName,
+                  count: r.count, name: ribbonName
+                });
+              }
+              function pin() {
+                if (pinnedItem[0] && pinnedItem[0].id === r.id) pinnedItem[1](null);
+                else pinnedItem[1]({
+                  kind: 'ribbon', id: r.id, stage: r.stage,
+                  sourceId: r.sourceId, targetId: r.targetId,
+                  sourceName: r.sourceName, targetName: r.targetName,
+                  color: r.targetColor || r.sourceColor,
+                  count: r.count, name: ribbonName
+                });
+              }
 
               return h('g', {
                 key: r.id,
                 className: 'cursor-pointer transition-opacity duration-150',
                 style: { opacity: opacity },
-                onMouseEnter: function () {
-                  hoverItem[1]({
-                    kind: 'ribbon',
-                    id: r.id,
-                    stage: r.stage,
-                    sourceId: r.sourceId,
-                    targetId: r.targetId,
-                    sourceName: r.sourceName,
-                    targetName: r.targetName,
-                    count: r.count,
-                    name: (r.sourceName && r.targetName) ? (r.sourceName + ' → ' + r.targetName) : (r.count + ' Contacts Flowing')
-                  });
-                },
+                tabIndex: 0,
+                role: 'button',
+                'aria-label': ribbonName + ', ' + r.count + ' contacts. Press Enter to pin.',
+                onMouseEnter: hoverIn,
                 onMouseLeave: function () { hoverItem[1](null) },
-                onClick: function () {
-                  if (pinnedItem[0] && pinnedItem[0].id === r.id) pinnedItem[1](null);
-                  else pinnedItem[1]({
-                    kind: 'ribbon',
-                    id: r.id,
-                    stage: r.stage,
-                    sourceId: r.sourceId,
-                    targetId: r.targetId,
-                    sourceName: r.sourceName,
-                    targetName: r.targetName,
-                    color: r.targetColor || r.sourceColor,
-                    count: r.count,
-                    name: (r.sourceName && r.targetName) ? (r.sourceName + ' → ' + r.targetName) : (r.count + ' Contacts Flowing')
-                  });
-                }
+                onFocus: hoverIn,
+                onBlur: function () { hoverItem[1](null) },
+                onKeyDown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pin(); } },
+                onClick: pin
               },
                 // Solid Ribbon Path
                 h('path', {
@@ -1079,8 +1078,14 @@ function PipelineFlowView(props) {
           h('g', {
             className: 'cursor-pointer',
             style: { opacity: isNodeActive('pool') ? 1 : 0.25 },
+            tabIndex: 0,
+            role: 'button',
+            'aria-label': graph.stage1Node.name + ', ' + graph.stage1Node.count + ' contacts. Press Enter to pin.',
             onMouseEnter: function () { hoverItem[1]({ kind: 'node', id: 'pool', name: graph.stage1Node.name, color: graph.stage1Node.color, count: graph.stage1Node.count }) },
             onMouseLeave: function () { hoverItem[1](null) },
+            onFocus: function () { hoverItem[1]({ kind: 'node', id: 'pool', name: graph.stage1Node.name, color: graph.stage1Node.color, count: graph.stage1Node.count }) },
+            onBlur: function () { hoverItem[1](null) },
+            onKeyDown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent('click', { bubbles: true })); } },
             onClick: function () {
               if (pinnedItem[0] && pinnedItem[0].id === 'pool') pinnedItem[1](null);
               else pinnedItem[1]({ kind: 'node', id: 'pool', name: graph.stage1Node.name, color: graph.stage1Node.color, count: graph.stage1Node.count });
@@ -1123,8 +1128,14 @@ function PipelineFlowView(props) {
                 key: n.id,
                 className: 'cursor-pointer',
                 style: { opacity: isActive ? 1 : 0.25 },
+                tabIndex: 0,
+                role: 'button',
+                'aria-label': n.name + ', ' + n.count + ' contacts. Press Enter to pin.',
                 onMouseEnter: function () { hoverItem[1]({ kind: 'node', id: n.id, name: n.name, short: n.short, color: n.color, count: n.count }) },
                 onMouseLeave: function () { hoverItem[1](null) },
+                onFocus: function () { hoverItem[1]({ kind: 'node', id: n.id, name: n.name, short: n.short, color: n.color, count: n.count }) },
+                onBlur: function () { hoverItem[1](null) },
+                onKeyDown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent('click', { bubbles: true })); } },
                 onClick: function () {
                   if (pinnedItem[0] && pinnedItem[0].id === n.id) pinnedItem[1](null);
                   else pinnedItem[1]({ kind: 'node', id: n.id, name: n.name, short: n.short, color: n.color, count: n.count });
@@ -1166,8 +1177,14 @@ function PipelineFlowView(props) {
                 key: n.id,
                 className: 'cursor-pointer',
                 style: { opacity: isActive ? 1 : 0.25 },
+                tabIndex: 0,
+                role: 'button',
+                'aria-label': n.name + ', ' + n.count + ' contacts. Press Enter to pin.',
                 onMouseEnter: function () { hoverItem[1]({ kind: 'node', id: n.id, name: n.name, short: n.short, color: n.color, count: n.count }) },
                 onMouseLeave: function () { hoverItem[1](null) },
+                onFocus: function () { hoverItem[1]({ kind: 'node', id: n.id, name: n.name, short: n.short, color: n.color, count: n.count }) },
+                onBlur: function () { hoverItem[1](null) },
+                onKeyDown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent('click', { bubbles: true })); } },
                 onClick: function () {
                   if (pinnedItem[0] && pinnedItem[0].id === n.id) pinnedItem[1](null);
                   else pinnedItem[1]({ kind: 'node', id: n.id, name: n.name, short: n.short, color: n.color, count: n.count });
@@ -1209,8 +1226,14 @@ function PipelineFlowView(props) {
                 key: n.id,
                 className: 'cursor-pointer',
                 style: { opacity: isActive ? 1 : 0.25 },
+                tabIndex: 0,
+                role: 'button',
+                'aria-label': n.name + ', ' + n.count + ' contacts. Press Enter to pin.',
                 onMouseEnter: function () { hoverItem[1]({ kind: 'node', id: n.id, name: n.name, short: n.short, color: n.color, count: n.count }) },
                 onMouseLeave: function () { hoverItem[1](null) },
+                onFocus: function () { hoverItem[1]({ kind: 'node', id: n.id, name: n.name, short: n.short, color: n.color, count: n.count }) },
+                onBlur: function () { hoverItem[1](null) },
+                onKeyDown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent('click', { bubbles: true })); } },
                 onClick: function () {
                   if (pinnedItem[0] && pinnedItem[0].id === n.id) pinnedItem[1](null);
                   else pinnedItem[1]({ kind: 'node', id: n.id, name: n.name, short: n.short, color: n.color, count: n.count });
@@ -1307,6 +1330,10 @@ function PipelineFlowView(props) {
               return h('div', {
                 key: c.id,
                 className: 'p-3 rounded-xl bg-surface-850 hover:bg-surface-800 border border-surface-700 hover:border-surface-600 transition-colors cursor-pointer group flex flex-col gap-1.5',
+                tabIndex: 0,
+                role: 'button',
+                'aria-label': 'Open contact ' + (c.name || 'Unnamed Contact'),
+                onKeyDown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent('click', { bubbles: true })); } },
                 onClick: function () {
                   if (isFullscreen[0]) {
                     isFullscreen[1](false);
