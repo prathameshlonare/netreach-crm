@@ -1,4 +1,5 @@
 :root {
+  interpolate-size: allow-keywords;
   /* ==========================================================================
      DESIGN TOKENS — Single Source of Truth
      Update any value here to instantly re-theme the entire CRM.

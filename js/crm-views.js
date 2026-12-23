@@ -474,6 +474,7 @@ function PipelineBoardView(props) {
                       }, h(Icon, { name: "check", className: "w-3 h-3" })) : null),
                     h("select", {
                       value: pendingMove[0] && pendingMove[0].contactId === c.id ? pendingMove[0].newStatus : c.status,
+                      onMouseDown: function (e) { e.stopPropagation(); },
                       onChange: function (e) { handleStatusSelectChange(c.id, e.target.value) },
                       className: "text-[12px] py-1 px-1.5 max-w-[100px]"
                     },
