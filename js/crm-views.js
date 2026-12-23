@@ -259,31 +259,6 @@ function PipelineBoardView(props) {
 
   var boardRef = (typeof U === "function" ? U(null) : React.useRef(null));
 
-  E(function () {
-    var boardEl = boardRef.current;
-    if (!boardEl) return;
-
-    function handleWheel(e) {
-      if (e.shiftKey) {
-        e.preventDefault();
-        e.stopPropagation();
-        var rawDelta = e.deltaX !== 0 ? e.deltaX : e.deltaY;
-        var delta = rawDelta;
-        if (e.deltaMode === 1) {
-          delta = rawDelta * 24;
-        } else if (e.deltaMode === 2) {
-          delta = rawDelta * 100;
-        }
-        boardEl.scrollLeft += delta;
-      }
-    }
-
-    boardEl.addEventListener("wheel", handleWheel, { capture: true, passive: false });
-    return function () {
-      boardEl.removeEventListener("wheel", handleWheel, { capture: true });
-    };
-  }, []);
-
   var REPLY_PROMPT_STATUSES = ["replied", "interview", "referred"];
 
   var columns = [

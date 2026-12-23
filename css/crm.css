@@ -63,8 +63,6 @@ button:active:not(:disabled) {
 .kanban-col-scroll {
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
-  will-change: transform;
-  transform: translateZ(0);
 }
 
 .kanban-col-scroll::-webkit-scrollbar {
@@ -326,7 +324,7 @@ input::placeholder, textarea::placeholder {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.1s !important;
+    transition-duration: 0.01ms !important;
   }
 
   .modal-enter {

@@ -438,7 +438,7 @@ function PipelineFlowView(props) {
     var isDragging = S(false);
     var dragStart = S({ clientX: 0, clientY: 0, startX: 0, startY: 0 });
     var isFullscreen = S(false);
-    var showStreams = S(true);
+    var showStreams = S(!(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches));
 
     // Hover & Pin Selection State
     var hoverItem = S(null); // { kind: 'node'|'ribbon', data: ... }
@@ -962,8 +962,8 @@ function PipelineFlowView(props) {
               '  stroke-dasharray: 6, 18;' +
               '  stroke-linecap: round;' +
               '  animation: crmFlowCurrentPulse 1.6s linear infinite;' +
-              '  will-change: stroke-dashoffset;' +
-              '}'
+              '}' +
+              '@media (prefers-reduced-motion: reduce) { .crm-flow-stream { animation: none; } }'
             ),
 
             // Linear Gradients for Ribbons
