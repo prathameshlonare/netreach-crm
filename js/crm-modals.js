@@ -403,7 +403,7 @@ function ShortcutsModal(props) {
 
     h("div", { className: "space-y-2 text-xs" },
       shortcuts.map(function (s, i) {
-        return h("div", { key: i, className: "flex items-center justify-between p-2.5 bg-surface-850 rounded-xl border border-surface-800" },
+        return h("div", { key: i, className: "flex items-center justify-between p-2 bg-surface-850 rounded-xl border border-surface-800" },
           h("span", { className: "text-slate-300" }, s.desc),
           h("kbd", { className: "px-2.5 py-1 bg-surface-800 text-brand-300 font-mono text-[11px] rounded-lg border border-surface-700 font-semibold" }, s.key));
       })));
@@ -692,7 +692,7 @@ function ContactDossierModal(props) {
             h("div", { className: "pt-2 flex justify-end" },
               h("button", {
                 type: "submit",
-                className: "px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl font-semibold shadow-sm cursor-pointer"
+                className: "px-5 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl font-semibold shadow-sm cursor-pointer"
               }, "Save Contact Changes")))
         :
           // Activity History Tab
@@ -1032,17 +1032,17 @@ function OutreachDraftModal(props) {
       // Actions Footer
       h("div", { className: "p-4 border-t border-surface-800 bg-surface-950/60 flex flex-col sm:flex-row items-center justify-between gap-3" },
         h("button", {
-          className: "w-full sm:w-auto px-4 py-2.5 bg-surface-800 hover:bg-surface-700 text-slate-300 rounded-xl text-xs font-medium border border-surface-700 flex items-center justify-center gap-1.5 transition-colors",
+          className: "w-full sm:w-auto px-4 py-2 bg-surface-800 hover:bg-surface-700 text-slate-300 rounded-xl text-xs font-medium border border-surface-700 flex items-center justify-center gap-1.5 transition-colors",
           onClick: handleCopyAndLinkedIn
         }, h(Icon, { name: "external", className: "w-3.5 h-3.5" }), "Copy & Open LinkedIn"),
 
         h("div", { className: "flex items-center gap-2 w-full sm:w-auto justify-end" },
           h("button", {
-            className: "px-4 py-2.5 bg-surface-800 hover:bg-surface-700 text-slate-300 rounded-xl text-xs font-medium border border-surface-700 transition-colors",
+            className: "px-4 py-2 bg-surface-800 hover:bg-surface-700 text-slate-300 rounded-xl text-xs font-medium border border-surface-700 transition-colors",
             onClick: handleCopyOnly
           }, "Copy Only"),
           h("button", {
-            className: "px-5 py-2.5 rounded-xl text-xs font-semibold shadow-sm flex items-center justify-center gap-2 transition-colors " + (isBumpTemplate ? "bg-amber-600 hover:bg-amber-500 text-white" : "bg-brand-600 hover:bg-brand-500 text-white"),
+            className: "px-5 py-2 rounded-xl text-xs font-semibold shadow-sm flex items-center justify-center gap-2 transition-colors " + (isBumpTemplate ? "bg-amber-600 hover:bg-amber-500 text-white" : "bg-brand-600 hover:bg-brand-500 text-white"),
             onClick: handleCopyAndLog
           }, h(Icon, { name: "check", className: "w-4 h-4" }), isBumpTemplate ? "Copy & Mark Bump Sent" : "Copy & Mark Messaged")))));
 }

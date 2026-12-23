@@ -56,7 +56,7 @@ function DashboardView(props) {
     }).length;
   }, [contacts]);
 
-  return h("div", { className: "p-6 max-w-[1400px] mx-auto space-y-5" },
+  return h("div", { className: "p-6 max-w-[1400px] mx-auto space-y-6" },
     // Getting-started onboarding card. Shown until profile is filled,
     // one contact exists, and no contact needs review. Dismissible,
     // stored in localStorage only, reopenable while contacts are zero.
@@ -127,7 +127,7 @@ function DashboardView(props) {
           dailyCount + "/5 daily"))),
 
     // KPI Cards — Clean, functional
-    h("div", { className: "grid grid-cols-2 lg:grid-cols-4 gap-3" },
+    h("div", { className: "grid grid-cols-2 lg:grid-cols-4 gap-4" },
       [
         { label: "Total Network", value: stats.total, sub: "Indexed connections", color: "text-white" },
         { label: "Active Pipeline", value: stats.messaged, sub: Math.round((stats.messaged / (stats.total || 1)) * 100) + "% coverage", color: "text-blue-400" },
@@ -252,7 +252,7 @@ function DashboardView(props) {
         h("h3", { className: "text-sm font-semibold text-white flex items-center gap-2 mb-3" },
           h(Icon, { name: "zap", className: "w-4 h-4 text-brand-400" }),
           "Outreach Strategy"),
-        h("div", { className: "space-y-2.5" },
+        h("div", { className: "space-y-2" },
           [
             { t: "Tier 1: HR & Talent", d: "Ask about junior DevOps/cloud support roles. Mention hands-on AWS projects.", c: "border-l-violet-500" },
             { t: "Tier 2: Senior Engineers", d: "Request 2-min resume review. Opens door for organic referral.", c: "border-l-blue-500" },
@@ -451,7 +451,7 @@ function PipelineBoardView(props) {
           className: "kanban-col " + (isOver ? "drag-over" : "") + " w-[280px] min-w-[260px] flex-shrink-0 flex flex-col"
         },
           // Column Header
-          h("div", { className: "flex items-center justify-between px-3 py-2.5 border-b border-surface-800" },
+          h("div", { className: "flex items-center justify-between px-3 py-2 border-b border-surface-800" },
             h("span", { className: "text-[11px] font-semibold text-slate-300" }, col.label),
             h("span", { className: "text-[11px] font-mono text-slate-500 bg-surface-800 px-1.5 py-0.5 rounded" }, colContacts.length)),
 
@@ -735,11 +735,11 @@ function ContactsDirectoryView(props) {
     { key: "targets", label: "In Target Companies", count: personaCounts.targets, color: "text-purple-300" }
   ];
 
-  return h("div", { className: "p-6 max-w-[1400px] mx-auto space-y-4" },
+  return h("div", { className: "p-6 max-w-[1400px] mx-auto space-y-6" },
     contacts.length === 0 ? h("div", { className: "text-xs text-slate-400 border border-surface-700 rounded-lg px-3 py-2" }, "No contacts yet. Sync a LinkedIn profile with the extension pill, or use Add Contact. After importing, use the Needs review filter here to fix blank role or company.") : null,
 
     // Consolidated Single-Rail Filter Card
-    h("div", { className: "card p-3 space-y-2.5" },
+    h("div", { className: "card p-4 space-y-2" },
       // Top Rail: Search + Primary Persona Tabs + View Switcher + Live Count
       h("div", { className: "flex items-center gap-3 flex-wrap justify-between" },
         // Search Input (No duplicate button)
@@ -865,8 +865,8 @@ function ContactsDirectoryView(props) {
     viewMode[0] === "list"
       ? h("div", { className: "card overflow-hidden" },
         // Table Column Header
-        h("div", { className: "bg-surface-950/80 px-4 py-2.5 border-b border-surface-700/60 grid grid-cols-12 gap-3 text-[11px] font-mono text-slate-400r items-center" },
-          h("div", { className: "col-span-4 flex items-center gap-2.5" },
+        h("div", { className: "bg-surface-950/80 px-4 py-2 border-b border-surface-700/60 grid grid-cols-12 gap-3 text-[11px] font-mono text-slate-400r items-center" },
+          h("div", { className: "col-span-4 flex items-center gap-2" },
             h("input", {
               type: "checkbox",
               checked: selectedIds[0].length === filtered.length && filtered.length > 0,
@@ -893,11 +893,11 @@ function ContactsDirectoryView(props) {
 
             return h("div", {
               key: c.id,
-              className: "table-row-hover px-4 py-2.5 grid grid-cols-12 gap-3 items-center border-b border-surface-700/20 text-xs " +
+              className: "table-row-hover px-4 py-2 grid grid-cols-12 gap-3 items-center border-b border-surface-700/20 text-xs " +
                 (isSel ? "bg-brand-950/20" : "")
             },
               // Col 1: Checkbox + Avatar + Name + Role
-              h("div", { className: "col-span-4 flex items-center gap-2.5 min-w-0" },
+              h("div", { className: "col-span-4 flex items-center gap-2 min-w-0" },
                 h("input", {
                   type: "checkbox",
                   checked: isSel,

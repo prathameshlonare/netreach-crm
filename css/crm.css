@@ -245,7 +245,7 @@ input::placeholder, textarea::placeholder {
 
 @container kanbancol (max-width: 250px) {
   .kanban-card {
-    padding: 8px;
+    padding: 12px;
   }
 }
 
@@ -258,7 +258,7 @@ input::placeholder, textarea::placeholder {
   background: var(--surface-700);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
-  padding: 12px;
+  padding: 16px;
   cursor: grab;
   box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.35);
   transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;

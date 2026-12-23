@@ -1355,7 +1355,7 @@ function PipelineFlowView(props) {
           ),
 
           // Drawer Footer
-          h('div', { className: 'px-4 py-2.5 border-t border-surface-800 bg-surface-950 flex items-center justify-between text-[11px] text-slate-400 font-mono shrink-0' },
+          h('div', { className: 'px-4 py-2 border-t border-surface-800 bg-surface-950 flex items-center justify-between text-[11px] text-slate-400 font-mono shrink-0' },
             h('span', null, filteredDrawerContacts.length + ' of ' + drawerContacts.length + ' listed'),
             h('span', { className: 'text-[12px] text-slate-500' }, 'Press Esc to close')
           )
