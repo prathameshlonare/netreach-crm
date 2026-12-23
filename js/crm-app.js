@@ -99,8 +99,8 @@ function App() {
       var isInput = tag === "input" || tag === "textarea" || tag === "select";
 
       if (e.key === "Escape") {
-        if (dossierContact[0]) dossierContact[1](null);
-        if (draftContact[0]) draftContact[1](null);
+        // Dossier and Draft are native dialogs now. Their own cancel
+        // handling (including dirty guards) owns Escape for them.
         if (showQuickAssets[0]) showQuickAssets[1](false);
         if (showShortcuts[0]) showShortcuts[1](false);
         return;
@@ -186,10 +186,12 @@ function App() {
       h("nav", { className: "flex-1 py-3 overflow-y-auto" },
         navItems.map(function (item, idx) {
           var isActive = tab[0] === item.id;
-          return h("div", {
+          return h("button", {
+            type: "button",
             key: item.id,
             className: "sidebar-nav-item " + (isActive ? "active" : ""),
             title: item.label + " (" + (idx + 1) + ")",
+            "aria-current": isActive ? "page" : null,
             onClick: function () { switchTab(item.id) }
           },
             h(Icon, { name: item.icon, className: "w-4 h-4" }),
@@ -220,9 +222,11 @@ function App() {
           h("span", { className: "ml-auto text-[12px] text-surface-600 font-mono" }, "?")),
 
         // Profile (click opens the profile form)
-        h("div", {
-          className: "pt-3 border-t border-surface-800/60 cursor-pointer",
+        h("button", {
+          type: "button",
+          className: "pt-3 border-t border-surface-800/60 cursor-pointer w-full text-left bg-transparent",
           title: "Edit profile",
+          "aria-label": "Edit profile, " + PROFILE.name,
           onClick: function () { showProfileForm[1](true) }
         },
           h("div", { className: "text-xs font-medium text-slate-300" }, PROFILE.name),

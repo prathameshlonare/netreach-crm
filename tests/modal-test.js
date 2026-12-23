@@ -242,8 +242,13 @@ t2 = m2.rerender();
 const snForm = t2.nodes.find(n => n.type === 'form');
 snForm.props.onKeyDown({ ctrlKey: true, metaKey: false, key: 'Enter', preventDefault: function () {} });
 check('Ctrl+Enter submits StatusNoteModal with note text', statusConfirmed === 'They asked for resume');
-m2.scoped._emit('keydown', { key: 'Escape', preventDefault: function () {} });
-check('Esc cancels StatusNoteModal', statusCancelled === 1);
+const snDialog = t2.nodes.find(n => n.type === 'dialog');
+snDialog.props.onCancel({ preventDefault: function () {} });
+t2 = m2.rerender();
+check('Esc on a dirty note asks before discarding', statusCancelled === 0);
+const discardNoteBtn = t2.nodes.find(n => n.type === 'button' && n.children && n.children.indexOf('Discard note') !== -1);
+discardNoteBtn.props.onClick();
+check('Discard note confirms StatusNoteModal cancel', statusCancelled === 1);
 
 section('ContactDossierModal: Quick Snooze keepOpen, Draft saves edits, Delete Contact');
 let e2eSaved = [];

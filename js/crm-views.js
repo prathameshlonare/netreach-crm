@@ -422,8 +422,9 @@ function PipelineBoardView(props) {
                 },
                   // Name + Tier
                   h("div", { className: "flex items-start justify-between gap-2 mb-1.5" },
-                    h("div", {
-                      className: "text-xs font-medium text-slate-200 hover:text-brand-300 cursor-pointer truncate flex-1",
+                    h("button", {
+                      type: "button",
+                      className: "text-xs font-medium text-slate-200 hover:text-brand-300 cursor-pointer truncate flex-1 text-left bg-transparent border-0 p-0",
                       onClick: function () { onOpenDossier(c) }
                     }, c.name),
                     h("span", { className: "text-[11px] px-1.5 py-0.5 rounded font-mono shrink-0 " + tm.badge }, tm.short)),
@@ -936,8 +937,9 @@ function ContactsDirectoryView(props) {
                 }),
                 h("div", { className: "w-6 h-6 rounded bg-surface-700 text-slate-300 font-mono font-semibold text-[12px] flex items-center justify-center shrink-0" }, initials),
                 h("div", { className: "min-w-0" },
-                  h("div", {
-                    className: "font-semibold text-slate-100 hover:text-brand-400 cursor-pointer truncate",
+                  h("button", {
+                    type: "button",
+                    className: "font-semibold text-slate-100 hover:text-brand-400 cursor-pointer truncate text-left bg-transparent border-0 p-0",
                     onClick: function () { onOpenDossier(c) }
                   }, c.name),
                   h("div", { className: "text-[11px] text-slate-400 truncate mt-0.5" }, c.role || "Role Pending"))),
@@ -1006,8 +1008,9 @@ function ContactsDirectoryView(props) {
                     onChange: function () { toggleSelect(c.id) },
                     className: "rounded bg-surface-700 border-surface-600 text-brand-500 shrink-0"
                   }),
-                  h("span", {
-                    className: "text-xs font-semibold text-slate-200 truncate cursor-pointer hover:text-brand-400",
+                  h("button", {
+                    type: "button",
+                    className: "text-xs font-semibold text-slate-200 truncate cursor-pointer hover:text-brand-400 text-left bg-transparent border-0 p-0",
                     onClick: function () { onOpenDossier(c) }
                   }, c.name)),
                 h("span", { className: "text-[12px] font-mono px-2 py-0.5 rounded-full border shrink-0 " + tm.badge }, tierLabel)),

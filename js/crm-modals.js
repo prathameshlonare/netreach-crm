@@ -432,6 +432,8 @@ function ContactDossierModal(props) {
   var genErr = S("");
   var noteInputRef = U(null);
   var focusNotePending = U(false);
+  var dialogRef = U(null);
+  var confirmDiscard = S(false);
 
   var tgt = getMatchTarget(contact, targets);
 
@@ -439,7 +441,17 @@ function ContactDossierModal(props) {
     fm[1](Object.assign({}, contact));
     editingLog[1](null);
     confirmDel[1](false);
+    confirmDiscard[1](false);
+    genErr[1]("");
   }, [contact && contact.id]);
+
+  E(function () {
+    var el = dialogRef.current;
+    if (el && !el.open) {
+      try { el.showModal(); } catch (e) {}
+      try { var f = el.querySelector("input"); if (f) f.focus(); } catch (e) {}
+    }
+  }, []);
 
   E(function () {
     if (tab[0] === "history" && focusNotePending.current && noteInputRef.current) {
@@ -451,6 +463,13 @@ function ContactDossierModal(props) {
   E(function () {
     function handleDossierKeys(e) {
       if (e.key === "Escape") {
+        if (confirmDiscard[0]) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          confirmDiscard[1](false);
+          return;
+        }
         if (editingLog[0]) {
           e.preventDefault();
           e.stopPropagation();
@@ -485,6 +504,23 @@ function ContactDossierModal(props) {
     window.addEventListener("keydown", handleDossierKeys, true);
     return function () { window.removeEventListener("keydown", handleDossierKeys, true); };
   }, [editingLog[0], confirmDel[0]]);
+
+  function isDirty() {
+    var fields = ["name", "role", "company", "tier", "status", "notes", "signal", "followUpDate"];
+    for (var i = 0; i < fields.length; i++) {
+      var f = fields[i];
+      if (String(fm[0][f] || "") !== String(contact[f] || "")) return true;
+    }
+    return !!newNote[0].trim() || !!editingLog[0];
+  }
+
+  function attemptClose() {
+    if (isDirty() && !confirmDiscard[0]) {
+      confirmDiscard[1](true);
+      return;
+    }
+    onClose();
+  }
 
   function handleSaveContact(e) {
     e.preventDefault();
@@ -562,7 +598,13 @@ function ContactDossierModal(props) {
     onSave(updated, true);
   }
 
-  return h("div", { className: "fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4", onClick: onClose },
+  return h("dialog", {
+    ref: dialogRef,
+    "aria-labelledby": "dossier-title",
+    className: "crm-dialog fixed inset-0 z-50 flex items-center justify-center p-4",
+    onCancel: function (e) { e.preventDefault(); attemptClose(); },
+    onClick: function (e) { if (e.target === e.currentTarget) attemptClose(); }
+  },
     h("div", {
       className: "bg-surface-900 border border-surface-700/80 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col shadow-2xl modal-enter",
       onClick: function (e) { e.stopPropagation() }
@@ -571,23 +613,39 @@ function ContactDossierModal(props) {
       h("div", { className: "p-6 border-b border-surface-800 flex items-start justify-between gap-3 bg-surface-950/60" },
         h("div", null,
           h("div", { className: "flex items-center gap-2 flex-wrap" },
-            h("h3", { className: "text-xl font-semibold text-white tracking-tight" }, contact.name || "New Contact"),
+            h("h3", { id: "dossier-title", className: "text-xl font-semibold text-white tracking-tight" }, contact.name || "New Contact"),
             h("span", { className: "text-xs px-2.5 py-0.5 rounded-full font-mono border " + (TIER_META[contact.tier] || TIER_META[2]).badge },
               (TIER_META[contact.tier] || TIER_META[2]).short),
             tgt ? h("span", { className: "text-xs px-2 py-0.5 rounded-full bg-purple-950/80 text-purple-300 border border-purple-800/60 font-medium" },
               "Target: " + tgt.company) : null),
           h("p", { className: "text-xs text-slate-400 mt-1" },
             (contact.role || "Role Pending") + (contact.company ? " @ " + contact.company : ""))),
-        h("button", { className: "text-slate-400 hover:text-white p-1 rounded-lg", onClick: onClose },
+        h("button", { className: "text-slate-400 hover:text-white p-1 rounded-lg", "aria-label": "Close contact details", onClick: attemptClose },
           h(Icon, { name: "x", className: "w-5 h-5" }))),
 
+      confirmDiscard[0] ? h("div", { className: "px-6 py-3 border-b border-amber-900/60 bg-amber-950/40 flex items-center justify-between gap-3" },
+        h("p", { className: "text-xs text-amber-300" }, "You have unsaved changes in this contact."),
+        h("div", { className: "flex items-center gap-2 shrink-0" },
+          h("button", {
+            type: "button",
+            className: "px-3 py-1.5 rounded-lg border border-surface-700 bg-surface-900 text-slate-300 text-xs font-medium",
+            onClick: function () { confirmDiscard[1](false); }
+          }, "Keep editing"),
+          h("button", {
+            type: "button",
+            className: "px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold",
+            onClick: onClose
+          }, "Discard changes"))) : null,
+
       // Tabs
-      h("div", { className: "flex border-b border-surface-800 px-6 bg-surface-950/30 text-xs font-semibold" },
+      h("div", { role: "tablist", "aria-label": "Contact sections", className: "flex border-b border-surface-800 px-6 bg-surface-950/30 text-xs font-semibold" },
         h("button", {
+          type: "button", role: "tab", "aria-selected": tab[0] === "details",
           className: "py-3 px-4 border-b-2 " + (tab[0] === "details" ? "border-brand-500 text-brand-400" : "border-transparent text-slate-400 hover:text-slate-200"),
           onClick: function () { tab[1]("details") }
         }, "Contact Info & Edit"),
         h("button", {
+          type: "button", role: "tab", "aria-selected": tab[0] === "history",
           title: "Shortcut: L",
           className: "py-3 px-4 border-b-2 " + (tab[0] === "history" ? "border-brand-500 text-brand-400" : "border-transparent text-slate-400 hover:text-slate-200"),
           onClick: function () { tab[1]("history") }
@@ -923,10 +981,28 @@ function OutreachDraftModal(props) {
 
   var editedText = S(initialText);
   var warnOverride = S(false);
+  var dialogRef = U(null);
+  var confirmDiscard = S(false);
+
+  E(function () {
+    var el = dialogRef.current;
+    if (el && !el.open) {
+      try { el.showModal(); } catch (e) {}
+      try { var t = el.querySelector("textarea"); if (t) t.focus(); } catch (e) {}
+    }
+  }, []);
 
   E(function () {
     editedText[1](initialText);
   }, [initialText]);
+
+  function attemptClose() {
+    if (editedText[0] !== initialText && !confirmDiscard[0]) {
+      confirmDiscard[1](true);
+      return;
+    }
+    onClose();
+  }
 
   function handleCopyOnly() {
     navigator.clipboard.writeText(editedText[0]).then(function () {
@@ -986,7 +1062,13 @@ function OutreachDraftModal(props) {
     });
   }
 
-  return h("div", { className: "fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4", onClick: onClose },
+  return h("dialog", {
+    ref: dialogRef,
+    "aria-labelledby": "draft-title",
+    className: "crm-dialog fixed inset-0 z-50 flex items-center justify-center p-4",
+    onCancel: function (e) { e.preventDefault(); attemptClose(); },
+    onClick: function (e) { if (e.target === e.currentTarget) attemptClose(); }
+  },
     h("div", {
       className: "bg-surface-900 border border-surface-700/80 rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-hidden flex flex-col shadow-2xl modal-enter",
       onClick: function (e) { e.stopPropagation() }
@@ -1006,10 +1088,24 @@ function OutreachDraftModal(props) {
                 window.open(getLinkedInSearchUrl(contact), "_blank");
               }
             }, "Verify Role on LinkedIn") : null),
-          h("h3", { className: "text-lg font-semibold text-white tracking-tight mt-1" }, "Draft Message for " + contact.name),
+          h("h3", { id: "draft-title", className: "text-lg font-semibold text-white tracking-tight mt-1" }, "Draft Message for " + contact.name),
           h("p", { className: "text-xs text-slate-400 mt-0.5" }, (contact.role || "Role Pending") + (contact.company ? " @ " + contact.company : "") + (dailyRemaining !== null ? " · " + dailyRemaining + " of 5 sends left today" : ""))),
-        h("button", { className: "text-slate-400 hover:text-white p-1", onClick: onClose },
+        h("button", { className: "text-slate-400 hover:text-white p-1", "aria-label": "Close draft composer", onClick: attemptClose },
           h(Icon, { name: "x", className: "w-5 h-5" }))),
+
+      confirmDiscard[0] ? h("div", { className: "px-5 py-3 border-b border-amber-900/60 bg-amber-950/40 flex items-center justify-between gap-3" },
+        h("p", { className: "text-xs text-amber-300" }, "You have unsaved edits to this draft."),
+        h("div", { className: "flex items-center gap-2 shrink-0" },
+          h("button", {
+            type: "button",
+            className: "px-3 py-1.5 rounded-lg border border-surface-700 bg-surface-900 text-slate-300 text-xs font-medium",
+            onClick: function () { confirmDiscard[1](false); }
+          }, "Keep editing"),
+          h("button", {
+            type: "button",
+            className: "px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold",
+            onClick: onClose
+          }, "Discard draft"))) : null,
 
       // Template Selector Pills
       h("div", { className: "px-5 py-3 border-b border-surface-800 bg-surface-950/30 flex gap-2 overflow-x-auto" },
@@ -1025,7 +1121,7 @@ function OutreachDraftModal(props) {
       // Draft Text Area
       h("div", { className: "p-5 overflow-y-auto flex-1 space-y-3" },
         h("div", { className: "flex items-center justify-between text-xs text-slate-400" },
-          h("span", null, "Personalized text (editable before copying):"),
+          h("label", { htmlFor: "draft-text", className: "cursor-text" }, "Personalized text (editable before copying):"),
           h("span", { className: "font-mono" }, (editedText[0].trim() ? editedText[0].trim().split(/\s+/).length : 0) + " words")),
         // Send-time guards. Both are stated here rather than only in the header
         // badge, because this is the last screen before the message leaves.
@@ -1051,6 +1147,7 @@ function OutreachDraftModal(props) {
               onClick: handleCopyAndLog
             }, "Mark sent anyway"))) : null,
         h("textarea", {
+          id: "draft-text",
           rows: 11,
           value: editedText[0],
           onChange: function (e) { editedText[1](e.target.value); warnOverride[1](false); },
@@ -1090,16 +1187,24 @@ function StatusNoteModal(props) {
   // Recent history (last 5 entries) for context
   var recentHistory = (contact.history || []).slice(-5).reverse();
 
+  var dialogRef = U(null);
+  var confirmDiscard = S(false);
+
   E(function () {
-    function handleEsc(e) {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onCancel();
-      }
+    var el = dialogRef.current;
+    if (el && !el.open) {
+      try { el.showModal(); } catch (e) {}
+      try { var t = el.querySelector("textarea"); if (t) t.focus(); } catch (e) {}
     }
-    window.addEventListener("keydown", handleEsc);
-    return function () { window.removeEventListener("keydown", handleEsc); };
   }, []);
+
+  function attemptClose() {
+    if (noteText[0].trim() && !confirmDiscard[0]) {
+      confirmDiscard[1](true);
+      return;
+    }
+    onCancel();
+  }
 
   function handleSubmit(e) {
     if (e && e.preventDefault) e.preventDefault();
@@ -1121,9 +1226,12 @@ function StatusNoteModal(props) {
 
   var colors = statusColors[newStatus] || statusColors.replied;
 
-  return h("div", {
-    className: "fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4",
-    onClick: onCancel
+  return h("dialog", {
+    ref: dialogRef,
+    "aria-labelledby": "status-note-title",
+    className: "crm-dialog fixed inset-0 z-50 flex items-center justify-center p-4",
+    onCancel: function (e) { e.preventDefault(); attemptClose(); },
+    onClick: function (e) { if (e.target === e.currentTarget) attemptClose(); }
   },
     h("div", {
       className: "bg-surface-900 border border-surface-700/80 rounded-2xl max-w-lg w-full shadow-xl modal-enter",
@@ -1133,13 +1241,13 @@ function StatusNoteModal(props) {
       h("div", { className: "p-5 pb-4 border-b border-surface-800" },
         h("div", { className: "flex items-start justify-between gap-3" },
           h("div", null,
-            h("h3", { className: "text-base font-semibold text-white tracking-tight" }, contact.name),
+            h("h3", { id: "status-note-title", className: "text-base font-semibold text-white tracking-tight" }, contact.name),
             h("p", { className: "text-xs text-slate-400 mt-0.5" },
               (contact.role || "") + (contact.company ? " @ " + contact.company : ""))),
           h("div", { className: "flex items-center gap-2" },
             h("span", { className: "text-xs px-2.5 py-1 rounded-lg font-semibold " + colors.bg + " " + colors.text + " " + colors.border + " border" },
               sm.label),
-            h("button", { className: "text-slate-400 hover:text-white p-1", onClick: onCancel },
+            h("button", { className: "text-slate-400 hover:text-white p-1", "aria-label": "Cancel status change", onClick: attemptClose },
               h(Icon, { name: "x", className: "w-4 h-4" }))))),
 
       // Form body
@@ -1152,12 +1260,27 @@ function StatusNoteModal(props) {
         },
         className: "p-5 space-y-4"
       },
+        confirmDiscard[0] ? h("div", { className: "rounded-xl border border-amber-900/60 bg-amber-950/40 p-3 flex items-center justify-between gap-3" },
+          h("p", { className: "text-xs text-amber-300" }, "You have unsaved note text."),
+          h("div", { className: "flex items-center gap-2 shrink-0" },
+            h("button", {
+              type: "button",
+              className: "px-3 py-1.5 rounded-lg border border-surface-700 bg-surface-900 text-slate-300 text-xs font-medium",
+              onClick: function () { confirmDiscard[1](false); }
+            }, "Keep editing"),
+            h("button", {
+              type: "button",
+              className: "px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold",
+              onClick: onCancel
+            }, "Discard note"))) : null,
+
         // Prompt
         h("div", null,
-          h("label", { className: "block text-xs font-semibold " + colors.text + " mb-2 flex items-center gap-1.5" },
+          h("label", { htmlFor: "status-note-text", className: "block text-xs font-semibold " + colors.text + " mb-2 flex items-center gap-1.5" },
             h(Icon, { name: "check", className: "w-4 h-4" }),
             "Log this interaction"),
           h("textarea", {
+            id: "status-note-text",
             rows: 5,
             autoFocus: true,
             value: noteText[0],
@@ -1186,7 +1309,7 @@ function StatusNoteModal(props) {
         h("div", { className: "flex items-center justify-between pt-1" },
           h("button", {
             type: "button",
-            onClick: onCancel,
+            onClick: attemptClose,
             className: "px-4 py-2 text-xs bg-surface-800 hover:bg-surface-700 text-slate-300 rounded-xl border border-surface-700"
           }, "Cancel"),
           h("div", { className: "flex items-center gap-2" },
