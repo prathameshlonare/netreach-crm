@@ -531,6 +531,8 @@ function ContactsDirectoryView(props) {
   var sortBy = S("name_asc");
   var selectedIds = S([]);
   var viewMode = S("list");
+  var page = S(1);
+  var pageSize = S(25);
   var reviewCount = contacts.filter(isReviewNeeded).length;
   var showFilters = S(false);
   var activeSecondary = (statusFilter[0] !== "all" ? 1 : 0) + (tierFilter[0] !== "all" ? 1 : 0) +
@@ -638,6 +640,24 @@ function ContactsDirectoryView(props) {
     });
   }, [contacts, targets, search[0], personaFilter[0], tierFilter[0], statusFilter[0], companyFilter[0], targetOnly[0], reviewOnly[0], sortBy[0]]);
 
+  // Real pagination: only the current page slice renders below.
+  E(function () { page[1](1); }, [search[0], personaFilter[0], tierFilter[0], statusFilter[0], companyFilter[0], targetOnly[0], reviewOnly[0], sortBy[0]]);
+
+  var totalPages = Math.max(1, Math.ceil(filtered.length / pageSize[0]));
+  var currentPage = Math.min(page[0], totalPages);
+  var pageStart = (currentPage - 1) * pageSize[0];
+  var paged = filtered.slice(pageStart, pageStart + pageSize[0]);
+  var allPagedSelected = paged.length > 0 && paged.every(function (c) { return selectedIds[0].indexOf(c.id) !== -1; });
+  var pageNumbers = (function () {
+    var nums = [];
+    var lo = Math.max(1, currentPage - 2);
+    var hi = Math.min(totalPages, currentPage + 2);
+    if (lo > 1) { nums.push(1); if (lo > 2) nums.push("…"); }
+    for (var n = lo; n <= hi; n++) nums.push(n);
+    if (hi < totalPages) { if (hi < totalPages - 1) nums.push("…"); nums.push(totalPages); }
+    return nums;
+  })();
+
   function toggleSelect(id) {
     if (selectedIds[0].indexOf(id) !== -1) {
       selectedIds[1](selectedIds[0].filter(function (x) { return x !== id }));
@@ -647,10 +667,13 @@ function ContactsDirectoryView(props) {
   }
 
   function toggleSelectAll() {
-    if (selectedIds[0].length === filtered.length) {
-      selectedIds[1]([]);
+    var pageIds = paged.map(function (c) { return c.id; });
+    if (allPagedSelected) {
+      selectedIds[1](selectedIds[0].filter(function (id) { return pageIds.indexOf(id) === -1; }));
     } else {
-      selectedIds[1](filtered.map(function (c) { return c.id }));
+      var merged = selectedIds[0].slice();
+      pageIds.forEach(function (id) { if (merged.indexOf(id) === -1) merged.push(id); });
+      selectedIds[1](merged);
     }
   }
 
@@ -806,7 +829,7 @@ function ContactsDirectoryView(props) {
         h("button", {
           className: "px-2 py-1 bg-surface-950 hover:bg-surface-800 text-slate-300 rounded border border-surface-700/80 font-mono text-[11px] ml-auto",
           onClick: toggleSelectAll
-        }, selectedIds[0].length === filtered.length && filtered.length > 0 ? "Deselect All" : "Select All")) : null),
+        }, allPagedSelected ? "Deselect page" : "Select page")) : null),
 
     // Bulk Actions Bar
     selectedIds[0].length > 0 ? h("div", { className: "card border-brand-500/30 p-3 flex items-center justify-between gap-3" },
@@ -838,7 +861,7 @@ function ContactsDirectoryView(props) {
           h("div", { className: "col-span-4 flex items-center gap-2" },
             h("input", {
               type: "checkbox",
-              checked: selectedIds[0].length === filtered.length && filtered.length > 0,
+              checked: allPagedSelected,
               onChange: toggleSelectAll,
               className: "rounded bg-surface-800 border-surface-600 text-brand-500"
             }),
@@ -856,7 +879,7 @@ function ContactsDirectoryView(props) {
                 className: "px-3 py-1.5 rounded-lg border border-surface-700/80 bg-surface-950 text-slate-300 hover:text-white text-xs font-medium",
                 onClick: function () { clearSecondaryFilters(); search[1](""); personaFilter[1]("all"); }
               }, "Clear all filters"))
-          : filtered.map(function (c) {
+          : paged.map(function (c) {
             var isSel = selectedIds[0].indexOf(c.id) !== -1;
             var tgt = getMatchTarget(c, targets);
             var tm = TIER_META[c.tier] || TIER_META[2];
@@ -930,7 +953,7 @@ function ContactsDirectoryView(props) {
       : h("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3" },
         filtered.length === 0
           ? h("div", { className: "col-span-full py-12 text-center text-slate-600 card" }, "No matching contacts.")
-          : filtered.map(function (c) {
+          : paged.map(function (c) {
             var isSel = selectedIds[0].indexOf(c.id) !== -1;
             var tgt = getMatchTarget(c, targets);
             var tm = TIER_META[c.tier] || TIER_META[2];
@@ -986,5 +1009,43 @@ function ContactsDirectoryView(props) {
                     className: "px-2.5 py-1 bg-brand-500 hover:bg-brand-600 text-white rounded text-[11px] font-semibold",
                     onClick: function () { onOpenDraft(c, c.status === "follow_up_due" ? "followup_bump" : null) }
                   }, c.status === "follow_up_due" ? "Bump" : "Draft"))));
-          })));
+          })),
+
+    // Pagination bar (only the current page slice renders above)
+    filtered.length > 0 ? h("div", { className: "card px-4 py-3 flex flex-wrap items-center gap-3" },
+      h("span", { className: "text-xs text-slate-400 font-mono" },
+        "Showing " + (pageStart + 1) + "-" + Math.min(pageStart + pageSize[0], filtered.length) + " of " + filtered.length),
+      h("span", { className: "text-xs text-slate-500 font-mono" },
+        "Page " + currentPage + " of " + totalPages),
+      h("div", { className: "flex items-center gap-1 ml-auto" },
+        h("button", {
+          className: "px-2.5 py-1 rounded-lg border border-surface-700/80 bg-surface-950 text-slate-300 text-xs font-medium disabled:opacity-40 disabled:cursor-default hover:text-white",
+          disabled: currentPage <= 1,
+          onClick: function () { page[1](Math.max(1, currentPage - 1)); }
+        }, "Prev"),
+        pageNumbers.map(function (n, idx) {
+          return n === "…" ? h("span", { key: "gap" + idx, className: "text-slate-500 text-xs px-1" }, "…")
+            : h("button", {
+                key: n,
+                className: "px-2.5 py-1 rounded-lg border text-xs font-medium " + (n === currentPage ? "bg-brand-500 text-white border-brand-500" : "bg-surface-950 border-surface-700/80 text-slate-300 hover:text-white"),
+                onClick: function () { page[1](n); }
+              }, n);
+        }),
+        h("button", {
+          className: "px-2.5 py-1 rounded-lg border border-surface-700/80 bg-surface-950 text-slate-300 text-xs font-medium disabled:opacity-40 disabled:cursor-default hover:text-white",
+          disabled: currentPage >= totalPages,
+          onClick: function () { page[1](Math.min(totalPages, currentPage + 1)); }
+        }, "Next")),
+      h("label", { className: "flex items-center gap-2 text-xs text-slate-400" },
+        "Per page",
+        h("select", {
+          value: pageSize[0],
+          onChange: function (e) { pageSize[1](parseInt(e.target.value, 10)); page[1](1); },
+          className: "py-1 px-2 bg-surface-950 border border-surface-700/80 text-slate-300 rounded text-xs"
+        },
+          h("option", { value: 25 }, "25"),
+          h("option", { value: 50 }, "50"),
+          h("option", { value: 100 }, "100")))
+    ) : null
+  );
 }

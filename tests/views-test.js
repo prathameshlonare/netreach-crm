@@ -58,6 +58,9 @@ check('built a tree', tree.nodes.length > 100, tree.nodes.length + ' nodes');
 
 check('Filters disclosure button is rendered', tree.strings.some(s => s.indexOf('Filters') === 0));
 check('secondary filters stay collapsed by default', !tree.strings.some(s => s.indexOf('Needs review') === 0));
+check('pagination shows first page range', tree.strings.some(s => s === 'Showing 1-25 of 30'));
+check('page 1 of 2 label renders', tree.strings.some(s => s === 'Page 1 of 2'));
+check('later page rows are not rendered on page 1', !tree.strings.some(s => s.indexOf('Review Person 9') !== -1));
 
 section('PipelineBoardView marks incomplete cards');
 let board = null, boardErr = null;
