@@ -50,9 +50,9 @@ check('contains stage 3 header', stringsJoined.indexOf('OUTREACH LIFECYCLE') !==
 check('contains stage 4 header', stringsJoined.indexOf('CONVERSIONS') !== -1);
 
 // Verify KPI metric badges rendered
-check('contains pool metric label', stringsJoined.indexOf('Sourced Pool') !== -1);
+check('contains contacts metric label', stringsJoined.indexOf('Contacts') !== -1);
 check('contains seniority ratio label', stringsJoined.indexOf('T1/T2 Seniority') !== -1);
-check('contains active in-flight label', stringsJoined.indexOf('Active In-Flight') !== -1);
+check('contains in-conversation label', stringsJoined.indexOf('In conversation') !== -1);
 
 section('Dynamic Data Reactivity & Edge Cases');
 // Test with empty contacts list

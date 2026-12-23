@@ -797,36 +797,36 @@ function PipelineFlowView(props) {
           h('div', { className: 'px-3.5 py-2 rounded-xl bg-surface-800/80 border border-surface-700/60 flex items-center gap-3' },
             h('div', { className: 'w-2 h-2 rounded-full bg-brand-500' }),
             h('div', null,
-              h('div', { className: 'text-[10px] uppercase font-mono text-slate-400 tracking-wider' }, 'Sourced Pool'),
-              h('div', { className: 'text-sm font-bold text-white font-mono' }, metrics.total + ' Contacts'))),
+              h('div', { className: 'text-[10px] font-mono text-slate-400' }, 'Contacts'),
+              h('div', { className: 'text-sm font-semibold text-white font-mono' }, metrics.total + ' Contacts'))),
 
           // T1/T2 Ratio Badge
           h('div', { className: 'px-3.5 py-2 rounded-xl bg-surface-800/80 border border-surface-700/60 flex items-center gap-3' },
             h('div', { className: 'w-2 h-2 rounded-full bg-rose-500' }),
             h('div', null,
-              h('div', { className: 'text-[10px] uppercase font-mono text-slate-400 tracking-wider' }, 'T1/T2 Seniority'),
-              h('div', { className: 'text-sm font-bold text-rose-300 font-mono' }, metrics.t1t2Percent + '%'))),
+              h('div', { className: 'text-[10px] font-mono text-slate-400' }, 'T1/T2 Seniority'),
+              h('div', { className: 'text-sm font-semibold text-rose-300 font-mono' }, metrics.t1t2Percent + '%'))),
 
           // Active In-Flight Badge
           h('div', { className: 'px-3.5 py-2 rounded-xl bg-surface-800/80 border border-surface-700/60 flex items-center gap-3' },
             h('div', { className: 'w-2 h-2 rounded-full bg-amber-500' }),
             h('div', null,
-              h('div', { className: 'text-[10px] uppercase font-mono text-slate-400 tracking-wider' }, 'Active In-Flight'),
-              h('div', { className: 'text-sm font-bold text-amber-300 font-mono' }, metrics.activeCount + ' Active'))),
+              h('div', { className: 'text-[10px] font-mono text-slate-400' }, 'In conversation'),
+              h('div', { className: 'text-sm font-semibold text-amber-300 font-mono' }, metrics.activeCount + ' Active'))),
 
           // Reply Rate Badge
           h('div', { className: 'px-3.5 py-2 rounded-xl bg-surface-800/80 border border-surface-700/60 flex items-center gap-3' },
             h('div', { className: 'w-2 h-2 rounded-full bg-emerald-500' }),
             h('div', null,
-              h('div', { className: 'text-[10px] uppercase font-mono text-slate-400 tracking-wider' }, 'Inbound Reply Rate'),
-              h('div', { className: 'text-sm font-bold text-emerald-300 font-mono' }, metrics.replyRate + '%'))),
+              h('div', { className: 'text-[10px] font-mono text-slate-400' }, 'Inbound Reply Rate'),
+              h('div', { className: 'text-sm font-semibold text-emerald-300 font-mono' }, metrics.replyRate + '%'))),
 
           // Conversions Badge
           h('div', { className: 'px-3.5 py-2 rounded-xl bg-surface-800/80 border border-surface-700/60 flex items-center gap-3' },
             h('div', { className: 'w-2 h-2 rounded-full bg-cyan-500' }),
             h('div', null,
-              h('div', { className: 'text-[10px] uppercase font-mono text-slate-400 tracking-wider' }, 'Referred & Loops'),
-              h('div', { className: 'text-sm font-bold text-cyan-300 font-mono' }, metrics.convertedCount + ' High-Value')))),
+              h('div', { className: 'text-[10px] font-mono text-slate-400' }, 'Referred & Loops'),
+              h('div', { className: 'text-sm font-semibold text-cyan-300 font-mono' }, metrics.convertedCount + ' High-Value')))),
 
         // Filter Chips (All, T1, T2, T3, Active)
         h('div', { className: 'flex items-center gap-1.5 bg-surface-850 p-1 rounded-lg border border-surface-800' },
@@ -840,7 +840,7 @@ function PipelineFlowView(props) {
             var isSelected = activeFilter[0] === chip.id;
             return h('button', {
               key: chip.id,
-              className: 'px-2.5 py-1 text-xs font-medium rounded-md transition-all ' +
+              className: 'px-2.5 py-1 text-xs font-medium rounded-md transition-colors ' +
                 (isSelected
                   ? 'bg-brand-600 text-white shadow-sm'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-surface-800'),
@@ -859,24 +859,24 @@ function PipelineFlowView(props) {
         className: 'flex-1 relative overflow-hidden flex items-center justify-center',
         style: {
           cursor: isDragging[0] ? 'grabbing' : 'grab',
-          background: 'radial-gradient(ellipse at 50% 30%, #0d1017 0%, #060709 100%)',
+          background: 'var(--surface-950)',
           touchAction: 'none'
         }
       },
         // Floating Top Inspection / Tooltip Banner
         activeInspect ? h('div', {
-          className: 'absolute top-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-surface-800/95 shadow-2xl backdrop-blur-md z-30 flex items-center gap-3 text-xs font-medium text-slate-200 pointer-events-auto transition-all duration-150',
+          className: 'absolute top-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-surface-800/95 shadow-2xl backdrop-blur-md z-30 flex items-center gap-3 text-xs font-medium text-slate-200 pointer-events-auto transition-colors duration-150',
           style: {
             border: '1.5px solid ' + (activeInspect.color || '#3b82f6'),
             boxShadow: '0 8px 30px rgba(0,0,0,0.35)'
           },
           'data-no-pan': 'true'
         },
-          pinnedItem[0] ? h('span', { className: 'text-brand-400 font-mono text-[10px] uppercase font-bold tracking-wider' }, '📌 PINNED') : null,
+          pinnedItem[0] ? h('span', { className: 'text-brand-400 font-mono text-[10px]' }, 'Pinned') : null,
           activeInspect.color ? h('div', { className: 'w-2 h-2 rounded-full shrink-0', style: { background: activeInspect.color } }) : null,
           h('span', { className: 'font-semibold text-white' }, activeInspect.name || activeInspect.short || 'Selection'),
           h('span', {
-            className: 'font-mono font-bold px-2 py-0.5 rounded text-xs',
+            className: 'font-mono font-semibold px-2 py-0.5 rounded text-xs',
             style: {
               color: activeInspect.color || '#60a5fa',
               background: 'rgba(255,255,255,0.06)',
@@ -891,7 +891,7 @@ function PipelineFlowView(props) {
 
         // Floating Interactive Control Dock (Top-Right)
         h('div', {
-          className: 'absolute top-4 flex flex-col items-center gap-1 bg-surface-800/90 border border-surface-700/60 rounded-xl p-1 shadow-xl backdrop-blur-md z-40 transition-all duration-200 ' +
+          className: 'absolute top-4 flex flex-col items-center gap-1 bg-surface-800/90 border border-surface-700/60 rounded-xl p-1 shadow-xl backdrop-blur-md z-40 transition-colors duration-200 ' +
             (pinnedItem[0] ? 'right-[21.5rem] sm:right-[25.5rem]' : 'right-4'),
           'data-no-pan': 'true',
           onPointerDown: function (e) { e.stopPropagation() },
@@ -929,7 +929,7 @@ function PipelineFlowView(props) {
               (showStreams[0] ? 'bg-brand-600/30 text-brand-400' : 'text-slate-400 hover:text-white hover:bg-surface-700/70'),
             title: showStreams[0] ? 'Disable Stream Pulse Animation' : 'Enable Stream Pulse Animation',
             onClick: function () { showStreams[1](function (p) { return !p }) }
-          }, h(Icon, { name: 'sparkles', className: 'w-3.5 h-3.5' })),
+          }, h(Icon, { name: 'flow', className: 'w-3.5 h-3.5' })),
 
           // Export SVG
           h('button', {
@@ -1255,8 +1255,8 @@ function PipelineFlowView(props) {
             h('div', { className: 'min-w-0 flex-1' },
               h('div', { className: 'flex items-center gap-2 mb-1' },
                 pinnedItem[0].color ? h('div', { className: 'w-2.5 h-2.5 rounded-full shrink-0', style: { background: pinnedItem[0].color } }) : null,
-                h('h3', { className: 'text-xs font-bold text-white uppercase tracking-wider truncate font-mono' },
-                  pinnedItem[0].kind === 'node' ? 'Node Cohort' : 'Flow Stream'
+                h('h3', { className: 'text-xs font-semibold text-white truncate font-mono' },
+                  pinnedItem[0].kind === 'node' ? 'Selected stage' : 'Selected flow'
                 )
               ),
               h('div', { className: 'text-sm font-semibold text-slate-100 truncate' }, pinnedItem[0].name || pinnedItem[0].short || 'Selected Stream'),
@@ -1304,7 +1304,7 @@ function PipelineFlowView(props) {
 
               return h('div', {
                 key: c.id,
-                className: 'p-3 rounded-xl bg-surface-850 hover:bg-surface-800 border border-surface-700 hover:border-surface-600 transition-all cursor-pointer group flex flex-col gap-1.5',
+                className: 'p-3 rounded-xl bg-surface-850 hover:bg-surface-800 border border-surface-700 hover:border-surface-600 transition-colors cursor-pointer group flex flex-col gap-1.5',
                 onClick: function () {
                   if (isFullscreen[0]) {
                     isFullscreen[1](false);
@@ -1336,7 +1336,7 @@ function PipelineFlowView(props) {
                 // Line 3: Actions row
                 h('div', { className: 'pt-1.5 mt-0.5 border-t border-surface-750/40 flex items-center justify-between text-[10px]' },
                   h('span', { className: 'text-brand-400 group-hover:underline flex items-center gap-1' },
-                    'Open Dossier',
+                    'Open contact',
                     h(Icon, { name: 'external', className: 'w-2.5 h-2.5' })
                   ),
                   c.linkedinUrl ? h('a', {

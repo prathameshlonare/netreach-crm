@@ -228,7 +228,7 @@ function App() {
       // Top Bar
       h("header", { className: "bg-surface-900/80 border-b border-surface-800/60 px-6 py-3 flex items-center justify-between shrink-0" },
         h("div", { className: "flex items-center gap-4" },
-          h("h2", { className: "text-sm font-semibold text-white capitalize" }, tab[0]),
+          h("h2", { className: "text-sm font-semibold text-white" }, (navItems.find(function (i) { return i.id === tab[0]; }) || {}).label || tab[0]),
           h("div", { className: "flex items-center gap-2" },
             h("span", { className: "text-[11px] text-slate-500 font-mono" },
               contacts[0].length + " contacts",
@@ -248,7 +248,7 @@ function App() {
                   }
                 });
               }
-            }, h(Icon, { name: "sparkles", className: "w-3 h-3" })))),
+            }, h(Icon, { name: "refresh", className: "w-3 h-3" })))),
 
         // Add Contact Button
         h("button", {

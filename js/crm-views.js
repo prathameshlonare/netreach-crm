@@ -135,7 +135,7 @@ function DashboardView(props) {
         { label: "Referrals", value: stats.referrals, sub: targets.length + " target companies", color: "text-violet-400" }
       ].map(function (k, idx) {
         return h("div", { key: idx, className: "card p-4" },
-          h("div", { className: "text-2xl font-bold font-mono " + k.color }, k.value),
+          h("div", { className: "text-2xl font-semibold font-mono " + k.color }, k.value),
           h("div", { className: "text-xs font-medium text-slate-300 mt-1" }, k.label),
           h("div", { className: "text-[11px] text-slate-500 mt-0.5" }, k.sub));
       })),
@@ -172,14 +172,14 @@ function DashboardView(props) {
                 style: { transition: "stroke-dashoffset 0.4s cubic-bezier(0.16, 1, 0.3, 1)" }
               })),
             h("div", { className: "absolute flex flex-col items-center justify-center" },
-              h("span", { className: "text-lg font-bold font-mono " + (isCapped ? "text-amber-400" : "text-white") },
+              h("span", { className: "text-lg font-semibold font-mono " + (isCapped ? "text-amber-400" : "text-white") },
                 dailyCount,
                 h("span", { className: "text-[10px] text-slate-500 font-normal" }, "/5")),
               h("span", { className: "text-[9px] text-slate-400 font-mono" }, "SENT"))),
           h("div", { className: "space-y-1 text-xs min-w-0" },
             h("div", { className: "flex items-center gap-1.5" },
-              h("span", { className: "w-2 h-2 rounded-full " + (isCapped ? "bg-amber-400" : "bg-emerald-400 animate-pulse") }),
-              h("span", { className: "font-medium text-slate-200" }, isCapped ? "Safety Threshold Reached" : "Safe Velocity")),
+              h("span", { className: "w-2 h-2 rounded-full " + (isCapped ? "bg-amber-400" : "bg-emerald-400") }),
+              h("span", { className: "font-medium text-slate-200" }, isCapped ? "Daily limit reached" : "On pace")),
             h("div", { className: "text-[11px] text-slate-400 leading-snug" },
               isCapped
                 ? "Daily 5-touch limit hit. Pause outreach to protect LinkedIn account health."
@@ -452,7 +452,7 @@ function PipelineBoardView(props) {
         },
           // Column Header
           h("div", { className: "flex items-center justify-between px-3 py-2.5 border-b border-surface-800" },
-            h("span", { className: "text-[11px] font-semibold text-slate-300 uppercase tracking-wide" }, col.label),
+            h("span", { className: "text-[11px] font-semibold text-slate-300" }, col.label),
             h("span", { className: "text-[11px] font-mono text-slate-500 bg-surface-800 px-1.5 py-0.5 rounded" }, colContacts.length)),
 
           // Card List
@@ -728,11 +728,11 @@ function ContactsDirectoryView(props) {
 
   var personaTabs = [
     { key: "all", label: "All Contacts", count: personaCounts.all, icon: "users" },
-    { key: "hr", label: "🎯 HR & Recruiters", count: personaCounts.hr, color: "text-rose-300" },
-    { key: "senior", label: "🛠️ Senior, Leads & SREs", count: personaCounts.senior, color: "text-amber-300" },
-    { key: "engineers", label: "☁️ Cloud & DevOps", count: personaCounts.engineers, color: "text-cyan-300" },
-    { key: "replied", label: "💬 Replied / Chatting", count: personaCounts.replied, color: "text-emerald-300" },
-    { key: "targets", label: "🏢 In Target Companies", count: personaCounts.targets, color: "text-purple-300" }
+    { key: "hr", label: "HR & Recruiters", count: personaCounts.hr, color: "text-rose-300" },
+    { key: "senior", label: "Senior, Leads & SREs", count: personaCounts.senior, color: "text-amber-300" },
+    { key: "engineers", label: "Cloud & DevOps", count: personaCounts.engineers, color: "text-cyan-300" },
+    { key: "replied", label: "Replied / Chatting", count: personaCounts.replied, color: "text-emerald-300" },
+    { key: "targets", label: "In Target Companies", count: personaCounts.targets, color: "text-purple-300" }
   ];
 
   return h("div", { className: "p-6 max-w-[1400px] mx-auto space-y-4" },
@@ -762,7 +762,7 @@ function ContactsDirectoryView(props) {
             var isSel = personaFilter[0] === pt.key;
             return h("button", {
               key: pt.key,
-              className: "px-2.5 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 " +
+              className: "px-2.5 py-1 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 " +
                 (isSel ? "bg-brand-500 text-white shadow-sm" : "text-slate-400 hover:text-slate-200"),
               onClick: function () { personaFilter[1](pt.key) }
             },
@@ -845,19 +845,19 @@ function ContactsDirectoryView(props) {
         selectedIds[0].length + " selected"),
       h("div", { className: "flex items-center gap-2" },
         h("button", {
-          className: "px-2.5 py-1 bg-blue-900/40 hover:bg-blue-900/60 text-blue-300 border border-blue-800/60 rounded text-[11px] font-medium spring-press",
+          className: "px-2.5 py-1 bg-blue-900/40 hover:bg-blue-900/60 text-blue-300 border border-blue-800/60 rounded text-[11px] font-medium",
           onClick: function () { handleBulkStatus("messaged") }
         }, "Mark Messaged"),
         h("button", {
-          className: "px-2.5 py-1 bg-amber-900/40 hover:bg-amber-900/60 text-amber-300 border border-amber-800/60 rounded text-[11px] font-medium spring-press",
+          className: "px-2.5 py-1 bg-amber-900/40 hover:bg-amber-900/60 text-amber-300 border border-amber-800/60 rounded text-[11px] font-medium",
           onClick: function () { handleBulkStatus("follow_up_due") }
         }, "Set Follow-Up"),
         h("button", {
-          className: "px-2.5 py-1 bg-red-900/40 hover:bg-red-900/60 text-red-300 border border-red-800/60 rounded text-[11px] font-medium spring-press",
+          className: "px-2.5 py-1 bg-red-900/40 hover:bg-red-900/60 text-red-300 border border-red-800/60 rounded text-[11px] font-medium",
           onClick: handleBulkDelete
         }, "Delete"),
         h("button", {
-          className: "px-2.5 py-1 bg-surface-800 hover:bg-surface-700 text-slate-400 rounded text-[11px] spring-press",
+          className: "px-2.5 py-1 bg-surface-800 hover:bg-surface-700 text-slate-400 rounded text-[11px]",
           onClick: function () { selectedIds[1]([]) }
         }, "Cancel"))) : null,
 
@@ -865,7 +865,7 @@ function ContactsDirectoryView(props) {
     viewMode[0] === "list"
       ? h("div", { className: "card overflow-hidden" },
         // Table Column Header
-        h("div", { className: "bg-surface-950/80 px-4 py-2.5 border-b border-surface-700/60 grid grid-cols-12 gap-3 text-[11px] font-mono text-slate-400 uppercase tracking-wider items-center" },
+        h("div", { className: "bg-surface-950/80 px-4 py-2.5 border-b border-surface-700/60 grid grid-cols-12 gap-3 text-[11px] font-mono text-slate-400r items-center" },
           h("div", { className: "col-span-4 flex items-center gap-2.5" },
             h("input", {
               type: "checkbox",
@@ -904,7 +904,7 @@ function ContactsDirectoryView(props) {
                   onChange: function () { toggleSelect(c.id) },
                   className: "rounded bg-surface-800 border-surface-600 text-brand-500 shrink-0"
                 }),
-                h("div", { className: "w-6 h-6 rounded bg-surface-700 text-slate-300 font-mono font-bold text-[10px] flex items-center justify-center shrink-0" }, initials),
+                h("div", { className: "w-6 h-6 rounded bg-surface-700 text-slate-300 font-mono font-semibold text-[10px] flex items-center justify-center shrink-0" }, initials),
                 h("div", { className: "min-w-0" },
                   h("div", {
                     className: "font-semibold text-slate-100 hover:text-brand-400 cursor-pointer truncate",
@@ -939,7 +939,7 @@ function ContactsDirectoryView(props) {
                   }, h(Icon, { name: "external", className: "w-3 h-3" })),
                   h("button", {
                     className: "p-1 hover:bg-surface-800 text-slate-500 hover:text-slate-200 rounded",
-                    title: "Edit Dossier",
+                    title: "Edit contact",
                     onClick: function () { onOpenDossier(c) }
                   }, h(Icon, { name: "edit", className: "w-3 h-3" })),
                   h("button", {
@@ -948,7 +948,7 @@ function ContactsDirectoryView(props) {
                     onClick: function () { handleDelete(c.id, c.name) }
                   }, h(Icon, { name: "trash", className: "w-3 h-3" }))),
                 h("button", {
-                  className: "px-2.5 py-1 bg-brand-500 hover:bg-brand-600 text-white rounded text-[11px] font-semibold spring-press shrink-0 shadow-sm",
+                  className: "px-2.5 py-1 bg-brand-500 hover:bg-brand-600 text-white rounded text-[11px] font-semibold shrink-0 shadow-sm",
                   onClick: function () { onOpenDraft(c, c.status === "follow_up_due" ? "followup_bump" : null) }
                 }, c.status === "follow_up_due" ? "Bump" : "Draft")));
           }))
@@ -1000,7 +1000,7 @@ function ContactsDirectoryView(props) {
                   }, h(Icon, { name: "external", className: "w-3 h-3" })),
                   h("button", {
                     className: "p-1 hover:bg-surface-800 text-slate-500 hover:text-slate-300 rounded",
-                    title: "Edit Dossier",
+                    title: "Edit contact",
                     onClick: function () { onOpenDossier(c) }
                   }, h(Icon, { name: "edit", className: "w-3 h-3" })),
                   h("button", {
@@ -1009,7 +1009,7 @@ function ContactsDirectoryView(props) {
                     onClick: function () { handleDelete(c.id, c.name) }
                   }, h(Icon, { name: "trash", className: "w-3 h-3" })),
                   h("button", {
-                    className: "px-2.5 py-1 bg-brand-500 hover:bg-brand-600 text-white rounded text-[11px] font-semibold spring-press",
+                    className: "px-2.5 py-1 bg-brand-500 hover:bg-brand-600 text-white rounded text-[11px] font-semibold",
                     onClick: function () { onOpenDraft(c, c.status === "follow_up_due" ? "followup_bump" : null) }
                   }, c.status === "follow_up_due" ? "Bump" : "Draft"))));
           })));

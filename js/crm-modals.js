@@ -67,7 +67,7 @@ function QuickAssetsModal(props) {
   },
     h("div", { className: "flex items-center justify-between pb-3 border-b border-surface-800" },
       h("div", null,
-        h("h3", { className: "font-bold text-white text-base flex items-center gap-2" },
+        h("h3", { className: "font-semibold text-white text-base flex items-center gap-2" },
           h(Icon, { name: "zap", className: "w-4 h-4 text-amber-400" }), "Quick Outreach Assets"),
         h("p", { className: "text-xs text-slate-400 mt-0.5" }, "One-click copy for snippets and credentials to paste into DMs")),
       h("button", { type: "button", className: "text-slate-400 hover:text-white", onClick: onClose },
@@ -78,7 +78,7 @@ function QuickAssetsModal(props) {
         var isCopied = copiedKey[0] === i;
         return h("div", {
           key: i,
-          className: "p-3 bg-surface-850 hover:bg-surface-800 border border-surface-700/70 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all",
+          className: "p-3 bg-surface-850 hover:bg-surface-800 border border-surface-700/70 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-colors",
           onClick: function () { copyVal(a.value, i) }
         },
           h("div", { className: "min-w-0 flex-1" },
@@ -87,7 +87,7 @@ function QuickAssetsModal(props) {
             h("div", { className: "text-[11px] text-slate-500 mt-0.5" }, a.desc)),
           h("button", {
             type: "button",
-            className: "px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-all flex items-center gap-1 " + (isCopied ? "bg-emerald-600 text-white" : "bg-surface-700 hover:bg-brand-600 text-slate-200 hover:text-white")
+            className: "px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-colors flex items-center gap-1 " + (isCopied ? "bg-emerald-600 text-white" : "bg-surface-700 hover:bg-brand-600 text-slate-200 hover:text-white")
           }, h(Icon, { name: isCopied ? "check" : "copy", className: "w-3.5 h-3.5" }), isCopied ? "Copied!" : "Copy"));
       })));
 }
@@ -256,7 +256,7 @@ function ProfileFormModal(props) {
   function renderField(label, state, placeholder, errKey) {
     var err = errKey ? fErrors[0][errKey] : null;
     return h("div", null,
-      h("label", { className: "block text-[10px] font-semibold text-slate-400 mb-1 uppercase tracking-wide" }, label),
+      h("label", { className: "block text-[10px] font-semibold text-slate-400 mb-1" }, label),
       h("input", {
         type: "text", value: state[0], placeholder: placeholder || "",
         onChange: function (e) {
@@ -276,7 +276,7 @@ function ProfileFormModal(props) {
   },
     h("div", { className: "flex items-start justify-between" },
       h("div", null,
-        h("h3", { className: "font-bold text-white text-base" }, "Your Profile"),
+        h("h3", { className: "font-semibold text-white text-base" }, "Your Profile"),
         h("p", { className: "text-xs text-slate-400 mt-0.5" }, "Saved to js/personal-data.js on this machine. Drafts and templates read from here.")),
       h("button", { type: "button", className: "text-slate-400 hover:text-white p-1", onClick: onClose },
         h(Icon, { name: "x", className: "w-4 h-4" }))),
@@ -300,7 +300,7 @@ function ProfileFormModal(props) {
         renderField("Resume File Name", fResumeName, "resume.pdf")),
       renderField("Resume URL", fResumeUrl, "Optional, never sent in touch 1", "resumeUrl"),
       h("div", null,
-        h("div", { className: "text-[10px] font-semibold text-slate-400 mb-1 uppercase tracking-wide" }, "Projects"),
+        h("div", { className: "text-[10px] font-semibold text-slate-400 mb-1" }, "Projects"),
         h("p", { className: "text-[11px] text-slate-500 mb-2" }, "First project is featured in draft templates. One bullet per achievement, each with a real number where you have one (users, latency, error rate)."),
         fErrors[0].projects ? h("div", { className: "text-[11px] text-red-400 mb-2" }, fErrors[0].projects) : null,
         h("div", { className: "space-y-3" },
@@ -379,7 +379,7 @@ function ShortcutsModal(props) {
   var shortcuts = [
     { key: "Ctrl + K or /", desc: "Focus search bar in Directory / Pipeline" },
     { key: "N", desc: "Open 'Add New Contact' form" },
-    { key: "L", desc: "Jump to Activity Timeline & focus log input (in Dossier)" },
+    { key: "L", desc: "Jump to Activity Timeline & focus log input (in contact details)" },
     { key: "Ctrl + Enter", desc: "Submit Log Activity / Status Note / Inline Edit" },
     { key: "1", desc: "Go to Dashboard" },
     { key: "2", desc: "Go to Pipeline Board" },
@@ -396,7 +396,7 @@ function ShortcutsModal(props) {
     onClick: function (e) { if (e.target === e.currentTarget) onClose(); }
   },
     h("div", { className: "flex items-center justify-between pb-3 border-b border-surface-800" },
-      h("h3", { className: "font-bold text-white text-base flex items-center gap-2" },
+      h("h3", { className: "font-semibold text-white text-base flex items-center gap-2" },
         h(Icon, { name: "command", className: "w-4 h-4 text-brand-400" }), "Keyboard Shortcuts"),
       h("button", { type: "button", className: "text-slate-400 hover:text-white", onClick: onClose },
         h(Icon, { name: "x", className: "w-4 h-4" }))),
@@ -565,7 +565,7 @@ function ContactDossierModal(props) {
       h("div", { className: "p-6 border-b border-surface-800 flex items-start justify-between gap-3 bg-surface-950/60" },
         h("div", null,
           h("div", { className: "flex items-center gap-2 flex-wrap" },
-            h("h3", { className: "text-xl font-bold text-white tracking-tight" }, contact.name || "New Contact"),
+            h("h3", { className: "text-xl font-semibold text-white tracking-tight" }, contact.name || "New Contact"),
             h("span", { className: "text-xs px-2.5 py-0.5 rounded-full font-mono border " + (TIER_META[contact.tier] || TIER_META[2]).badge },
               (TIER_META[contact.tier] || TIER_META[2]).short),
             tgt ? h("span", { className: "text-xs px-2 py-0.5 rounded-full bg-purple-950/80 text-purple-300 border border-purple-800/60 font-medium" },
@@ -985,14 +985,14 @@ function OutreachDraftModal(props) {
             tgt ? h("span", { className: "text-xs px-2 py-0.5 rounded-full bg-purple-950/80 text-purple-300 border border-purple-800/60 font-medium" }, "Target: " + tgt.company) : null,
             needsVerify ? h("button", {
               type: "button",
-              className: "text-xs px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-800/60 font-medium cursor-pointer hover:bg-amber-900/70 hover:text-amber-200 transition-all",
+              className: "text-xs px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-800/60 font-medium cursor-pointer hover:bg-amber-900/70 hover:text-amber-200 transition-colors",
               title: "Open this contact on LinkedIn and confirm their current role",
               onClick: function (e) {
                 e.stopPropagation();
                 window.open(getLinkedInSearchUrl(contact), "_blank");
               }
-            }, "⚠️ Verify Role on LinkedIn") : null),
-          h("h3", { className: "text-lg font-bold text-white tracking-tight mt-1" }, "Draft Message for " + contact.name),
+            }, "Verify Role on LinkedIn") : null),
+          h("h3", { className: "text-lg font-semibold text-white tracking-tight mt-1" }, "Draft Message for " + contact.name),
           h("p", { className: "text-xs text-slate-400 mt-0.5" }, (contact.role || "Role Pending") + (contact.company ? " @ " + contact.company : ""))),
         h("button", { className: "text-slate-400 hover:text-white p-1", onClick: onClose },
           h(Icon, { name: "x", className: "w-5 h-5" }))),
@@ -1003,7 +1003,7 @@ function OutreachDraftModal(props) {
           var isSel = selectedTplId[0] === tpl.id;
           return h("button", {
             key: tpl.id,
-            className: "px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all " + (isSel ? "bg-brand-600 text-white shadow-sm" : "bg-surface-800 text-slate-400 hover:text-slate-200 border border-surface-700"),
+            className: "px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors " + (isSel ? "bg-brand-600 text-white shadow-sm" : "bg-surface-800 text-slate-400 hover:text-slate-200 border border-surface-700"),
             onClick: function () { selectedTplId[1](tpl.id) }
           }, tpl.name);
         })),
@@ -1032,17 +1032,17 @@ function OutreachDraftModal(props) {
       // Actions Footer
       h("div", { className: "p-4 border-t border-surface-800 bg-surface-950/60 flex flex-col sm:flex-row items-center justify-between gap-3" },
         h("button", {
-          className: "w-full sm:w-auto px-4 py-2.5 bg-surface-800 hover:bg-surface-700 text-slate-300 rounded-xl text-xs font-medium border border-surface-700 flex items-center justify-center gap-1.5 transition-all",
+          className: "w-full sm:w-auto px-4 py-2.5 bg-surface-800 hover:bg-surface-700 text-slate-300 rounded-xl text-xs font-medium border border-surface-700 flex items-center justify-center gap-1.5 transition-colors",
           onClick: handleCopyAndLinkedIn
         }, h(Icon, { name: "external", className: "w-3.5 h-3.5" }), "Copy & Open LinkedIn"),
 
         h("div", { className: "flex items-center gap-2 w-full sm:w-auto justify-end" },
           h("button", {
-            className: "px-4 py-2.5 bg-surface-800 hover:bg-surface-700 text-slate-300 rounded-xl text-xs font-medium border border-surface-700 transition-all",
+            className: "px-4 py-2.5 bg-surface-800 hover:bg-surface-700 text-slate-300 rounded-xl text-xs font-medium border border-surface-700 transition-colors",
             onClick: handleCopyOnly
           }, "Copy Only"),
           h("button", {
-            className: "px-5 py-2.5 rounded-xl text-xs font-semibold shadow-sm flex items-center justify-center gap-2 transition-all " + (isBumpTemplate ? "bg-amber-600 hover:bg-amber-500 text-white" : "bg-brand-600 hover:bg-brand-500 text-white"),
+            className: "px-5 py-2.5 rounded-xl text-xs font-semibold shadow-sm flex items-center justify-center gap-2 transition-colors " + (isBumpTemplate ? "bg-amber-600 hover:bg-amber-500 text-white" : "bg-brand-600 hover:bg-brand-500 text-white"),
             onClick: handleCopyAndLog
           }, h(Icon, { name: "check", className: "w-4 h-4" }), isBumpTemplate ? "Copy & Mark Bump Sent" : "Copy & Mark Messaged")))));
 }
@@ -1105,7 +1105,7 @@ function StatusNoteModal(props) {
       h("div", { className: "p-5 pb-4 border-b border-surface-800" },
         h("div", { className: "flex items-start justify-between gap-3" },
           h("div", null,
-            h("h3", { className: "text-base font-bold text-white tracking-tight" }, contact.name),
+            h("h3", { className: "text-base font-semibold text-white tracking-tight" }, contact.name),
             h("p", { className: "text-xs text-slate-400 mt-0.5" },
               (contact.role || "") + (contact.company ? " @ " + contact.company : ""))),
           h("div", { className: "flex items-center gap-2" },
@@ -1141,7 +1141,7 @@ function StatusNoteModal(props) {
 
         // Recent Activity Preview (so user can see context)
         recentHistory.length > 0 ? h("div", { className: "border-t border-surface-800 pt-3" },
-          h("div", { className: "text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2" }, "Recent Activity"),
+          h("div", { className: "text-[11px] font-semibold text-slate-400r mb-2" }, "Recent Activity"),
           h("div", { className: "space-y-1.5 max-h-32 overflow-y-auto" },
             recentHistory.map(function (hLog, idx) {
               var logMeta = STATUS_META[hLog.action] || STATUS_META.messaged;
