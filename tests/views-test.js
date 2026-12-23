@@ -56,9 +56,8 @@ check('returns a node', !!out && typeof out === 'object', out ? out.type : '');
 const tree = walkTree(out);
 check('built a tree', tree.nodes.length > 100, tree.nodes.length + ' nodes');
 
-const label = tree.strings.find(s => s.indexOf('Needs review') === 0);
-check('"Needs review (N)" checkbox is rendered', !!label, label);
-check('count matches the predicate', !!label && label === 'Needs review (' + flagged.length + ')', label);
+check('Filters disclosure button is rendered', tree.strings.some(s => s.indexOf('Filters') === 0));
+check('secondary filters stay collapsed by default', !tree.strings.some(s => s.indexOf('Needs review') === 0));
 
 section('PipelineBoardView marks incomplete cards');
 let board = null, boardErr = null;

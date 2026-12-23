@@ -114,12 +114,8 @@ function DashboardView(props) {
             "Open this folder in your AI tool and say: let's start today's networking. Or hit Draft on any contact. Cap 5 messages a day, one follow-up bump after 5 silent days.")));
     })(),
 
-    // Header
-    h("div", { className: "flex items-end justify-between" },
-      h("div", null,
-        h("h1", { className: "text-xl font-semibold text-white" }, "Dashboard"),
-        h("p", { className: "text-xs text-slate-500 mt-1" },
-          "Track outreach, manage follow-ups, generate personalized messages.")),
+    // Date and daily count (page title lives in the app header)
+    h("div", { className: "flex items-end justify-end" },
       h("div", { className: "flex items-center gap-2 text-[11px] text-slate-500 font-mono" },
         h("span", null, todayStr()),
         h("span", null, "·"),
@@ -215,10 +211,8 @@ function DashboardView(props) {
               }, h(Icon, { name: "edit", className: "w-3 h-3" }))));
         }))) : null,
 
-    // Two Column: Target Matches + Strategy
-    h("div", { className: "grid grid-cols-1 lg:grid-cols-2 gap-4" },
-      // Target Insiders
-      h("div", { className: "card p-4" },
+    // Target Insiders
+    h("div", { className: "card p-4" },
         h("div", { className: "flex items-center justify-between mb-3 pb-3 border-b border-surface-800" },
           h("div", null,
             h("h3", { className: "text-sm font-semibold text-white flex items-center gap-2" },
@@ -245,25 +239,7 @@ function DashboardView(props) {
                     className: "px-2 py-1 bg-brand-600 hover:bg-brand-500 text-white rounded text-[11px] font-medium",
                     onClick: function () { onOpenDraft(c, "fresher_inquiry_review") }
                   }, "Draft")));
-            }))),
-
-      // Strategy Tips
-      h("div", { className: "card p-4" },
-        h("h3", { className: "text-sm font-semibold text-white flex items-center gap-2 mb-3" },
-          h(Icon, { name: "zap", className: "w-4 h-4 text-brand-400" }),
-          "Outreach Strategy"),
-        h("div", { className: "space-y-2" },
-          [
-            { t: "Tier 1: HR & Talent", d: "Ask about junior DevOps/cloud support roles. Mention hands-on AWS projects.", c: "border-l-violet-500" },
-            { t: "Tier 2: Senior Engineers", d: "Request 2-min resume review. Opens door for organic referral.", c: "border-l-blue-500" },
-            { t: "Target Insiders", d: "Send warm referral ask. Project proof in your words, no links in touch 1.", c: "border-l-emerald-500" },
-            { t: "Follow-Up Cadence", d: "1 bump message at 5 days. Keep it brief and courteous.", c: "border-l-amber-500" }
-          ].map(function (item, i) {
-            return h("div", { key: i, className: "text-xs border-l-2 " + item.c + " pl-3 py-1" },
-              h("div", { className: "font-medium text-slate-200" }, item.t),
-              h("div", { className: "text-slate-500 mt-0.5" }, item.d));
-          })),
-        null)));
+            }))));
 }
 
 // --- COMPONENT: KANBAN PIPELINE BOARD ---
@@ -581,6 +557,16 @@ function ContactsDirectoryView(props) {
   var selectedIds = S([]);
   var viewMode = S("list");
   var reviewCount = contacts.filter(isReviewNeeded).length;
+  var showFilters = S(false);
+  var activeSecondary = (statusFilter[0] !== "all" ? 1 : 0) + (tierFilter[0] !== "all" ? 1 : 0) +
+    (companyFilter[0] !== "all" ? 1 : 0) + (targetOnly[0] ? 1 : 0) + (reviewOnly[0] ? 1 : 0);
+  function clearSecondaryFilters() {
+    statusFilter[1]("all");
+    tierFilter[1]("all");
+    companyFilter[1]("all");
+    targetOnly[1](false);
+    reviewOnly[1](false);
+  }
 
   function matchPersona(contact, personaKey) {
     if (!personaKey || personaKey === "all") return true;
@@ -789,11 +775,19 @@ function ContactsDirectoryView(props) {
             },
               h(Icon, { name: "kanban", className: "w-3.5 h-3.5" }),
               "Grid")),
+          h("button", {
+            className: "px-2.5 py-1 rounded-lg border text-xs font-medium " + (showFilters[0] || activeSecondary > 0 ? "bg-brand-500 text-white border-brand-500" : "bg-surface-950 border-surface-700/80 text-slate-300 hover:text-white"),
+            onClick: function () { showFilters[1](!showFilters[0]) }
+          }, "Filters" + (activeSecondary > 0 ? " (" + activeSecondary + ")" : "")),
+          activeSecondary > 0 ? h("button", {
+            className: "px-2.5 py-1 rounded-lg border border-surface-700/80 bg-surface-950 text-slate-300 hover:text-white text-xs font-medium",
+            onClick: clearSecondaryFilters
+          }, "Clear filters") : null,
           h("span", { className: "text-slate-400 font-mono text-[11px] ml-1 shrink-0" },
             filtered.length + " / " + contacts.length + " contacts"))),
 
-      // Bottom Row: Secondary Filter Chips
-      h("div", { className: "flex flex-wrap items-center gap-2 text-[11px] pt-1.5 border-t border-surface-700/40" },
+      // Bottom Row: Secondary Filter Chips, collapsed until Filters opens
+      showFilters[0] ? h("div", { className: "flex flex-wrap items-center gap-2 text-[11px] pt-1.5 border-t border-surface-700/40" },
         h("select", { value: statusFilter[0], onChange: function (e) { statusFilter[1](e.target.value) }, className: "py-1 px-2 bg-surface-950 border border-surface-700/80 text-slate-300 rounded text-xs" },
           h("option", { value: "all" }, "All Statuses"),
           Object.keys(STATUS_META).map(function (k) {
@@ -837,7 +831,7 @@ function ContactsDirectoryView(props) {
         h("button", {
           className: "px-2 py-1 bg-surface-950 hover:bg-surface-800 text-slate-300 rounded border border-surface-700/80 font-mono text-[11px] ml-auto",
           onClick: toggleSelectAll
-        }, selectedIds[0].length === filtered.length && filtered.length > 0 ? "Deselect All" : "Select All"))),
+        }, selectedIds[0].length === filtered.length && filtered.length > 0 ? "Deselect All" : "Select All")) : null),
 
     // Bulk Actions Bar
     selectedIds[0].length > 0 ? h("div", { className: "card border-brand-500/30 p-3 flex items-center justify-between gap-3" },
@@ -881,7 +875,12 @@ function ContactsDirectoryView(props) {
 
         // Table Rows
         filtered.length === 0
-          ? h("div", { className: "py-12 text-center text-slate-500 font-mono text-xs" }, "No matching contacts found.")
+          ? h("div", { className: "py-12 flex flex-col items-center gap-3 text-slate-500 font-mono text-xs" },
+              h("span", null, "No matching contacts found."),
+              h("button", {
+                className: "px-3 py-1.5 rounded-lg border border-surface-700/80 bg-surface-950 text-slate-300 hover:text-white text-xs font-medium",
+                onClick: function () { clearSecondaryFilters(); search[1](""); personaFilter[1]("all"); }
+              }, "Clear all filters"))
           : filtered.map(function (c) {
             var isSel = selectedIds[0].indexOf(c.id) !== -1;
             var tgt = getMatchTarget(c, targets);
