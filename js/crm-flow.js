@@ -966,7 +966,9 @@ function PipelineFlowView(props) {
               '@media (prefers-reduced-motion: reduce) { .crm-flow-stream { animation: none; } }'
             ),
 
-            // Linear Gradients for Ribbons
+            // Ribbon gradients: source color only, fading in opacity toward
+            // the target. Blending hues end to end passes through muddy
+            // grey or off-hues mid-ribbon, so ribbons never change hue.
             graph.r1to2.concat(graph.r2to3, graph.r3to4).map(function (r) {
               return h('linearGradient', {
                 key: 'grad_' + r.id,
@@ -976,8 +978,8 @@ function PipelineFlowView(props) {
                 x2: '1',
                 y2: '0'
               },
-                h('stop', { offset: '0%', stopColor: r.sourceColor, stopOpacity: 0.65 }),
-                h('stop', { offset: '100%', stopColor: r.targetColor, stopOpacity: 0.65 })
+                h('stop', { offset: '0%', stopColor: r.sourceColor, stopOpacity: 0.6 }),
+                h('stop', { offset: '100%', stopColor: r.sourceColor, stopOpacity: 0.34 })
               );
             })
           ),
