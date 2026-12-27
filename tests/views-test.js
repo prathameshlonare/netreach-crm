@@ -1,7 +1,7 @@
 // Renders ContactsDirectoryView against synthetic contacts (never the real
 // state file, so a fresh clone with no data runs this suite) and checks
 // the needs-review queue: predicate, count, and the rendered control.
-const { check, section, finish, loadChain, walkTree } = require('./helpers');
+const { check, section, finish, loadChain, walkTree, read } = require('./helpers');
 
 const synthContacts = Array.from({ length: 30 }, function (_, i) {
   if (i < 9) {
@@ -161,6 +161,10 @@ check('app renders without throwing', !appErr, appErr ? appErr.message : '');
 check('app lands on Dashboard first',
   !!appTree && appTree.nodes.some(n => n.type === appApi.DashboardView) &&
   !appTree.nodes.some(n => n.type === appApi.PipelineBoardView));
+check('sidebar has Export backup button',
+  !!appTree && appTree.strings.some(s => s.indexOf('Export backup') !== -1));
+check('sidebar has Import backup button',
+  !!appTree && appTree.strings.some(s => s.indexOf('Import backup') !== -1));
 
 section('Batch B: no Draft action on archived contacts, visible selection count');
 check('countVisibleSelected counts only on-screen contacts',
@@ -226,5 +230,34 @@ try {
 } catch (e) { dir0 = null; }
 check('directory explains the empty state',
   !!dir0 && walkTree(dir0).strings.some(s => s.indexOf('No contacts yet') !== -1));
+
+section('Web app shell: head assets, generic chrome, PWA files');
+const indexHtml = read('index.html');
+check('no Google Fonts CDN in index', indexHtml.indexOf('fonts.googleapis.com') === -1);
+check('generic title without Cloud & DevOps', indexHtml.indexOf('<title>') !== -1 &&
+  !/<title>[^<]*Cloud[^<]*<\/title>/.test(indexHtml) && indexHtml.indexOf('Cloud & DevOps') === -1);
+check('favicon links present', indexHtml.indexOf('rel="icon"') !== -1);
+check('theme-color meta present', indexHtml.indexOf('name="theme-color"') !== -1);
+check('manifest linked', indexHtml.indexOf('manifest.webmanifest') !== -1);
+check('noscript fallback present', indexHtml.indexOf('<noscript') !== -1);
+check('service worker registered', indexHtml.indexOf('serviceWorker') !== -1);
+check('rendered app has no Cloud & DevOps chrome text',
+  !!appTree && !appTree.strings.some(s => s === 'Cloud & DevOps'));
+
+let manifest = null;
+try { manifest = JSON.parse(read('manifest.webmanifest')); } catch (e) {}
+check('manifest parses with generic name', !!manifest && manifest.name === 'NetReach CRM' &&
+  JSON.stringify(manifest).indexOf('DevOps') === -1, manifest ? manifest.name : 'unparseable');
+
+let swSrc = '';
+try { swSrc = read('sw.js'); } catch (e) {}
+check('service worker has shell cache and fetch handler',
+  swSrc.indexOf('netreach-shell') !== -1 && swSrc.indexOf("addEventListener('fetch'") !== -1);
+
+let fontsCss = '';
+try { fontsCss = read('vendor/fonts/fonts.css'); } catch (e) {}
+check('fonts self-hosted via @font-face', fontsCss.indexOf('@font-face') !== -1 &&
+  fontsCss.indexOf('Figtree') !== -1 && fontsCss.indexOf('JetBrains Mono') !== -1 &&
+  fontsCss.indexOf('http://') === -1 && fontsCss.indexOf('https://') === -1);
 
 finish('views-test');

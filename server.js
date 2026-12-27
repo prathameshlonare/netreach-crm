@@ -74,6 +74,8 @@ const MIME = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
+  '.webmanifest': 'application/manifest+json',
+  '.woff2': 'font/woff2',
 };
 
 // Trusted browser origins: the dashboard itself (any localhost port, so
@@ -202,12 +204,22 @@ function serveStatic(req, res) {
   let urlPath = decodeURIComponent(req.url.split('?')[0]);
   if (urlPath === '/') urlPath = '/index.html';
   if (urlPath.startsWith('/api/')) return false;
+  // SPA fallback: extensionless paths are client routes, serve the shell.
+  if (!path.extname(urlPath)) {
+    try {
+      send(res, 200, fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), MIME['.html'], { 'Cache-Control': 'no-cache, must-revalidate' });
+      return true;
+    } catch (e) { return false; }
+  }
   const filePath = path.normalize(path.join(ROOT, urlPath));
   if (!filePath.startsWith(ROOT)) { send(res, 403, 'forbidden', 'text/plain'); return true; }
   // Static allowlist: only dashboard assets. State files, backups, .git and
   // docs must never be web-readable just because they sit in this folder.
   const rel = path.relative(ROOT, filePath).split(path.sep).join('/');
   const isDashboardAsset = rel === 'index.html'
+    || rel === 'favicon.svg' || rel === 'favicon.ico'
+    || rel === 'manifest.webmanifest' || rel === 'sw.js'
+    || rel.startsWith('icons/')
     || (rel.startsWith('js/') && !rel.endsWith('.backup.js'))
     || rel.startsWith('css/') || rel.startsWith('vendor/');
   if (!isDashboardAsset) { send(res, 404, 'not found', 'text/plain'); return true; }
@@ -215,9 +227,11 @@ function serveStatic(req, res) {
     const stat = fs.statSync(filePath);
     if (stat.isDirectory()) throw new Error('is_dir');
     const ext = path.extname(filePath).toLowerCase();
-    const cacheControl = (urlPath === '/index.html' || urlPath === '/')
-      ? 'no-cache, must-revalidate'
-      : 'public, max-age=3600';
+    // App code and shell files revalidate every load so updates land
+    // immediately; vendored libraries are immutable enough to cache.
+    const cacheControl = rel.startsWith('vendor/')
+      ? 'public, max-age=3600'
+      : 'no-cache, must-revalidate';
     send(res, 200, fs.readFileSync(filePath), MIME[ext] || 'application/octet-stream', { 'Cache-Control': cacheControl });
   } catch (e) {
     send(res, 404, 'not found', 'text/plain');

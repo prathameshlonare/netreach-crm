@@ -17,6 +17,11 @@ fs.mkdirSync(path.join(dir, '.git'), { recursive: true });
 fs.writeFileSync(path.join(dir, 'index.html'), '<h1>CRM</h1>');
 fs.writeFileSync(path.join(dir, 'js', 'app.js'), 'var app = 1;');
 fs.writeFileSync(path.join(dir, 'js', 'personal-data.backup.js'), 'secret-profile');
+fs.mkdirSync(path.join(dir, 'icons'), { recursive: true });
+fs.writeFileSync(path.join(dir, 'icons', 'icon-128.png'), 'png-bytes');
+fs.writeFileSync(path.join(dir, 'manifest.webmanifest'), '{}');
+fs.writeFileSync(path.join(dir, 'sw.js'), '// service worker');
+fs.writeFileSync(path.join(dir, 'favicon.svg'), '<svg></svg>');
 fs.writeFileSync(path.join(dir, '.git', 'config'), 'git-secret');
 const seed = { contacts: [{ id: 1, name: 'Seed Person', role: 'DevOps', company: 'Acme', history: [] }], targets: [], revision: 0 };
 fs.writeFileSync(path.join(dir, 'NETWORKING-STATE.json'), JSON.stringify(seed, null, 2));
@@ -64,6 +69,22 @@ setTimeout(async () => {
     check('extension origin is reflected, not wildcard',
       extPut.headers.get('access-control-allow-origin') === 'moz-extension://abc-123',
       'ACAO=' + extPut.headers.get('access-control-allow-origin'));
+
+    section('web app shell assets and SPA fallback');
+    for (const p of ['/manifest.webmanifest', '/sw.js', '/favicon.svg', '/icons/icon-128.png']) {
+      const r = await fetch(BASE + p);
+      check(p + ' served', r.status === 200, 'HTTP ' + r.status);
+    }
+    const route = await fetch(BASE + '/some/deep/route');
+    const routeBody = await route.text();
+    check('unknown route falls back to index.html', route.status === 200 && routeBody.indexOf('<h1>CRM</h1>') !== -1,
+      'HTTP ' + route.status);
+    const missing = await fetch(BASE + '/js/nope.js');
+    check('missing asset file still 404s (no fallback for files)', missing.status === 404, 'HTTP ' + missing.status);
+    const jsCache = await fetch(BASE + '/js/app.js');
+    check('app js is revalidated, not long-cached',
+      (jsCache.headers.get('cache-control') || '').indexOf('no-cache') !== -1,
+      'Cache-Control=' + jsCache.headers.get('cache-control'));
   } catch (e) {
     check('harness completed without throwing', false, e.message);
   } finally {

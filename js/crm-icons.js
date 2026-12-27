@@ -249,6 +249,60 @@ function initializeTargets() {
   return [];
 }
 
+// Merges contacts from an imported backup file into existing ones.
+// Duplicates (same name, case-insensitive, or same LinkedIn URL) are skipped,
+// new contacts get fresh ids and an import history entry. Existing records
+// are never modified.
+function mergeImportedContacts(existing, incoming) {
+  var validStatuses = ["not_contacted", "messaged", "follow_up_due", "bump_sent", "replied", "referred", "interview", "closed"];
+  var out = (existing || []).slice();
+  var seenNames = {}, seenUrls = {};
+  out.forEach(function (c) {
+    if (c.name) seenNames[String(c.name).trim().toLowerCase()] = true;
+    if (c.linkedinUrl) seenUrls[String(c.linkedinUrl).split('?')[0].replace(/\/+$/, '').toLowerCase()] = true;
+  });
+  var maxId = out.reduce(function (m, c) { return Math.max(m, typeof c.id === 'number' ? c.id : 0); }, 0);
+  var added = 0;
+  (incoming || []).forEach(function (raw) {
+    if (!raw || typeof raw !== 'object') return;
+    var name = String(raw.name || '').trim();
+    if (!name) return;
+    var urlKey = String(raw.linkedinUrl || '').split('?')[0].replace(/\/+$/, '').toLowerCase();
+    if (urlKey && seenUrls[urlKey]) return;
+    if (seenNames[name.toLowerCase()]) return;
+    maxId += 1;
+    var c = Object.assign({}, raw, { id: maxId, name: name });
+    if (validStatuses.indexOf(c.status) === -1) c.status = 'not_contacted';
+    if (!Array.isArray(c.history)) c.history = [];
+    c.history = c.history.concat([{
+      id: Date.now() + Math.random(),
+      date: todayStr(),
+      action: 'imported',
+      note: 'Imported from backup file'
+    }]);
+    c.needsReview = !c.role || c.role === 'Unverified' || !c.company;
+    out.unshift(c);
+    if (name) seenNames[name.toLowerCase()] = true;
+    if (urlKey) seenUrls[urlKey] = true;
+    added += 1;
+  });
+  return { contacts: out, added: added };
+}
+
+function mergeImportedTargets(existing, incoming) {
+  var out = (existing || []).slice();
+  var seen = {};
+  out.forEach(function (t) { if (t && t.company) seen[String(t.company).trim().toLowerCase()] = true; });
+  (incoming || []).forEach(function (t) {
+    if (!t || !t.company) return;
+    var key = String(t.company).trim().toLowerCase();
+    if (!key || seen[key]) return;
+    seen[key] = true;
+    out.push(t);
+  });
+  return out;
+}
+
 function loadFromDiskIntoCache(onDone) {
   if (!isDiskSyncable()) { _diskLoaded = true; if (onDone) onDone(false); return; }
   fetch('/api/state', { cache: 'no-store' })

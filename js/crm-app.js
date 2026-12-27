@@ -1,6 +1,15 @@
 // --- MAIN APP ROOT COMPONENT ---
+var CRM_TABS = ["dashboard", "pipeline", "flow", "directory"];
+function tabFromHash() {
+  try {
+    var h = String(window.location.hash || "").replace("#/", "");
+    return CRM_TABS.indexOf(h) !== -1 ? h : "dashboard";
+  } catch (e) { return "dashboard"; }
+}
+
 function App() {
-  var tab = S("dashboard");
+  try { window.__crmBooted = true; } catch (e) {}
+  var tab = S(tabFromHash);
   var contacts = S(function () { return initializeData() });
   E(function () {
     function refreshFromDisk() {
@@ -31,12 +40,19 @@ function App() {
       showToast("Another tab saved first. Loaded the latest data; please redo your last edit.");
     }
 
+    function handleHash() {
+      var t = tabFromHash();
+      if (t !== tab[0]) tab[1](t);
+    }
+
     window.addEventListener("focus", refreshFromDisk);
+    window.addEventListener("hashchange", handleHash);
     window.addEventListener("crm-disk-sync-error", handleSyncError);
     window.addEventListener("crm-disk-sync-conflict", handleSyncConflict);
     document.addEventListener("visibilitychange", handleVisibility);
     return function () {
       window.removeEventListener("focus", refreshFromDisk);
+      window.removeEventListener("hashchange", handleHash);
       window.removeEventListener("crm-disk-sync-error", handleSyncError);
       window.removeEventListener("crm-disk-sync-conflict", handleSyncConflict);
       document.removeEventListener("visibilitychange", handleVisibility);
@@ -54,13 +70,49 @@ function App() {
 
   E(function () { ss("contacts", contacts[0]) }, [contacts[0]]);
   E(function () { ss("targets", targets[0]) }, [targets[0]]);
+  E(function () {
+    try {
+      var label = (navItems.find(function (i) { return i.id === tab[0]; }) || {}).label || tab[0];
+      document.title = label + " · NetReach CRM";
+    } catch (e) {}
+  }, [tab[0]]);
 
   function switchTab(newTab) {
     tab[1](newTab);
+    try { window.location.hash = "/" + newTab; } catch (e) {}
   }
 
   function showToast(msg, action) {
     toast[1]({ text: msg, action: action || null });
+  }
+
+  function handleImportFile(e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    function done(text) {
+      try {
+        var data = JSON.parse(text);
+        var incoming = Array.isArray(data) ? data : data.contacts;
+        if (!Array.isArray(incoming)) throw new Error("No contacts array in file");
+        var merged = mergeImportedContacts(contacts[0], incoming);
+        setContacts(merged.contacts);
+        if (!Array.isArray(data) && Array.isArray(data.targets)) {
+          setTargets(mergeImportedTargets(targets[0], data.targets));
+        }
+        showToast("Imported " + merged.added + " contact" + (merged.added === 1 ? "" : "s"));
+      } catch (err) {
+        showToast("Import failed: " + err.message);
+      }
+    }
+    if (file.text) {
+      file.text().then(done).catch(function () { showToast("Import failed: could not read file"); });
+    } else {
+      var reader = new FileReader();
+      reader.onload = function () { done(reader.result); };
+      reader.onerror = function () { showToast("Import failed: could not read file"); };
+      reader.readAsText(file);
+    }
   }
 
   function handleSaveContact(updated) {
@@ -133,7 +185,7 @@ function App() {
         dossierContact[1]({
           id: Date.now(),
           name: "",
-          role: "DevOps / Cloud Engineer",
+          role: "Software Engineer",
           company: "",
           tier: 3,
           signal: "",
@@ -193,7 +245,7 @@ function App() {
             h(Icon, { name: "users", className: "w-4 h-4 text-white" })),
           h("div", null,
             h("div", { className: "text-sm font-semibold text-white" }, "Networking CRM"),
-            h("div", { className: "text-[12px] text-slate-500 font-mono" }, "Cloud & DevOps")))),
+            h("div", { className: "text-[12px] text-slate-500 font-mono" }, "LinkedIn · Referrals")))),
 
       // Nav Items
       h("nav", { className: "flex-1 py-3 overflow-y-auto" },
@@ -233,6 +285,32 @@ function App() {
           h(Icon, { name: "help", className: "w-3.5 h-3.5" }),
           h("span", null, "Shortcuts"),
           h("span", { className: "ml-auto text-[12px] text-surface-600 font-mono" }, "?")),
+
+        // Export backup (JSON download of contacts + targets)
+        h("button", {
+          className: "w-full flex items-center gap-2 px-3 py-2 hover:bg-surface-800/50 text-slate-500 hover:text-slate-300 rounded-lg text-xs transition-colors",
+          onClick: function () { downloadStateBackup(contacts[0], targets[0]); }
+        },
+          h(Icon, { name: "download", className: "w-3.5 h-3.5" }),
+          h("span", null, "Export backup")),
+
+        // Import backup (reads a backup JSON file, merges new contacts)
+        h("input", {
+          id: "crm-import-file",
+          type: "file",
+          accept: "application/json,.json",
+          style: { display: "none" },
+          onChange: handleImportFile
+        }),
+        h("button", {
+          className: "w-full flex items-center gap-2 px-3 py-2 hover:bg-surface-800/50 text-slate-500 hover:text-slate-300 rounded-lg text-xs transition-colors",
+          onClick: function () {
+            var el = document.getElementById("crm-import-file");
+            if (el) el.click();
+          }
+        },
+          h(Icon, { name: "upload", className: "w-3.5 h-3.5" }),
+          h("span", null, "Import backup")),
 
         // Profile (click opens the profile form)
         h("button", {
@@ -288,7 +366,7 @@ function App() {
             dossierContact[1]({
               id: Date.now(),
               name: "",
-              role: "DevOps / Cloud Engineer",
+              role: "Software Engineer",
               company: "",
               tier: 3,
               signal: "",
@@ -342,7 +420,7 @@ function App() {
                 dossierContact[1]({
                   id: Date.now(),
                   name: "",
-                  role: "DevOps / Cloud Engineer",
+                  role: "Software Engineer",
                   company: "",
                   tier: 3,
                   signal: "",

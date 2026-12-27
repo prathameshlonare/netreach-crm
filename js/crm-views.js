@@ -82,7 +82,7 @@ function DashboardView(props) {
       // reopens the full card.
       if (step2 && !obExpanded[0]) {
         return h("div", { className: "card px-4 py-2.5 flex items-center gap-3 flex-wrap" },
-          h("span", { className: "text-xs font-semibold text-slate-200" }, "Getting started"),
+          h("span", { className: "text-xs font-semibold text-slate-200" }, "Let's get started"),
           h("span", { className: "text-[11px] text-slate-400" },
             reviewN > 0 ? (reviewN + " need review") : "All caught up"),
           reviewN > 0 ? h("button", {
@@ -154,10 +154,10 @@ function DashboardView(props) {
     // KPI Cards — Clean, functional
     h("div", { className: "grid grid-cols-2 lg:grid-cols-4 gap-4" },
       [
-        { label: "Total Network", value: stats.total, sub: "Indexed connections", color: "text-white" },
-        { label: "Active Pipeline", value: stats.messaged, sub: Math.round((stats.messaged / (stats.total || 1)) * 100) + "% coverage", color: "text-blue-400" },
-        { label: "Response Rate", value: stats.rate + "%", sub: stats.replied + " replies", color: "text-emerald-400" },
-        { label: "Referrals", value: stats.referrals, sub: targets.length + " target companies", color: "text-violet-400" }
+        { label: "Total Connections", value: stats.total, sub: "people in your network", color: "text-white" },
+        { label: " in conversation", value: stats.messaged, sub: Math.round((stats.messaged / (stats.total || 1)) * 100) + "% responded", color: "text-blue-400" },
+        { label: " replies", value: stats.rate + "%", sub: stats.replied + " responded", color: "text-emerald-400" },
+        { label: " pursuing", value: stats.referrals, sub: targets.length + " companies you're pursuing", color: "text-violet-400" }
       ].map(function (k, idx) {
         return h("div", { key: idx, className: "card p-4" },
           h("div", { className: "text-2xl font-semibold font-mono tabular-nums " + k.color }, k.value),
@@ -262,7 +262,7 @@ function DashboardView(props) {
                     h("span", { className: "text-[12px] px-1.5 py-0.5 rounded font-mono " + tm.badge }, tm.short)),
                   h("div", { className: "text-[11px] text-slate-500 truncate mt-0.5" }, c.role)),
                 h("div", { className: "flex items-center gap-2 shrink-0" },
-                  tgt ? h("span", { className: "text-[12px] px-1.5 py-0.5 rounded bg-violet-950/80 text-violet-300 border border-violet-800/50" }, tgt.company) : null,
+                  tgt ? h("span", { className: "text-[12px] px-1.5 py-0.5 rounded bg-violet-950/80 text-violet-300 border border-violet-800/50" }, "• " + tgt.company) : null,
                   h("span", { className: "text-[12px] px-1.5 py-0.5 rounded " + sm.bg }, sm.label),
                   c.status !== "closed" ? h("button", {
                     className: "px-2 py-1 bg-brand-600 hover:bg-brand-500 text-white rounded text-[11px] font-medium",

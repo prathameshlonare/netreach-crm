@@ -17,6 +17,7 @@ const files = [
   'atomic-test.js',     // state writes are temp-file-plus-rename
   'bodylimit-test.js',  // oversized request bodies refused with 413
   'export-test.js',     // dated JSON backup download
+  'import-test.js',     // backup import merge: dedupe, fresh ids, targets
   'profile-test.js',    // profile form save: contacts preserved, broken file refused
   'flow-test.js',       // Sankey flow layout, ribbons, and KPI metric projections
   'views-test.js',      // needs-review queue predicate and rendered control

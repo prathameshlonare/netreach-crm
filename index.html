@@ -4,12 +4,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Networking & Referral CRM | Cloud & DevOps</title>
-  
-  <!-- Typography & Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#171721">
+  <meta name="description" content="NetReach CRM: a local CRM for LinkedIn networking and referrals. Track contacts, follow-ups, and drafts in one place.">
+  <meta property="og:title" content="NetReach CRM">
+  <meta property="og:description" content="Local CRM for LinkedIn networking and referrals.">
+  <meta property="og:type" content="website">
+  <title>NetReach CRM — LinkedIn Networking & Referrals</title>
+
+  <!-- Icons & PWA -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- Typography & Fonts (self-hosted, works offline) -->
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
   
   <!-- React 18 & Tailwind (Offline Local Vendor) -->
   <script src="vendor/react.production.min.js"></script>
@@ -34,6 +42,11 @@
         <span>LOADING NETWORKING CRM…</span>
       </div>
     </div>
+    <noscript>
+      <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;color:#ededf3;font-family:system-ui,sans-serif;text-align:center;padding:24px">
+        <p>NetReach CRM needs JavaScript to run.<br>Enable JavaScript, then reload this page.</p>
+      </div>
+    </noscript>
   </div>
 
   <!-- User Personal Data (Optional & Gitignored) -->
@@ -46,6 +59,23 @@
   <script src="js/crm-views.js"></script>
   <script src="js/crm-flow.js"></script>
   <script src="js/crm-app.js"></script>
+
+  <!-- Boot failure notice + offline shell registration -->
+  <script>
+    setTimeout(function () {
+      if (!window.__crmBooted) {
+        var root = document.getElementById('root');
+        if (root) {
+          root.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;color:#ededf3;font-family:system-ui,sans-serif;text-align:center;padding:24px"><p>NetReach CRM did not start.<br>Check that the server is running (node server.js), then reload. If you edited files by hand, a syntax error may be blocking startup.</p></div>';
+        }
+      }
+    }, 8000);
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+  </script>
 </body>
 
 </html>

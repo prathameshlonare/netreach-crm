@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Networking CRM Safe Sync",
   "version": "1.0.2",
-  "description": "Safe, rate-limited LinkedIn connection importer for personal Cloud/DevOps CRM",
+  "description": "Safe, rate-limited LinkedIn connection importer for a personal CRM",
   "browser_specific_settings": {
     "gecko": {
       "id": "networking-crm-sync@local",

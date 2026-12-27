@@ -6,7 +6,9 @@
 
 * {
   box-sizing: border-box;
-  font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, sans-serif);
+  font-family: var(--font-arcadia, "system-ui", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif);
+--font-arcadia: "Plus Jakarta Sans", "system-ui", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+--font-arcadiadisplay: "Plus Jakarta Sans", "system-ui", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
   font-display: swap;
 }
 
@@ -19,6 +21,7 @@ p {
 }
 
 body {
+  font-family: var(--font-arcadia);
   background-color: var(--surface-900);
   color: var(--surface-100);
   margin: 0;

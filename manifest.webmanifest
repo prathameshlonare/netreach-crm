@@ -1,0 +1,14 @@
+{
+  "name": "NetReach CRM",
+  "short_name": "NetReach",
+  "description": "Local CRM for LinkedIn networking and referrals",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#171721",
+  "theme_color": "#171721",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-128.png", "sizes": "128x128", "type": "image/png", "purpose": "any" }
+  ]
+}
