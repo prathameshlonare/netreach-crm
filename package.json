@@ -1,0 +1,11 @@
+{
+  "name": "networking-crm",
+  "private": true,
+  "description": "Local LinkedIn networking CRM. Server has zero runtime dependencies; jsdom is test-only.",
+  "scripts": {
+    "test": "node tests/run-all.js"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1"
+  }
+}

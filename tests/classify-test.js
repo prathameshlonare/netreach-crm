@@ -59,6 +59,18 @@ table.forEach(function (t) {
     'got ' + c.category + '/T' + c.tier + '/target=' + c.isTarget);
 });
 
+// Extension preview tier and server inferTier must agree on every table row,
+// or a contact changes tier between the modal and the stored record.
+section('extension and server tiers agree');
+table.forEach(function (t) {
+  const c = contentApi.classifyHeadline(t.h);
+  const role = contentApi.extractRole(t.h, c.category);
+  const serverTier = serverApi.inferTier(role, t.h, 3);
+  check('tier agrees: ' + JSON.stringify(t.h).slice(0, 50),
+    serverTier === c.tier,
+    'extension=' + c.tier + ' server=' + serverTier + ' role=' + JSON.stringify(role));
+});
+
 // The rows above that are not targets must never reach "Import All Targets".
 section('aspiring and ambiguous rows are not import targets');
 ['Cloud Computing Enthusiast | B.Tech CSE', 'Engineer at Accenture Solutions Pvt Ltd'].forEach(function (h) {

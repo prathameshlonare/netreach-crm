@@ -22,10 +22,23 @@ function App() {
       }
     }
 
+    function handleSyncError() {
+      showToast("Disk save failed. Edits are only in this browser until the server is back.");
+    }
+
+    function handleSyncConflict() {
+      refreshFromDisk();
+      showToast("Another tab saved first. Loaded the latest data; please redo your last edit.");
+    }
+
     window.addEventListener("focus", refreshFromDisk);
+    window.addEventListener("crm-disk-sync-error", handleSyncError);
+    window.addEventListener("crm-disk-sync-conflict", handleSyncConflict);
     document.addEventListener("visibilitychange", handleVisibility);
     return function () {
       window.removeEventListener("focus", refreshFromDisk);
+      window.removeEventListener("crm-disk-sync-error", handleSyncError);
+      window.removeEventListener("crm-disk-sync-conflict", handleSyncConflict);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);
@@ -257,7 +270,16 @@ function App() {
                   }
                 });
               }
-            }, h(Icon, { name: "refresh", className: "w-3 h-3" })))),
+            }, h(Icon, { name: "refresh", className: "w-3 h-3" })),
+            h("button", {
+              className: "p-1 hover:bg-surface-800 text-slate-500 hover:text-brand-400 rounded transition-colors",
+              title: "Download backup (JSON)",
+              "aria-label": "Download backup",
+              onClick: function () {
+                downloadStateBackup(contacts[0], targets[0]);
+                showToast("Backup downloaded");
+              }
+            }, h(Icon, { name: "download", className: "w-3 h-3" })))),
 
         // Add Contact Button
         h("button", {

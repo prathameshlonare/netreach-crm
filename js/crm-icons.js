@@ -73,23 +73,63 @@ function isDiskSyncable() {
 
 var _diskLoaded = false;
 
+var _diskTimer = null;
+var _diskQueue = Promise.resolve();
+var _diskRevision = 0;
+
 function syncToDisk() {
   if (!isDiskSyncable()) return;
   if (!_diskLoaded) return; // Prevent overwriting disk before loading from disk!
-  try {
-    var contacts = ls('contacts', null);
-    var targets = ls('targets', null);
-    if (!contacts) return;
-    fetch('/api/state', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contacts: contacts, targets: targets || [] })
-    }).catch(function () {});
-  } catch (e) {}
+  // Debounce rapid edits, then serialize PUTs so an older write can never
+  // land after a newer one. Failures surface as an event (toast in App).
+  if (_diskTimer) clearTimeout(_diskTimer);
+  _diskTimer = setTimeout(function () {
+    _diskTimer = null;
+    _diskQueue = _diskQueue.then(function () {
+      var contacts = ls('contacts', null);
+      var targets = ls('targets', null);
+      if (!contacts) return;
+      return fetch('/api/state', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contacts: contacts, targets: targets || [], revision: _diskRevision })
+      }).then(function (r) {
+        if (r.status === 409) {
+          // Another tab saved first. App reloads disk state and tells the user.
+          try { window.dispatchEvent(new CustomEvent('crm-disk-sync-conflict')); } catch (e) {}
+          return;
+        }
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json().then(function (d) {
+          if (d && typeof d.revision === 'number') _diskRevision = d.revision;
+        });
+      }).catch(function () {
+        try { window.dispatchEvent(new CustomEvent('crm-disk-sync-error')); } catch (e) {}
+      });
+    });
+  }, 300);
 }
 
 function todayStr() {
   return new Date().toLocaleDateString('en-CA');
+}
+
+// Downloads a dated JSON backup of the current contacts and targets.
+function downloadStateBackup(contacts, targets) {
+  var payload = JSON.stringify({
+    contacts: contacts || [],
+    targets: targets || [],
+    exportedAt: todayStr()
+  }, null, 2);
+  var blob = new Blob([payload], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'networking-crm-backup-' + todayStr() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 function addDaysStr(days) {
@@ -214,6 +254,7 @@ function loadFromDiskIntoCache(onDone) {
   fetch('/api/state', { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
     .then(function (data) {
+      if (data && typeof data.revision === 'number') _diskRevision = data.revision;
       if (data && Array.isArray(data.contacts) && data.contacts.length > 0) {
         try { localStorage.setItem('crm_v3_contacts', JSON.stringify(data.contacts)); } catch (e) {}
         if (Array.isArray(data.targets)) {

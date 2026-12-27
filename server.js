@@ -19,6 +19,53 @@ if (!fs.existsSync(STATE_FILE)) {
 }
 const PORT = 3001;
 
+// Local calendar date (YYYY-MM-DD), matching the client's todayStr() in
+// js/crm-icons.js. UTC here reset daily counters at 05:30 in IST.
+function todayLocal() {
+  return new Date().toLocaleDateString('en-CA');
+}
+
+// Optimistic concurrency for the dashboard PUT: every state write bumps the
+// revision, and a PUT must present the revision it loaded. A stale tab gets
+// 409 instead of silently overwriting a newer save.
+function nextRevision(state) {
+  state.revision = (typeof state.revision === 'number' ? state.revision : 0) + 1;
+  return state.revision;
+}
+
+// Atomic JSON write: temp file in the same folder plus rename, so a crash
+// mid-write can never leave a truncated state file behind.
+function atomicWriteJson(file, obj) {
+  const tmp = file + '.tmp.' + process.pid;
+  fs.writeFileSync(tmp, JSON.stringify(obj, null, 2), 'utf8');
+  fs.renameSync(tmp, file);
+}
+
+const MAX_BODY_BYTES = 10 * 1024 * 1024;
+
+// Reads a request body with a hard cap. Oversized bodies keep draining (so
+// the 413 response can still be sent) but nothing is accumulated.
+function readBody(req, limit, cb) {
+  let body = '';
+  let size = 0;
+  let settled = false;
+  req.on('data', (c) => {
+    size += c.length;
+    if (size <= limit) body += c;
+  });
+  req.on('end', () => {
+    if (settled) return;
+    settled = true;
+    if (size > limit) cb(new Error('payload too large'));
+    else cb(null, body);
+  });
+  req.on('error', (e) => {
+    if (settled) return;
+    settled = true;
+    cb(e);
+  });
+}
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -29,10 +76,27 @@ const MIME = {
   '.ico': 'image/x-icon',
 };
 
+// Trusted browser origins: the dashboard itself (any localhost port, so
+// test copies on alternate ports keep working) and the Firefox extension.
+// No-origin requests (curl, same-process clients) are local-tool trusted.
+function allowedOrigin(origin) {
+  if (!origin) return true;
+  if (origin.startsWith('moz-extension://')) return true;
+  try {
+    const u = new URL(origin);
+    return u.hostname === 'localhost' || u.hostname === '127.0.0.1';
+  } catch (e) { return false; }
+}
+
+function corsOriginFor(req) {
+  const o = req.headers.origin;
+  return o && allowedOrigin(o) ? o : 'http://localhost:3001';
+}
+
 function send(res, code, body, type, extraHeaders) {
   const headers = Object.assign({
     'Content-Type': type || 'application/json',
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': res._acao || 'http://localhost:3001',
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'X-Frame-Options': 'DENY'
@@ -114,11 +178,14 @@ function inferTier(role, headline, fallbackTier) {
   if (HR_REGEX.test(roleText) || HR_REGEX.test(headlineText)) {
     return 1;
   }
-  if (STUDENT_REGEX.test(roleText)) {
-    return 3;
-  }
+  // Senior signals in the headline beat tagline words in an extracted role
+  // ("Tech Enthusiast | Director of Engineering"): matches the extension
+  // classifier, which the equivalence test in classify-test.js pins down.
   if (SENIOR_REGEX.test(roleText) || SENIOR_REGEX.test(headlineText)) {
     return 2;
+  }
+  if (STUDENT_REGEX.test(roleText)) {
+    return 3;
   }
   return 3;
 }
@@ -137,6 +204,13 @@ function serveStatic(req, res) {
   if (urlPath.startsWith('/api/')) return false;
   const filePath = path.normalize(path.join(ROOT, urlPath));
   if (!filePath.startsWith(ROOT)) { send(res, 403, 'forbidden', 'text/plain'); return true; }
+  // Static allowlist: only dashboard assets. State files, backups, .git and
+  // docs must never be web-readable just because they sit in this folder.
+  const rel = path.relative(ROOT, filePath).split(path.sep).join('/');
+  const isDashboardAsset = rel === 'index.html'
+    || (rel.startsWith('js/') && !rel.endsWith('.backup.js'))
+    || rel.startsWith('css/') || rel.startsWith('vendor/');
+  if (!isDashboardAsset) { send(res, 404, 'not found', 'text/plain'); return true; }
   try {
     const stat = fs.statSync(filePath);
     if (stat.isDirectory()) throw new Error('is_dir');
@@ -152,8 +226,13 @@ function serveStatic(req, res) {
 }
 
 const server = http.createServer((req, res) => {
+  res._acao = corsOriginFor(req);
+  if (req.url.split('?')[0].startsWith('/api/') && !allowedOrigin(req.headers.origin)) {
+    send(res, 403, JSON.stringify({ error: 'origin not allowed' }));
+    return;
+  }
   if (req.method === 'OPTIONS') {
-    res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,PUT,POST,PATCH,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' });
+    res.writeHead(204, { 'Access-Control-Allow-Origin': res._acao, 'Access-Control-Allow-Methods': 'GET,PUT,POST,PATCH,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' });
     res.end();
     return;
   }
@@ -168,14 +247,18 @@ const server = http.createServer((req, res) => {
   }
 
   if (req.url.split('?')[0] === '/api/state' && req.method === 'PUT') {
-    let body = '';
-    req.on('data', (c) => { body += c; });
-    req.on('end', () => {
+    readBody(req, MAX_BODY_BYTES, (err, body) => {
+      if (err) { send(res, 413, JSON.stringify({ error: 'payload too large' })); return; }
       try {
         const incoming = JSON.parse(body);
         if (!Array.isArray(incoming.contacts)) throw new Error('contacts array missing');
         let current = {};
         try { current = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch (e) { current = {}; }
+        const currentRevision = typeof current.revision === 'number' ? current.revision : 0;
+        if (incoming.revision !== currentRevision) {
+          send(res, 409, JSON.stringify({ error: 'stale state: reload before saving', revision: currentRevision }));
+          return;
+        }
 
         // Safety backup before mutation
         const backupFile = path.join(ROOT, 'NETWORKING-STATE.backup.json');
@@ -183,7 +266,7 @@ const server = http.createServer((req, res) => {
           fs.writeFileSync(backupFile, JSON.stringify(current, null, 2), 'utf8');
         }
 
-        const today = new Date().toISOString().split('T')[0];
+        const today = todayLocal();
 
         // Protect newly imported contacts on disk from being dropped if browser tab had older state
         const incomingIds = new Set(incoming.contacts.map(c => c.id));
@@ -236,9 +319,10 @@ const server = http.createServer((req, res) => {
           todayMessageCount: todayMessaged,
           lastSessionDate: today,
           version: current.version || '1.0',
+          revision: currentRevision + 1,
         });
-        fs.writeFileSync(STATE_FILE, JSON.stringify(merged, null, 2), 'utf8');
-        send(res, 200, JSON.stringify({ ok: true, contacts: merged.contacts.length }));
+        atomicWriteJson(STATE_FILE, merged);
+        send(res, 200, JSON.stringify({ ok: true, contacts: merged.contacts.length, revision: merged.revision }));
       } catch (e) {
         send(res, 400, JSON.stringify({ error: e.message }));
       }
@@ -247,9 +331,8 @@ const server = http.createServer((req, res) => {
   }
 
   if (req.url.split('?')[0] === '/api/contacts/import' && req.method === 'POST') {
-    let body = '';
-    req.on('data', (c) => { body += c; });
-    req.on('end', () => {
+    readBody(req, MAX_BODY_BYTES, (err, body) => {
+      if (err) { send(res, 413, JSON.stringify({ error: 'payload too large' })); return; }
       try {
         const incoming = JSON.parse(body);
         if (!Array.isArray(incoming.contacts)) throw new Error('contacts array required');
@@ -270,7 +353,7 @@ const server = http.createServer((req, res) => {
         const existingNames = new Set(existingContacts.map(c => (c.name || '').trim().toLowerCase()).filter(Boolean));
 
         let maxId = existingContacts.reduce((max, c) => Math.max(max, typeof c.id === 'number' ? c.id : 0), 0);
-        const today = new Date().toISOString().split('T')[0];
+        const today = todayLocal();
         const added = [];
 
         let skipped = 0;
@@ -356,14 +439,16 @@ const server = http.createServer((req, res) => {
         if (!state.stats) state.stats = {};
         state.stats.totalContacts = existingContacts.length;
         state.stats.totalConnections = existingContacts.length;
+        nextRevision(state);
 
-        fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2), 'utf8');
+        atomicWriteJson(STATE_FILE, state);
         send(res, 200, JSON.stringify({
           ok: true,
           importedCount: added.length,
           skippedCount: skipped,
           needsReviewCount: added.filter(c => c.needsReview).length,
-          totalContacts: existingContacts.length
+          totalContacts: existingContacts.length,
+          revision: state.revision
         }));
       } catch (e) {
         send(res, 400, JSON.stringify({ error: e.message }));
@@ -465,9 +550,8 @@ const server = http.createServer((req, res) => {
       send(res, 404, JSON.stringify({ error: 'not found' }));
       return;
     }
-    let body = '';
-    req.on('data', chunk => { body += chunk; });
-    req.on('end', () => {
+    readBody(req, MAX_BODY_BYTES, (err, body) => {
+      if (err) { send(res, 413, JSON.stringify({ error: 'payload too large' })); return; }
       try {
         const parsed = JSON.parse(body);
         const dir = path.join(__dirname, 'parser-fixtures');
@@ -483,9 +567,8 @@ const server = http.createServer((req, res) => {
   }
 
   if (req.url.split('?')[0] === '/api/contacts/sync-profile' && (req.method === 'PATCH' || req.method === 'POST')) {
-    let body = '';
-    req.on('data', (c) => { body += c; });
-    req.on('end', () => {
+    readBody(req, MAX_BODY_BYTES, (err, body) => {
+      if (err) { send(res, 413, JSON.stringify({ ok: false, error: 'payload too large' })); return; }
       try {
         const payload = JSON.parse(body);
         const { linkedinUrl, name, headline, verifiedRole, verifiedCompany } = payload;
@@ -514,7 +597,7 @@ const server = http.createServer((req, res) => {
           return false;
         });
 
-        const today = new Date().toISOString().split('T')[0];
+        const today = todayLocal();
 
         const newRole = cleanRole(verifiedRole);
         const newCompany = cleanCompany(verifiedCompany);
@@ -559,8 +642,9 @@ const server = http.createServer((req, res) => {
             action: 'profile_sync',
             note: 'Synced from profile: ' + (newRole || target.role) + (newCompany ? ' @ ' + newCompany : '')
           });
-          fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2), 'utf8');
-          send(res, 200, JSON.stringify({ ok: true, updated: true, contact: target }));
+          nextRevision(state);
+          atomicWriteJson(STATE_FILE, state);
+          send(res, 200, JSON.stringify({ ok: true, updated: true, contact: target, revision: state.revision }));
         } else {
           let maxId = state.contacts.reduce((max, c) => Math.max(max, typeof c.id === 'number' ? c.id : 0), 0) + 1;
           const newContact = {
@@ -599,8 +683,9 @@ const server = http.createServer((req, res) => {
           if (!state.stats) state.stats = {};
           state.stats.totalContacts = state.contacts.length;
           state.stats.totalConnections = state.contacts.length;
-          fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2), 'utf8');
-          send(res, 200, JSON.stringify({ ok: true, created: true, contact: newContact }));
+          nextRevision(state);
+          atomicWriteJson(STATE_FILE, state);
+          send(res, 200, JSON.stringify({ ok: true, created: true, contact: newContact, revision: state.revision }));
         }
       } catch (e) {
         send(res, 400, JSON.stringify({ ok: false, error: e.message }));

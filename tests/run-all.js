@@ -10,6 +10,13 @@ const files = [
   'classify-test.js',   // classifier table + both company sanitizers agreeing
   'detect-test.js',     // profile headline detection and the honest empty prefill
   'boundary-test.js',   // import/sync validation at the server boundary
+  'security-test.js',   // origin guard and static allowlist on a temp server
+  'date-test.js',       // server stamps local date, not UTC
+  'sync-test.js',       // disk sync debounce, ordering, failure event
+  'revision-test.js',   // stale-revision PUT refused with 409
+  'atomic-test.js',     // state writes are temp-file-plus-rename
+  'bodylimit-test.js',  // oversized request bodies refused with 413
+  'export-test.js',     // dated JSON backup download
   'profile-test.js',    // profile form save: contacts preserved, broken file refused
   'flow-test.js',       // Sankey flow layout, ribbons, and KPI metric projections
   'views-test.js',      // needs-review queue predicate and rendered control

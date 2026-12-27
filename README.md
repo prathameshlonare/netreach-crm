@@ -43,7 +43,7 @@ flowchart LR
 | **Agent daily pack** | `AGENTS.md` and `skills/networking-daily/SKILL.md` read state and profile, ask about replies, then draft up to 5 messages a day. | The routine runs in OpenCode, Claude Code, Codex, or Antigravity without a custom setup per tool. |
 | **Guardrails** | Headline and role regex set tier 1 to 3. `needsReview` flags missing role or company. Trust is `guessed`, `confirmed`, or `checked`. One bump after 5 silent days, then closed. | Guessed data stays visible for review instead of passing as fact. Follow-up stops by rule. |
 
-**Verified on 2026-12-22** (`node tests/run-all.js`, plus a fresh-clone run): 215 assertions passed across 7 suites (classify 68, detect 13, boundary 23, profile 18, flow 29, views 22, modal 42). `intake-test.js` prints SKIP when `jsdom` is absent. The release pack zip was extracted to an empty folder and run end to end: state auto-created, profile save and contact import returned 200, full suite exit code 0.
+`intake-test.js` prints SKIP when the test-only `jsdom` devDependency is not installed (run `npm install` first).
 
 ## Quick Start
 
@@ -108,7 +108,7 @@ Agent rules, templates, and the propose-only write rule are defined in [AGENTS.m
 | Method and path | Caller | Behavior |
 | --- | --- | --- |
 | `GET /api/state` | CRM dashboard, extension popup | Returns `NETWORKING-STATE.json` with no-cache headers. |
-| `PUT /api/state` | CRM dashboard | Saves contacts and targets. Server recomputes stats and daily log, keeps same-day imports a stale tab might miss, and writes a rolling backup first. |
+| `PUT /api/state` | CRM dashboard | Saves contacts and targets with the loaded state revision. A stale revision gets 409 so an old tab cannot overwrite a newer save. Server recomputes stats and daily log, keeps same-day imports a stale tab might miss, writes a rolling backup first, and replaces the state file atomically. |
 | `POST /api/contacts/import` | Extension connections import | Validates names, dedupes by URL and name, strips legal suffixes, infers tier, sets trust and needs-review flags. |
 | `POST /api/contacts/sync-profile` | Extension profile pill | Updates or creates one contact from typed role and company. Refuses empty submissions. |
 | `POST /api/profile` | CRM profile form | Validates the profile, preserves contacts and targets in `personal-data.js`, writes a backup first, then renames a temp file into place. |
@@ -152,7 +152,7 @@ Daily limits are rules, not settings: 5 fresh messages a day, 1 follow-up bump a
 - Connections import reads only cards already loaded on screen. Scroll first.
 - Tier classification is regex over headlines and roles, tuned for entry-level Cloud and DevOps job seekers. `needsReview` exists because headline guesses are often wrong.
 - The Employment Check depends on an internal LinkedIn RSC endpoint. Format changes break it without notice. The profile pill path does not depend on it.
-- `intake-test.js` needs `jsdom` and prints SKIP without it. The other seven suites need no dependencies.
+- `intake-test.js` needs `jsdom` (test-only devDependency) and prints SKIP without it. The other fourteen suites need no dependencies.
 
 </details>
 
