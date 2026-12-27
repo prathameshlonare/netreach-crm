@@ -164,6 +164,11 @@ const m1 = mountStateful(s => s.ContactDossierModal({
 }));
 
 let t1 = m1.rerender();
+const editDetailsBtn = t1.nodes.find(n => n.type === 'button' && n.props && n.props['aria-label'] === 'Edit contact details');
+check('dossier opens read-only (no name input)', !t1.nodes.some(n => n.type === 'input' && n.props && n.props.name === 'fullName'));
+check('Edit button present in read mode', !!editDetailsBtn);
+if (editDetailsBtn) { editDetailsBtn.props.onClick(); t1 = m1.rerender(); }
+check('Edit reveals the form fields', t1.nodes.some(n => n.type === 'input' && n.props && n.props.name === 'fullName'));
 // Press 'L' shortcut to jump to Activity Timeline
 m1.scoped._emit('keydown', { key: 'l', ctrlKey: false, metaKey: false, altKey: false, target: { tagName: 'DIV' }, preventDefault: function () {} });
 t1 = m1.rerender();
@@ -265,6 +270,8 @@ const m3 = mountStateful(s => s.ContactDossierModal({
   onOpenDraft: function (c) { e2eDrafted = c; }
 }));
 let t3 = m3.rerender();
+const editBtn3 = t3.nodes.find(n => n.type === 'button' && n.props && n.props['aria-label'] === 'Edit contact details');
+if (editBtn3) { editBtn3.props.onClick(); t3 = m3.rerender(); }
 // Quick Snooze "In 3 Days" keeps modal open
 const snooze3 = t3.nodes.find(n => n.type === 'button' && n.children && n.children.indexOf('In 3 Days') !== -1);
 snooze3.props.onClick();

@@ -1,6 +1,6 @@
 // --- MAIN APP ROOT COMPONENT ---
 function App() {
-  var tab = S("pipeline");
+  var tab = S("dashboard");
   var contacts = S(function () { return initializeData() });
   E(function () {
     function refreshFromDisk() {
@@ -313,6 +313,10 @@ function App() {
           onOpenDraft: function (c, tplId) { draftContact[1](c); draftTemplateId[1](tplId || null) },
           onOpenDossier: function (c) { dossierContact[1](c) },
           onEditProfile: function () { showProfileForm[1](true) },
+          onReviewNeedsReview: function () {
+            try { sessionStorage.setItem("crm_open_needs_review", "1"); } catch (e) {}
+            switchTab("directory");
+          },
           setTab: switchTab
         }) :
           tab[0] === "pipeline" ? h(PipelineBoardView, {

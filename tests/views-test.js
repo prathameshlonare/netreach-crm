@@ -112,7 +112,55 @@ try {
   ]));
 } catch (e) { dash1 = null; }
 const dash1Tree = dash1 ? walkTree(dash1) : { strings: [] };
-check('steps 2-3 tick with one clean contact', dash1Tree.strings.indexOf('✓') !== -1);
+check('with contacts present the card collapses to a slim bar', dash1Tree.strings.indexOf('✓') === -1 &&
+  !dash1Tree.strings.some(s => s.indexOf('Four steps') !== -1),
+  'full card subtitle visible=' + dash1Tree.strings.some(s => s.indexOf('Four steps') !== -1));
+
+section('Batch A: onboarding review action, pipeline card facts, landing tab');
+let reviewed = false;
+let dash2 = null;
+try {
+  dash2 = api.DashboardView({
+    contacts: [{ id: 1, name: 'Review Me', role: 'Unverified', company: '', tier: 3,
+      status: 'not_contacted', needsReview: true, history: [] }],
+    targets: [], onOpenDraft: function () {}, onOpenDossier: function () {},
+    onEditProfile: function () {}, setTab: function () {},
+    onReviewNeedsReview: function () { reviewed = true; }
+  });
+} catch (e) { dash2 = null; }
+const dash2Tree = dash2 ? walkTree(dash2) : { nodes: [], strings: [] };
+const reviewBtn = dash2Tree.nodes.find(n => n.type === 'button' && n.children &&
+  n.children.some(c => typeof c === 'string' && c.indexOf('Review') !== -1));
+check('compact bar shows a Review button with the count',
+  !!reviewBtn && reviewBtn.children.join(' ').indexOf('1') !== -1,
+  reviewBtn ? JSON.stringify(reviewBtn.children) : 'no Review button');
+if (reviewBtn) reviewBtn.props.onClick();
+check('Review button opens the needs-review queue', reviewed === true);
+
+let factsBoard = null;
+try {
+  factsBoard = api.PipelineBoardView({
+    contacts: [{ id: 1, name: 'Facts Person', role: 'SRE', company: 'FactsCo', tier: 3,
+      status: 'messaged', followUpDate: '2099-01-15', needsReview: false, history: [] }],
+    setContacts: function () {}, targets: [], onOpenDraft: function () {},
+    onOpenDossier: function () {}, showToast: function () {}
+  });
+} catch (e) { factsBoard = null; }
+const factsTree = factsBoard ? walkTree(factsBoard) : { strings: [] };
+check('pipeline card shows the company', factsTree.strings.some(s => s.indexOf('FactsCo') !== -1));
+check('pipeline card shows the follow-up date', factsTree.strings.some(s => s.indexOf('2099-01-15') !== -1));
+check('board has a sideways scroll cue', factsTree.strings.some(s => s.indexOf('scroll sideways') !== -1));
+
+let appApi = null, appTree = null, appErr = null;
+try {
+  appApi = loadChain(['js/crm-data.js', 'js/crm-icons.js', 'js/crm-views.js', 'js/crm-flow.js', 'js/crm-modals.js', 'js/crm-app.js'],
+    '{ App, DashboardView, PipelineBoardView }');
+  appTree = walkTree(appApi.App());
+} catch (e) { appErr = e; }
+check('app renders without throwing', !appErr, appErr ? appErr.message : '');
+check('app lands on Dashboard first',
+  !!appTree && appTree.nodes.some(n => n.type === appApi.DashboardView) &&
+  !appTree.nodes.some(n => n.type === appApi.PipelineBoardView));
 
 section('Empty states in Pipeline and Directory');
 let pipe0 = null;

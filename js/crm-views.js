@@ -5,8 +5,10 @@ function DashboardView(props) {
   var onOpenDraft = props.onOpenDraft;
   var onOpenDossier = props.onOpenDossier;
   var onEditProfile = props.onEditProfile;
+  var onReviewNeedsReview = props.onReviewNeedsReview;
   var setTab = props.setTab;
 
+  var obExpanded = S(false);
   var obDismissed = S((function () {
     try { return localStorage.getItem("crm_onboarding_dismissed") === "1"; } catch (e) { return false; }
   })());
@@ -74,6 +76,33 @@ function DashboardView(props) {
             obDismissed[1](false);
           }
         }, "Getting started") : null;
+      }
+      // Once contacts exist, the full card is retired to a slim bar so the
+      // daily work (Follow-Up Radar, pacer) sits above the fold. Details
+      // reopens the full card.
+      if (step2 && !obExpanded[0]) {
+        return h("div", { className: "card px-4 py-2.5 flex items-center gap-3 flex-wrap" },
+          h("span", { className: "text-xs font-semibold text-slate-200" }, "Getting started"),
+          h("span", { className: "text-[11px] text-slate-400" },
+            reviewN > 0 ? (reviewN + " need review") : "All caught up"),
+          reviewN > 0 ? h("button", {
+            type: "button",
+            className: "px-3 py-1 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-xs font-medium",
+            onClick: function () { if (onReviewNeedsReview) onReviewNeedsReview(); }
+          }, "Review " + reviewN) : null,
+          h("button", {
+            type: "button",
+            className: "px-3 py-1 border border-surface-700 text-slate-300 rounded-lg text-xs font-medium",
+            onClick: function () { obExpanded[1](true); }
+          }, "Details"),
+          h("button", {
+            type: "button",
+            className: "text-[11px] text-slate-500 hover:text-slate-300 font-medium ml-auto",
+            onClick: function () {
+              try { localStorage.setItem("crm_onboarding_dismissed", "1"); } catch (e) {}
+              obDismissed[1](true);
+            }
+          }, "Dismiss"));
       }
       function stepRow(done, title, body, action) {
         return h("div", { className: "flex gap-3 items-start" },
@@ -380,7 +409,9 @@ function PipelineBoardView(props) {
         h("option", { value: "1" }, "Tier 1"),
         h("option", { value: "2" }, "Tier 2"),
         h("option", { value: "3" }, "Tier 3")),
-      h("span", { className: "text-[11px] text-slate-500 font-mono ml-auto" },
+      h("span", { className: "text-[11px] text-slate-600 ml-auto" },
+        columns.length + " stages · scroll sideways"),
+      h("span", { className: "text-[11px] text-slate-500 font-mono" },
         filtered.length + " contacts")),
 
     // Kanban Board
@@ -429,8 +460,15 @@ function PipelineBoardView(props) {
                     }, c.name),
                     h("span", { className: "text-[11px] px-1.5 py-0.5 rounded font-mono shrink-0 " + tm.badge }, tm.short)),
 
-                  // Role
+                  // Role and company: the facts a draft decision needs.
                   h("div", { className: "text-[11px] text-slate-500 truncate mb-1.5" }, c.role),
+                  c.company ? h("div", { className: "text-[11px] text-slate-400 truncate mb-1.5" }, c.company) : null,
+
+                  // Next follow-up date (the overdue line below replaces it
+                  // once the date has passed).
+                  (!isOverdue && c.followUpDate && (c.status === "messaged" || c.status === "follow_up_due" || c.status === "bump_sent")) ?
+                    h("div", { className: "text-[11px] text-slate-500 font-mono mb-1.5" },
+                      "Follow-up " + c.followUpDate) : null,
 
                   // Target Match
                   tgt ? h("div", { className: "text-[12px] text-violet-400 mb-1.5 flex items-center gap-1" },
@@ -529,7 +567,13 @@ function ContactsDirectoryView(props) {
   var statusFilter = S("all");
   var companyFilter = S("all");
   var targetOnly = S(false);
-  var reviewOnly = S(false);
+  var reviewOnly = S((function () {
+    try {
+      var v = sessionStorage.getItem("crm_open_needs_review") === "1";
+      if (v) sessionStorage.removeItem("crm_open_needs_review");
+      return v;
+    } catch (e) { return false; }
+  })());
   var sortBy = S("name_asc");
   var selectedIds = S([]);
   var viewMode = S("list");

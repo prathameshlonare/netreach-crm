@@ -434,6 +434,7 @@ function ContactDossierModal(props) {
   var focusNotePending = U(false);
   var dialogRef = U(null);
   var confirmDiscard = S(false);
+  var editing = S(false);
 
   var tgt = getMatchTarget(contact, targets);
 
@@ -525,6 +526,7 @@ function ContactDossierModal(props) {
   function handleSaveContact(e) {
     e.preventDefault();
     onSave(fm[0]);
+    editing[1](false);
   }
 
   function handleAddLog(e) {
@@ -591,6 +593,12 @@ function ContactDossierModal(props) {
     editingLog[1](null);
   }
 
+  function readRow(label, value) {
+    return h("div", { className: "flex justify-between gap-4 py-1.5 border-b border-surface-800" },
+      h("span", { className: "text-slate-500 shrink-0" }, label),
+      h("span", { className: "text-slate-200 text-right break-words" }, value || "Not set"));
+  }
+
   function setQuickFollowUp(days) {
     var d = days === 0 ? "" : addDaysStr(days);
     var updated = Object.assign({}, fm[0], { followUpDate: d, updatedAt: todayStr() });
@@ -653,7 +661,7 @@ function ContactDossierModal(props) {
 
       // Body
       h("div", { className: "p-6 overflow-y-auto flex-1 space-y-4" },
-        tab[0] === "details" ? h("form", { onSubmit: handleSaveContact, className: "space-y-4 text-xs" },
+        tab[0] === "details" ? (editing[0] ? h("form", { onSubmit: handleSaveContact, className: "space-y-4 text-xs" },
           h("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" },
             h("div", null,
               h("label", { className: "block" },
@@ -753,11 +761,32 @@ function ContactDossierModal(props) {
                 className: "w-full bg-surface-800 border border-surface-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none resize-none"
               })),
 
-            h("div", { className: "pt-2 flex justify-end" },
+            h("div", { className: "pt-2 flex justify-end gap-2" },
+              h("button", {
+                type: "button",
+                className: "px-5 py-2 border border-surface-700 text-slate-300 rounded-xl font-semibold cursor-pointer",
+                onClick: function () { fm[1](Object.assign({}, contact)); editing[1](false); }
+              }, "Cancel"),
               h("button", {
                 type: "submit",
                 className: "px-5 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl font-semibold shadow-sm cursor-pointer"
               }, "Save Contact Changes")))
+          : h("div", { className: "space-y-1 text-xs" },
+              h("div", { className: "flex justify-end pb-1" },
+                h("button", {
+                  type: "button",
+                  "aria-label": "Edit contact details",
+                  className: "px-4 py-1.5 border border-surface-700 text-slate-200 rounded-lg text-xs font-medium",
+                  onClick: function () { editing[1](true); }
+                }, "Edit")),
+              readRow("Full Name", fm[0].name),
+              readRow("Company", fm[0].company),
+              readRow("Job Title / Role", fm[0].role),
+              readRow("Network Tier", (TIER_META[fm[0].tier] || {}).label || ("Tier " + (fm[0].tier || 2))),
+              readRow("Outreach Status", (STATUS_META[fm[0].status] || {}).label || fm[0].status),
+              readRow("Follow-Up Date", fm[0].followUpDate),
+              readRow("Signals / Tags", fm[0].signal),
+              readRow("Notes & Context", fm[0].notes)))
         :
           // Activity History Tab
           h("div", { className: "space-y-4 text-xs" },
