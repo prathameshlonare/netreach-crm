@@ -264,10 +264,10 @@ function DashboardView(props) {
                 h("div", { className: "flex items-center gap-2 shrink-0" },
                   tgt ? h("span", { className: "text-[12px] px-1.5 py-0.5 rounded bg-violet-950/80 text-violet-300 border border-violet-800/50" }, tgt.company) : null,
                   h("span", { className: "text-[12px] px-1.5 py-0.5 rounded " + sm.bg }, sm.label),
-                  h("button", {
+                  c.status !== "closed" ? h("button", {
                     className: "px-2 py-1 bg-brand-600 hover:bg-brand-500 text-white rounded text-[11px] font-medium",
                     onClick: function () { onOpenDraft(c, "fresher_inquiry_review") }
-                  }, "Draft")));
+                  }, "Draft") : null));
             }))));
 }
 
@@ -495,7 +495,7 @@ function PipelineBoardView(props) {
                         title: "LinkedIn",
                         onClick: function () { window.open(getLinkedInSearchUrl(c), "_blank") }
                       }, h(Icon, { name: "external", className: "w-3 h-3" })),
-                      h("button", {
+                      c.status !== "closed" ? h("button", {
                         className: "px-2 py-1 rounded text-[11px] font-medium " + (c.status === "follow_up_due" ? "bg-amber-600 hover:bg-amber-500 text-white" : "bg-brand-600 hover:bg-brand-500 text-white"),
                         onClick: function () {
                           if (c.status === "follow_up_due") {
@@ -504,7 +504,7 @@ function PipelineBoardView(props) {
                             onOpenDraft(c);
                           }
                         }
-                      }, c.status === "follow_up_due" ? "Bump" : (c.status === "bump_sent" ? "Bump Sent" : "Draft")),
+                      }, c.status === "follow_up_due" ? "Bump" : (c.status === "bump_sent" ? "Bump Sent" : "Draft")) : null,
                       c.status === "follow_up_due" ? h("button", {
                         className: "p-1 hover:bg-orange-950/60 text-orange-400 hover:text-orange-300 rounded border border-orange-900/40 text-[12px]",
                         title: "Mark bump sent. Only use after you paste and send the bump on LinkedIn.",
@@ -550,6 +550,15 @@ function PipelineBoardView(props) {
 function isReviewNeeded(c) {
   if (!c) return false;
   return c.needsReview === true || !c.role || c.role === "Unverified" || !c.company;
+}
+
+// How many selected contacts are still visible under the current filters.
+// Bulk actions must only touch these; hidden selections stay untouched.
+function countVisibleSelected(selectedIds, visibleContacts) {
+  if (!selectedIds || !selectedIds.length || !visibleContacts) return 0;
+  return selectedIds.filter(function (id) {
+    return visibleContacts.some(function (c) { return c.id === id; });
+  }).length;
 }
 
 function ContactsDirectoryView(props) {
@@ -1024,10 +1033,10 @@ function ContactsDirectoryView(props) {
                     title: "Delete",
                     onClick: function () { handleDelete(c.id, c.name) }
                   }, h(Icon, { name: "trash", className: "w-3 h-3" }))),
-                h("button", {
+                c.status !== "closed" ? h("button", {
                   className: "px-2.5 py-1 bg-brand-500 hover:bg-brand-600 text-white rounded text-[11px] font-semibold shrink-0 shadow-sm",
                   onClick: function () { onOpenDraft(c, c.status === "follow_up_due" ? "followup_bump" : null) }
-                }, c.status === "follow_up_due" ? "Bump" : "Draft")));
+                }, c.status === "follow_up_due" ? "Bump" : "Draft") : null));
           }))
       // Alternative Cleaned Card Grid
       : h("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3" },
@@ -1086,10 +1095,10 @@ function ContactsDirectoryView(props) {
                     title: "Delete",
                     onClick: function () { handleDelete(c.id, c.name) }
                   }, h(Icon, { name: "trash", className: "w-3 h-3" })),
-                  h("button", {
+                  c.status !== "closed" ? h("button", {
                     className: "px-2.5 py-1 bg-brand-500 hover:bg-brand-600 text-white rounded text-[11px] font-semibold",
                     onClick: function () { onOpenDraft(c, c.status === "follow_up_due" ? "followup_bump" : null) }
-                  }, c.status === "follow_up_due" ? "Bump" : "Draft"))));
+                  }, c.status === "follow_up_due" ? "Bump" : "Draft") : null)));
           })),
 
     // Pagination bar (only the current page slice renders above)

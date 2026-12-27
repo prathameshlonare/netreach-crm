@@ -953,6 +953,15 @@ function ContactDossierModal(props) {
 }
 
 // --- MODAL: OUTREACH DRAFT GENERATOR ---
+function draftWordCount(text) {
+  var t = (text || "").trim();
+  return t ? t.split(/\s+/).length : 0;
+}
+
+function draftOverTarget(text) {
+  return draftWordCount(text) > 65;
+}
+
 function OutreachDraftModal(props) {
   var contact = props.contact;
   var defaultTemplateId = props.defaultTemplateId || "job_inquiry_hr";
@@ -1137,7 +1146,7 @@ function OutreachDraftModal(props) {
           }, "Discard draft"))) : null,
 
       // Template Selector Pills
-      h("div", { className: "px-5 py-3 border-b border-surface-800 bg-surface-950/30 flex gap-2 overflow-x-auto" },
+      h("div", { className: "px-5 py-3 border-b border-surface-800 bg-surface-950/30 flex gap-2 flex-wrap" },
         allTemplates.map(function (tpl) {
           var isSel = selectedTplId[0] === tpl.id;
           return h("button", {
@@ -1151,7 +1160,8 @@ function OutreachDraftModal(props) {
       h("div", { className: "p-5 overflow-y-auto flex-1 space-y-3" },
         h("div", { className: "flex items-center justify-between text-xs text-slate-400" },
           h("label", { htmlFor: "draft-text", className: "cursor-text" }, "Personalized text (editable before copying):"),
-          h("span", { className: "font-mono" }, (editedText[0].trim() ? editedText[0].trim().split(/\s+/).length : 0) + " words")),
+          h("span", { className: "font-mono" + (draftOverTarget(editedText[0]) ? " text-amber-400 font-semibold" : "") },
+            draftWordCount(editedText[0]) + " words" + (draftOverTarget(editedText[0]) ? " · over 65-word target" : ""))),
         // Send-time guards. Both are stated here rather than only in the header
         // badge, because this is the last screen before the message leaves.
         (roleUnverified || lostCompanyName) ? h("div", { className: "rounded-xl border border-amber-900/70 bg-amber-950/40 p-3 space-y-1.5" },

@@ -9,7 +9,7 @@ const state = { targets: [] };
 let api;
 try {
   api = loadChain(['js/crm-data.js', 'js/crm-icons.js', 'js/crm-modals.js'],
-    '{ OutreachDraftModal, ProfileFormModal, window }');
+    '{ OutreachDraftModal, ProfileFormModal, window, draftWordCount: (typeof draftWordCount !== "undefined" ? draftWordCount : null), draftOverTarget: (typeof draftOverTarget !== "undefined" ? draftOverTarget : null) }');
 } catch (e) {
   check('crm-modals.js loads in the sandbox', false, e.message);
   finish('modal-test');
@@ -289,6 +289,25 @@ check('Generate Outreach Draft saves edits and passes edited contact', e2eSaved.
 // Delete button present in dossier footer for existing contact
 const delContactBtn = t3.nodes.find(n => n.type === 'button' && n.children && n.children.indexOf('Delete') !== -1);
 check('Delete button shown in dossier footer for saved contact', !!delContactBtn);
+
+section('Batch B: template pills wrap, long drafts warn on word count');
+render({ name: 'Rohini Asutkar', role: 'Technical Recruiter', company: 'Infosys',
+  tier: 1, trust: 'confirmed', isVerified: false, status: 'not_contacted' }, 'job_inquiry_devops');
+const tplContainer = tree.nodes.find(n => n.type === 'div' && typeof n.props.className === 'string' &&
+  (n.props.className.indexOf('overflow-x-auto') !== -1 ||
+   (n.props.className.indexOf('flex-wrap') !== -1 && (n.children || []).length >= 5)));
+check('template selector has overflow-x-auto fallback',
+  !!tplContainer && tplContainer.props.className.indexOf('flex-wrap') !== -1 &&
+  (tplContainer.props.className.indexOf('overflow-x-auto') !== -1 || tplContainer.props.className.indexOf('white-space: nowrap') !== -1),
+  tplContainer ? 'class=' + tplContainer.props.className : 'container not found');
+check('draftWordCount counts words', typeof api.draftWordCount === 'function' &&
+  api.draftWordCount('one two  three') === 3 && api.draftWordCount('') === 0);
+check('draftOverTarget flags text over 65 words', typeof api.draftOverTarget === 'function' &&
+  api.draftOverTarget('this is a test with many words in it to see if it exceeds the sixty five word limit') === true &&
+  api.draftOverTarget(Array(40).fill('word').join(' ')) === false);
+const wordsNode = tree.nodes.find(n => (n.children || []).some(c => typeof c === 'string' && /\d+ words/.test(c)));
+check('word count span renders the count', !!wordsNode,
+  wordsNode ? 'count node=' + JSON.stringify(wordsNode.children) : 'words node not found');
 
 section('ProfileFormModal renders profile + project rows');
 const pfOut = api.ProfileFormModal({ onClose: function () {}, showToast: function () {} });

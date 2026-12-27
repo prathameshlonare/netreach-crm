@@ -16,7 +16,7 @@ const state = { contacts: synthContacts, targets: [] };
 let api;
 try {
   api = loadChain(['js/crm-data.js', 'js/crm-icons.js', 'js/crm-views.js'],
-    '{ ContactsDirectoryView, PipelineBoardView, DashboardView, isReviewNeeded }');
+    '{ ContactsDirectoryView, PipelineBoardView, DashboardView, isReviewNeeded, countVisibleSelected: (typeof countVisibleSelected !== "undefined" ? countVisibleSelected : null) }');
 } catch (e) {
   check('crm-views.js loads in the sandbox', false, e.message);
   finish('views-test');
@@ -161,6 +161,49 @@ check('app renders without throwing', !appErr, appErr ? appErr.message : '');
 check('app lands on Dashboard first',
   !!appTree && appTree.nodes.some(n => n.type === appApi.DashboardView) &&
   !appTree.nodes.some(n => n.type === appApi.PipelineBoardView));
+
+section('Batch B: no Draft action on archived contacts, visible selection count');
+check('countVisibleSelected counts only on-screen contacts',
+  typeof api.countVisibleSelected === 'function' &&
+  api.countVisibleSelected([1, 2, 99], [{ id: 1 }, { id: 2 }, { id: 3 }]) === 2);
+check('countVisibleSelected is zero when every selected contact is filtered out',
+  typeof api.countVisibleSelected === 'function' &&
+  api.countVisibleSelected([99], [{ id: 1 }, { id: 2 }]) === 0);
+
+const closedContact = { id: 1, name: 'Closed Person', role: 'SRE', company: 'Acme', tier: 3,
+  status: 'closed', needsReview: false, history: [] };
+let closedBoard = null;
+try {
+  closedBoard = api.PipelineBoardView({
+    contacts: [closedContact], setContacts: function () {}, targets: [],
+    onOpenDraft: function () {}, onOpenDossier: function () {}, showToast: function () {}
+  });
+} catch (e) { closedBoard = null; }
+check('pipeline card for a closed contact has no Draft button',
+  !!closedBoard && !walkTree(closedBoard).strings.some(s => s === 'Draft'));
+
+let closedDir = null;
+try {
+  closedDir = api.ContactsDirectoryView({
+    contacts: [closedContact], targets: [], showToast: function () {},
+    onOpenDossier: function () {}, onAddNew: function () {},
+    onBulkStatus: function () {}, setContacts: function () {}
+  });
+} catch (e) { closedDir = null; }
+check('directory row for a closed contact has no Draft button',
+  !!closedDir && !walkTree(closedDir).nodes.some(n =>
+    n.type === 'button' && (n.children || []).indexOf('Draft') !== -1));
+
+let closedDash = null;
+try {
+  closedDash = api.DashboardView({
+    contacts: [closedContact], targets: [{ company: 'Acme' }],
+    onOpenDraft: function () {}, onOpenDossier: function () {},
+    onEditProfile: function () {}, setTab: function () {}
+  });
+} catch (e) { closedDash = null; }
+check('dashboard target card for a closed contact has no Draft button',
+  !!closedDash && !walkTree(closedDash).strings.some(s => s === 'Draft'));
 
 section('Empty states in Pipeline and Directory');
 let pipe0 = null;
