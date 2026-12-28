@@ -2,7 +2,7 @@
 // NETWORKING CRM — PIPELINE FLOW (HIERARCHICAL SANKEY ENGINE)
 // Native SVG-based interactive flow visualizer.
 // Zero external dependencies. Zero AI-slop aesthetic.
-// Follows Linear/Mercury Alpine dark theme tokens.
+// Follows the ledger tokens in css/theme.css (light ground, ink labels).
 // ==========================================================
 
 var C = (typeof React !== "undefined" && React.useCallback) ? React.useCallback : function (fn) { return fn; };
@@ -1348,7 +1348,7 @@ function PipelineFlowView(props) {
               },
                 // Line 1: Name and Badges
                 h('div', { className: 'flex items-center justify-between gap-2' },
-                  h('span', { className: 'text-xs font-semibold text-surface-100 group-hover:text-brand-300 transition-colors truncate' }, c.name || 'Unnamed Contact'),
+                  h('span', { className: 'text-xs font-semibold text-surface-100 group-hover:text-brand-500 transition-colors truncate' }, c.name || 'Unnamed Contact'),
                   h('div', { className: 'flex items-center gap-1.5 shrink-0' },
                     h('span', { className: 'text-[11px] px-1.5 py-0.5 rounded font-mono font-medium border ' + tm.badge }, tm.short),
                     h('span', { className: 'text-[11px] px-1.5 py-0.5 rounded border ' + sm.bg }, sm.label)

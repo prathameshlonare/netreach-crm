@@ -15,7 +15,7 @@ function ToastNotification(props) {
       h(Icon, { name: isError ? "alert" : "check", className: "w-3.5 h-3.5" })),
     h("div", { className: "text-xs font-semibold pr-2 font-mono" }, props.message),
     props.actionLabel ? h("button", {
-      className: "text-xs font-semibold text-brand-500 hover:text-brand-200 shrink-0",
+      className: "text-xs font-semibold text-brand-500 hover:text-brand-600 shrink-0",
       onClick: props.onAction
     }, props.actionLabel) : null,
     h("button", {
@@ -1271,7 +1271,7 @@ function StatusNoteModal(props) {
   };
 
   var statusColors = {
-    replied: { accent: "emerald", bg: "bg-surface-700", border: "border-surface-600", text: "text-success-500", btnBg: "bg-success-500 hover:bg-success-500" },
+    replied: { accent: "emerald", bg: "bg-surface-700", border: "border-surface-600", text: "text-surface-100", btnBg: "bg-success-500 hover:bg-success-500" },
     referred: { accent: "purple", bg: "bg-surface-700", border: "border-surface-600", text: "text-surface-100", btnBg: "bg-surface-200 hover:bg-surface-100" },
     interview: { accent: "cyan", bg: "bg-surface-700", border: "border-surface-600", text: "text-surface-100", btnBg: "bg-surface-200 hover:bg-surface-100" }
   };

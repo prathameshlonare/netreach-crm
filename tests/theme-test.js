@@ -67,4 +67,48 @@ check('ribbon gradient stops raised', flow.indexOf('stopOpacity: 0.75') !== -1 &
 check('muted token passes on tonal panels', read('css/theme.css').indexOf('--surface-400: #64645e') !== -1);
 check('skip link and main anchor present', read('js/crm-app.js').indexOf('skip-link') !== -1 && read('js/crm-app.js').indexOf('main-content') !== -1);
 
+section('review fix pass: hover, fallback, select, CTA');
+const modalsSrc = read('js/crm-modals.js');
+check('toast hover is not pale brand-200', modalsSrc.indexOf('hover:text-brand-200') === -1);
+check('drawer contact hover is not pale brand-300', flow.indexOf('group-hover:text-brand-300') === -1);
+check('boot fallback text is not near-white', read('index.html').indexOf('#ededf3') === -1);
+check('forced stamp-red CTA override removed', css.indexOf('.primary-cta') === -1);
+const checkedRule = (css.match(/option:checked\s*\{[^}]*\}/) || [''])[0];
+check('checked select option uses ink text', checkedRule.indexOf('var(--surface-100)') !== -1);
+check('shortcut hint is not pale surface-600', read('js/crm-app.js').indexOf('text-surface-600 font-mono') === -1);
+check('replied status-note text is ink', modalsSrc.indexOf('text: "text-success-500"') === -1);
+check('flow header comment no longer cites dark theme', flow.indexOf('Mercury Alpine') === -1);
+
+section('dashboard renders: zero states and over-limit');
+const { loadChain, walkTree } = require('./helpers');
+let dashApi = null;
+try {
+  dashApi = loadChain(['js/crm-data.js', 'js/crm-icons.js', 'js/crm-views.js'], '{ DashboardView }');
+} catch (e) {
+  check('dashboard loads in sandbox', false, e.message);
+}
+function dashProps(contacts) {
+  return {
+    contacts: contacts, targets: [],
+    onOpenDraft: function () {}, onOpenDossier: function () {},
+    onEditProfile: function () {}, setTab: function () {}, showToast: function () {}
+  };
+}
+if (dashApi) {
+  const today = new Date().toLocaleDateString('en-CA');
+  let t0 = { strings: [] }, tOver = { strings: [] };
+  try { t0 = walkTree(dashApi.DashboardView(dashProps([]))); } catch (e) { check('zero contacts renders', false, e.message); }
+  check('zero contacts: no follow-ups due sentence', t0.strings.some(function (s) { return s.indexOf('No follow-ups due.') === -1 ? false : s.indexOf('No follow-ups due.') !== -1; }));
+  check('zero contacts: empty queue line', t0.strings.indexOf('Nothing due today.') !== -1);
+  check('headline carries weekday name', t0.strings.some(function (s) { return s.indexOf(new Date().toLocaleDateString('en-GB', { weekday: 'long' })) !== -1; }));
+  const sixFresh = [];
+  for (let i = 0; i < 6; i++) {
+    sixFresh.push({ id: i + 1, name: 'Fresh ' + i, role: 'SRE', company: 'Acme', tier: 3, status: 'messaged', needsReview: false, history: [{ action: 'messaged', date: today, note: 'Sent: template' }] });
+  }
+  try { tOver = walkTree(dashApi.DashboardView(dashProps(sixFresh))); } catch (e) { check('over-limit renders', false, e.message); }
+  check('over-limit: daily limit reached wording', tOver.strings.some(function (s) { return s.indexOf('Daily limit reached.') !== -1; }));
+  check('over-limit: no negative remaining count', !tOver.strings.some(function (s) { return /-\d+ new messages left/.test(s); }));
+  check('over-limit: panel shows raw count', tOver.strings.some(function (s) { return s.indexOf('6 / 5') !== -1; }));
+}
+
 finish('theme-test');

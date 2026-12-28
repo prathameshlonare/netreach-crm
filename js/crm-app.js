@@ -285,7 +285,7 @@ function App() {
         },
           h(Icon, { name: "help", className: "w-3.5 h-3.5" }),
           h("span", null, "Shortcuts"),
-          h("span", { className: "ml-auto text-[12px] text-surface-600 font-mono" }, "?")),
+          h("span", { className: "ml-auto text-[12px] text-surface-400" }, "?")),
 
         // Export backup (JSON download of contacts + targets)
         h("button", {

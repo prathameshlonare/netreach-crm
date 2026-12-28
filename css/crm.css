@@ -263,7 +263,7 @@ select option:hover {
 select option:checked {
   font-weight: 600;
   background: var(--surface-700);
-  color: var(--surface-50);
+  color: var(--surface-100);
 }
 
 select option::checkmark {
@@ -385,7 +385,7 @@ button.sidebar-nav-item {
 .skip-link:focus-visible {
   top: 8px;
 }
-.crm-flow-svg g:focus {
+.crm-flow-svg g:focus-visible {
   outline: 2px solid var(--brand-500);
   outline-offset: 2px;
 }
@@ -462,9 +462,3 @@ button.sidebar-nav-item {
   box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.6) !important;
 }
 
-/* Primary CTA Highlight */
-.primary-cta, #add-contact-btn {
-  background-color: var(--brand-500) !important;
-  color: var(--surface-50) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
-}
