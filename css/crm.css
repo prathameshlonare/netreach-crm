@@ -27,6 +27,21 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Paper grain on the desk ground only; content sits above it via #root. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
 /* ---- Functional Interactions ---- */
 button, [role="button"] {
   transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
@@ -151,13 +166,22 @@ button:active:not(:disabled) {
 /* ---- Card Styles ---- */
 .card {
   background: var(--surface-800);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent; /* forced-colors fallback edge under the shadow ring */
   border-radius: 10px;
-  transition: border-color 140ms ease;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 150ms ease-out;
 }
 
-.card:hover {
-  border-color: var(--border-medium);
+@media (hover: hover) {
+  .card:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+/* Raised tonal panel (dashboard stat panels) */
+.raise {
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-card);
 }
 
 .card-active {
@@ -173,6 +197,7 @@ input, select, textarea {
   color: var(--surface-100);
   border-radius: 6px;
   font-size: 13px;
+  box-shadow: inset 0 1px 2px rgba(23,22,20,.05);
 }
 
 textarea {
@@ -209,7 +234,7 @@ select::picker(select) {
   color: var(--surface-100);
   border: 1px solid var(--border-subtle);
   border-radius: 10px;
-  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--shadow-float);
   padding: 6px;
   margin-top: 4px;
   min-width: anchor-size(width);
@@ -274,7 +299,7 @@ select option::checkmark {
 .sidebar-nav {
   width: 220px;
   min-width: 220px;
-  background: var(--surface-950);
+  background: var(--surface-850);
   border-right: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
@@ -295,13 +320,14 @@ select option::checkmark {
 }
 
 .sidebar-nav-item:hover {
-  background: var(--surface-800);
+  background: color-mix(in srgb, var(--surface-800) 65%, transparent);
   color: var(--surface-100);
 }
 
 .sidebar-nav-item.active {
-  background: var(--surface-700);
+  background: var(--surface-800);
   color: var(--surface-100);
+  box-shadow: 0 0 0 1px rgba(23,22,20,.05), 0 1px 2px -1px rgba(23,22,20,.08), 0 2px 4px rgba(23,22,20,.05);
 }
 
 .sidebar-nav-item.active svg {
@@ -320,9 +346,10 @@ button.sidebar-nav-item {
 .kanban-col {
   container-type: inline-size;
   container-name: kanbancol;
-  background: var(--surface-800);
+  background: var(--surface-850);
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  border-radius: 10px;
+  box-shadow: var(--shadow-well);
 }
 
 @container kanbancol (max-width: 250px) {
@@ -337,16 +364,19 @@ button.sidebar-nav-item {
 }
 
 .kanban-card {
-  background: var(--surface-700);
-  border: 1px solid var(--border-subtle);
+  background: var(--surface-800);
+  border: 1px solid transparent;
   border-radius: 10px;
   padding: 16px;
   cursor: grab;
-  transition: transform 120ms ease, border-color 120ms ease;
+  box-shadow: var(--shadow-card);
+  transition: transform 120ms ease, box-shadow 150ms ease-out;
 }
 
-.kanban-card:hover {
-  border-color: var(--border-medium);
+@media (hover: hover) {
+  .kanban-card:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
 }
 
 .kanban-card:active {

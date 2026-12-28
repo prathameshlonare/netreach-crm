@@ -4,7 +4,7 @@ const { check, section, finish, read } = require('./helpers');
 
 section('theme tokens');
 const theme = read('css/theme.css');
-check('ground is ledger paper', theme.indexOf('--surface-900: #f7f7f4') !== -1);
+check('ground is ledger paper', theme.indexOf('--surface-900: #ece9e0') !== -1);
 check('panel is white', theme.indexOf('--surface-800: #ffffff') !== -1);
 check('ink is #171716', theme.indexOf('--surface-100: #171716') !== -1);
 check('stamp red is brand 500', theme.indexOf('--brand-500: #a52a1a') !== -1);
@@ -22,7 +22,7 @@ check('kanban card shadow removed', css.indexOf('0 4px 12px') === -1);
 
 section('index shell');
 const index = read('index.html');
-check('theme-color is paper', index.indexOf('content="#f7f7f4"') !== -1);
+check('theme-color is paper', index.indexOf('content="#ece9e0"') !== -1);
 check('dark class removed', index.indexOf('<html lang="en" class="dark">') === -1);
 check('loading text sentence case', index.indexOf('LOADING NETWORKING CRM') === -1);
 
@@ -110,5 +110,16 @@ if (dashApi) {
   check('over-limit: no negative remaining count', !tOver.strings.some(function (s) { return /-\d+ new messages left/.test(s); }));
   check('over-limit: panel shows raw count', tOver.strings.some(function (s) { return s.indexOf('6 / 5') !== -1; }));
 }
+
+section('depth system (layered paper stack)');
+check('desk ground token', theme.indexOf('--surface-900: #ece9e0') !== -1);
+check('sunken token', theme.indexOf('--surface-850: #e7e3d6') !== -1);
+check('card shadow token', theme.indexOf('--shadow-card:') !== -1);
+check('float shadow token', theme.indexOf('--shadow-float:') !== -1);
+check('well inset shadow token', theme.indexOf('--shadow-well:') !== -1);
+check('grain overlay present', css.indexOf('body::before') !== -1 && css.indexOf('feTurbulence') !== -1);
+check('card uses layered shadow', css.indexOf('box-shadow: var(--shadow-card)') !== -1);
+check('kanban column is a sunken well', css.indexOf('box-shadow: var(--shadow-well)') !== -1);
+check('sidebar sits on sunken tone', css.indexOf('background: var(--surface-850)') !== -1);
 
 finish('theme-test');

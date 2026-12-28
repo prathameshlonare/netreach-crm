@@ -198,7 +198,7 @@ function DashboardView(props) {
         { value: String(dueTodayFollowUps.length), label: "Follow-ups due", accent: false },
         { value: String(overdueFollowUps.length), label: "Overdue", accent: overdueFollowUps.length > 0 }
       ].map(function (k, idx) {
-        return h("div", { key: idx, className: "bg-surface-700 rounded-[10px] p-4" },
+        return h("div", { key: idx, className: "raise bg-surface-700 rounded-[10px] p-4" },
           h("div", { className: "text-2xl font-medium tabular-nums " + (k.accent ? "text-brand-500" : "text-surface-100") }, k.value),
           h("div", { className: "text-xs text-surface-400 mt-1" }, k.label));
       })),

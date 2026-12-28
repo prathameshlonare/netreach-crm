@@ -15,8 +15,8 @@
 
   /* Surfaces (ledger ramp: ground -> panel -> tonal -> ink) */
   --surface-950: #ffffff; /* Inputs / deepest control surface */
-  --surface-900: #f7f7f4; /* Canvas / page ground */
-  --surface-850: #f1f0e9; /* Table headers / sub-panels */
+  --surface-900: #ece9e0; /* Desk ground / page canvas */
+  --surface-850: #e7e3d6; /* Sidebar / sunken wells / sub-panels */
   --surface-800: #ffffff; /* Card / panel background */
   --surface-700: #efeee8; /* Tonal panel / hover surface */
   --surface-600: #d8d6cd; /* Strong border */
@@ -80,4 +80,10 @@
   --border-subtle: rgba(23, 23, 22, 0.09);
   --border-medium: rgba(23, 23, 22, 0.16);
   --border-active: var(--brand-500);
+
+  /* Elevation (layered paper stack; neutral shadows only, no colour) */
+  --shadow-card: 0 0 0 1px rgba(23,22,20,.06), 0 1px 2px -1px rgba(23,22,20,.07), 0 10px 20px -10px rgba(23,22,20,.14);
+  --shadow-card-hover: 0 0 0 1px rgba(23,22,20,.09), 0 2px 4px -1px rgba(23,22,20,.09), 0 16px 28px -12px rgba(23,22,20,.18);
+  --shadow-float: 0 0 0 1px rgba(23,22,20,.07), 0 24px 48px -12px rgba(23,22,20,.22);
+  --shadow-well: inset 0 1px 3px rgba(23,22,20,.10);
 }
