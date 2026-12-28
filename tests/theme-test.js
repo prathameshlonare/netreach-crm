@@ -45,4 +45,15 @@ check('followup_bump draft call kept', dash.indexOf('"followup_bump"') !== -1);
 check('empty queue state present', dash.indexOf('Nothing due today') !== -1);
 check('date headline present', dash.indexOf('Nothing due today') !== -1 || dash.indexOf('toLocaleDateString') !== -1);
 
+section('no hard-coded palette classes');
+['js/crm-views.js', 'js/crm-modals.js', 'js/crm-app.js'].forEach(function (f) {
+  const src = read(f);
+  ['purple-9', 'amber-9', 'emerald-4', 'rose-', 'violet-', 'indigo-', 'cyan-', 'blue-950'].forEach(function (bad) {
+    check(f + ' free of ' + bad, src.indexOf(bad) === -1);
+  });
+  // 'slate-' needs a token boundary: translate-y contains the substring.
+  check(f + ' free of slate-', !/[\s:"']slate-/.test(src));
+});
+check('composer pill gone', read('js/crm-modals.js').indexOf('OUTREACH COMPOSER') === -1);
+
 finish('theme-test');

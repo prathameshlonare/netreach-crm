@@ -132,33 +132,21 @@ button:active:not(:disabled) {
   }
 }
 
-/* ---- Status Badges ---- */
-.badge-tier-1 {
-  background: var(--status-purple-bg);
-  color: var(--status-purple);
-  border: 1px solid var(--status-purple-border);
-}
-
-.badge-tier-2 {
-  background: var(--status-blue-bg);
-  color: var(--status-blue);
-  border: 1px solid var(--status-blue-border);
-}
-
-.badge-tier-3 {
-  background: rgba(255, 255, 255, 0.04);
+/* ---- Status Badges (quiet surface; colour lives in dots) ---- */
+.badge-tier-1, .badge-tier-2, .badge-tier-3 {
+  background: var(--surface-700);
   color: var(--surface-300);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid var(--border-subtle);
 }
 
-/* ---- Status Colors ---- */
-.status-not_contacted { background: rgba(255, 255, 255, 0.04); color: var(--surface-300); border: 1px solid rgba(255, 255, 255, 0.08); }
-.status-messaged      { background: var(--status-blue-bg); color: var(--status-blue); border: 1px solid var(--status-blue-border); }
-.status-follow_up_due { background: var(--status-warn-bg); color: var(--status-warn); border: 1px solid var(--status-warn-border); }
-.status-replied       { background: var(--status-success-bg); color: var(--status-success); border: 1px solid var(--status-success-border); }
-.status-referred      { background: var(--status-purple-bg); color: var(--status-purple); border: 1px solid var(--status-purple-border); }
-.status-interview     { background: var(--status-info-bg); color: var(--status-info); border: 1px solid var(--status-info-border); }
-.status-closed        { background: rgba(255, 255, 255, 0.03); color: var(--surface-400); border: 1px solid rgba(255, 255, 255, 0.06); }
+/* ---- Status Colors (solid pairs for light ground) ---- */
+.status-not_contacted { background: var(--surface-700); color: var(--surface-300); border: 1px solid var(--border-subtle); }
+.status-messaged      { background: var(--surface-700); color: var(--surface-100); border: 1px solid var(--border-subtle); }
+.status-follow_up_due { background: var(--surface-700); color: var(--brand-500); border: 1px solid var(--border-subtle); }
+.status-replied       { background: var(--surface-700); color: var(--status-success); border: 1px solid var(--border-subtle); }
+.status-referred      { background: var(--surface-700); color: var(--surface-100); border: 1px solid var(--border-subtle); }
+.status-interview     { background: var(--surface-700); color: var(--surface-100); border: 1px solid var(--border-subtle); }
+.status-closed        { background: var(--surface-700); color: var(--surface-400); border: 1px solid var(--border-subtle); }
 
 /* ---- Card Styles ---- */
 .card {
