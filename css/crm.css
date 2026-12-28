@@ -362,9 +362,32 @@ button.sidebar-nav-item {
 .table-row-hover:hover {
   background-color: var(--surface-700) !important;
 }
-.table-row-hover:hover .hover-actions {
+.table-row-hover:hover .hover-actions,
+.table-row-hover:focus-within .hover-actions {
   opacity: 1;
   visibility: visible;
+}
+
+/* ---- Accessibility: skip link, Flow SVG focus ---- */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: var(--surface-100);
+  color: var(--surface-50);
+  font-size: 13px;
+  font-weight: 500;
+  transition: top 120ms ease;
+}
+.skip-link:focus-visible {
+  top: 8px;
+}
+.crm-flow-svg g:focus {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
 }
 .hover-actions {
   opacity: 0;

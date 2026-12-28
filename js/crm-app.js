@@ -228,6 +228,7 @@ function App() {
   ];
 
   return h("div", { className: "flex h-screen overflow-hidden bg-surface-950 text-surface-100" },
+    h("a", { href: "#main-content", className: "skip-link" }, "Skip to main content"),
     // Toast Alert
     toast[0] ? h(ToastNotification, {
       message: toast[0].text,
@@ -384,7 +385,7 @@ function App() {
           h("span", { className: "hidden sm:inline" }, "Add Contact"))),
 
       // ---- Tab Content ----
-      h("main", { className: "flex-1 overflow-y-auto" },
+      h("main", { id: "main-content", tabIndex: -1, className: "flex-1 overflow-y-auto" },
         tab[0] === "dashboard" ? h(DashboardView, {
           contacts: contacts[0],
           targets: targets[0],

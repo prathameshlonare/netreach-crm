@@ -213,7 +213,7 @@ section('Drawer Solid Surface, Scroll Isolation, and Fullscreen Esc/Sync');
   t = render();
   const drawer = t.nodes.find(n => n.type === 'aside');
   check('right drawer renders when node clicked', !!drawer);
-  check('drawer has no backdrop-blur glass tint', drawer && drawer.props.className.indexOf('backdrop-blur') === -1 && drawer.props.className.indexOf('bg-surface-900 ') !== -1);
+  check('drawer has no backdrop-blur glass tint', drawer && drawer.props.className.indexOf('backdrop-blur') === -1 && drawer.props.className.indexOf('bg-surface-800 ') !== -1);
 
   // Wheel over [data-no-pan] drawer in fullscreen should NOT call preventDefault / zoom
   let preventedDrawerWheel = false;
