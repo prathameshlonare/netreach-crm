@@ -71,20 +71,20 @@ var INITIAL_TARGETS = [];
 
 // --- STATUS & TIER METADATA ---
 var STATUS_META = {
-  not_contacted: { label: "Not Contacted", bg: "bg-surface-800 text-slate-400 border-surface-700", dot: "bg-slate-400" },
-  messaged: { label: "Messaged", bg: "bg-blue-950/70 text-blue-300 border-blue-800/60", dot: "bg-blue-400" },
-  follow_up_due: { label: "Follow-Up Due", bg: "bg-amber-950/70 text-amber-300 border-amber-800/60", dot: "bg-amber-400" },
-  bump_sent: { label: "Bump Sent (Touch 2)", bg: "bg-orange-950/70 text-orange-300 border-orange-800/60", dot: "bg-orange-400" },
-  replied: { label: "Replied", bg: "bg-emerald-950/70 text-emerald-300 border-emerald-800/60", dot: "bg-emerald-400" },
-  referred: { label: "Referred / Applied", bg: "bg-purple-950/70 text-purple-300 border-purple-800/60", dot: "bg-purple-400" },
-  interview: { label: "Interview / Won", bg: "bg-cyan-950/70 text-cyan-300 border-cyan-800/60", dot: "bg-cyan-400" },
-  closed: { label: "Archived / Closed", bg: "bg-rose-950/60 text-rose-300 border-rose-900/40", dot: "bg-rose-500" }
+  not_contacted: { label: "Not Contacted", bg: "bg-surface-700 text-surface-300 border-surface-600", dot: "bg-surface-500" },
+  messaged: { label: "Messaged", bg: "bg-surface-700 text-surface-100 border-surface-600", dot: "bg-surface-100" },
+  follow_up_due: { label: "Follow-Up Due", bg: "bg-surface-700 text-surface-100 border-surface-600", dot: "bg-brand-500" },
+  bump_sent: { label: "Bump Sent (Touch 2)", bg: "bg-surface-700 text-surface-100 border-surface-600", dot: "bg-surface-100" },
+  replied: { label: "Replied", bg: "bg-surface-700 text-surface-100 border-surface-600", dot: "bg-success-500" },
+  referred: { label: "Referred / Applied", bg: "bg-surface-700 text-surface-100 border-surface-600", dot: "bg-surface-100" },
+  interview: { label: "Interview / Won", bg: "bg-surface-700 text-surface-100 border-surface-600", dot: "bg-surface-100" },
+  closed: { label: "Archived / Closed", bg: "bg-surface-700 text-surface-300 border-surface-600", dot: "bg-surface-500" }
 };
 
 var TIER_META = {
-  1: { label: "Tier 1: Hiring & Decision Maker", short: "T1", badge: "bg-rose-950/80 text-rose-300 border-rose-800/60" },
-  2: { label: "Tier 2: Senior & SRE / Lead", short: "T2", badge: "bg-indigo-950/80 text-indigo-300 border-indigo-800/60" },
-  3: { label: "Tier 3: Engineer & Peer", short: "T3", badge: "bg-surface-800 text-slate-300 border-surface-700" }
+  1: { label: "Tier 1: Hiring & Decision Maker", short: "T1", badge: "bg-surface-700 text-surface-300 border-surface-600" },
+  2: { label: "Tier 2: Senior & SRE / Lead", short: "T2", badge: "bg-surface-700 text-surface-300 border-surface-600" },
+  3: { label: "Tier 3: Engineer & Peer", short: "T3", badge: "bg-surface-700 text-surface-300 border-surface-600" }
 };
 
 // --- DEFAULT OUTREACH TEMPLATES ---

@@ -26,4 +26,13 @@ check('theme-color is paper', index.indexOf('content="#f7f7f4"') !== -1);
 check('dark class removed', index.indexOf('<html lang="en" class="dark">') === -1);
 check('loading text sentence case', index.indexOf('LOADING NETWORKING CRM') === -1);
 
+section('status and tier meta');
+const data = read('js/crm-data.js');
+check('no blue-950 status pill', data.indexOf('blue-950') === -1);
+check('no purple-950 status pill', data.indexOf('purple-950') === -1);
+check('no rose-950 tier pill', data.indexOf('rose-950') === -1);
+check('no indigo tier pill', data.indexOf('indigo-950') === -1);
+check('labels unchanged', data.indexOf('label: "Follow-Up Due"') !== -1 && data.indexOf('label: "Replied"') !== -1);
+check('tier labels unchanged', data.indexOf('label: "Tier 1: Hiring & Decision Maker"') !== -1);
+
 finish('theme-test');
