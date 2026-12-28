@@ -1,63 +1,67 @@
 :root {
   interpolate-size: allow-keywords;
   /* ==========================================================================
-     DESIGN TOKENS — Single Source of Truth
-     Update any value here to instantly re-theme the entire CRM.
+     LEDGER TOKENS — Single Source of Truth
+     Paper ground, ink text, one stamp-red accent. Chrome stays achromatic;
+     colour lives only in status dots and due counts.
+     Direction: docs/superpowers/specs/2026-12-28-ledger-redesign-design.md
+     Variable names are stable (tailwind-config.js maps to them); only
+     values changed in the Direction D re-theme.
      ========================================================================== */
 
   /* Typography */
   --font-sans: 'Figtree', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Surfaces (Linear Monolith: Obsidian -> Graphite -> Elevated -> Titanium Text) */
-  --surface-950: #060709; /* Deepest base / Sidebar */
-  --surface-900: #08090c; /* Canvas / Main background */
-  --surface-850: #0d0e13; /* Table headers / Sub-panels */
-  --surface-800: #12141a; /* Card / Section background */
-  --surface-700: #1a1d26; /* Elevated surface / Secondary button */
-  --surface-600: #282c3a;
-  --surface-500: #4b5263; /* Slate border & dividers */
-  --surface-400: #858d9d; /* Tertiary helper text */
-  --surface-300: #b2b8c6; /* Secondary body text */
-  --surface-200: #d8dce5; /* Muted highlight text */
-  --surface-100: #f3f4f6; /* Titanium primary text */
-  --surface-50:  #ffffff; /* Pure white */
+  /* Surfaces (ledger ramp: ground -> panel -> tonal -> ink) */
+  --surface-950: #ffffff; /* Inputs / deepest control surface */
+  --surface-900: #f7f7f4; /* Canvas / page ground */
+  --surface-850: #f1f0e9; /* Table headers / sub-panels */
+  --surface-800: #ffffff; /* Card / panel background */
+  --surface-700: #efeee8; /* Tonal panel / hover surface */
+  --surface-600: #d8d6cd; /* Strong border */
+  --surface-500: #b9b7ad; /* Border & divider */
+  --surface-400: #6f6f68; /* Muted helper text (4.72:1 on ground) */
+  --surface-300: #5c5c57; /* Secondary body text */
+  --surface-200: #3d3d39; /* Strong secondary text */
+  --surface-100: #171716; /* Ink / primary text */
+  --surface-50:  #ffffff; /* Text on ink buttons */
 
-  /* Brand Accent (Linear Electric Blue) */
-  --brand-50:  #eff4ff;
-  --brand-100: #d6e1ff;
-  --brand-200: #afc3ff;
-  --brand-300: #80a0ff;
-  --brand-400: #557eff;
-  --brand-500: #2e5cff; /* Primary CTA Action */
-  --brand-600: #1f4be5; /* Primary CTA Hover */
-  --brand-700: #1738b5;
-  --brand-800: #11298c;
-  --brand-900: #0d1e63;
-  --brand-950: #070f38;
+  /* Brand Accent (stamp red: due counts, overdue, focus) */
+  --brand-50:  #fdf1ee;
+  --brand-100: #fbe3dc;
+  --brand-200: #f7c4b4;
+  --brand-300: #ff8a75;
+  --brand-400: #d84a2b;
+  --brand-500: #a52a1a; /* Accent */
+  --brand-600: #8c2114; /* Accent hover */
+  --brand-700: #6e1a10;
+  --brand-800: #4d120b;
+  --brand-900: #330c07;
+  --brand-950: #1f0704;
 
-  /* Status Colors (Refined Translucent Tints: Zero AI-Slop Rainbow) */
-  --status-success: #34d399;
+  /* Status Colors (toned for light ground; colour carries meaning only) */
+  --status-success: #1e7d4f;
   --status-success-bg: color-mix(in srgb, var(--status-success) 8%, transparent);
   --status-success-border: color-mix(in srgb, var(--status-success) 25%, transparent);
 
-  --status-warn: #fbbf24;
+  --status-warn: #b07d10;
   --status-warn-bg: color-mix(in srgb, var(--status-warn) 8%, transparent);
   --status-warn-border: color-mix(in srgb, var(--status-warn) 25%, transparent);
 
-  --status-danger: #f87171;
+  --status-danger: #a52a1a;
   --status-danger-bg: color-mix(in srgb, var(--status-danger) 8%, transparent);
   --status-danger-border: color-mix(in srgb, var(--status-danger) 25%, transparent);
 
-  --status-info: #38bdf8;
+  --status-info: #171716;
   --status-info-bg: color-mix(in srgb, var(--status-info) 8%, transparent);
   --status-info-border: color-mix(in srgb, var(--status-info) 25%, transparent);
 
-  --status-purple: #a78bfa;
+  --status-purple: #171716;
   --status-purple-bg: color-mix(in srgb, var(--status-purple) 8%, transparent);
   --status-purple-border: color-mix(in srgb, var(--status-purple) 25%, transparent);
 
-  --status-blue: #60a5fa;
+  --status-blue: #171716;
   --status-blue-bg: color-mix(in srgb, var(--status-blue) 8%, transparent);
   --status-blue-border: color-mix(in srgb, var(--status-blue) 25%, transparent);
 
@@ -71,9 +75,9 @@
 
   /* Component UI Tokens */
   --scrollbar-track: transparent;
-  --scrollbar-thumb: var(--surface-700);
-  --scrollbar-thumb-hover: var(--surface-600);
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --border-medium: rgba(255, 255, 255, 0.12);
+  --scrollbar-thumb: var(--surface-600);
+  --scrollbar-thumb-hover: var(--surface-500);
+  --border-subtle: rgba(23, 23, 22, 0.09);
+  --border-medium: rgba(23, 23, 22, 0.16);
   --border-active: var(--brand-500);
 }
