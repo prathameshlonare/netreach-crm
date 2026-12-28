@@ -35,4 +35,14 @@ check('no indigo tier pill', data.indexOf('indigo-950') === -1);
 check('labels unchanged', data.indexOf('label: "Follow-Up Due"') !== -1 && data.indexOf('label: "Replied"') !== -1);
 check('tier labels unchanged', data.indexOf('label: "Tier 1: Hiring & Decision Maker"') !== -1);
 
+section('dashboard D structure');
+const views = read('js/crm-views.js');
+const dash = views.slice(0, views.indexOf('function PipelineBoardView'));
+check('no radial pacer', dash.indexOf('strokeDashoffset') === -1);
+check('no KPI mono values', dash.indexOf('Total Connections') === -1);
+check('due panel uses stamp red text', dash.indexOf('brand-500') !== -1);
+check('followup_bump draft call kept', dash.indexOf('"followup_bump"') !== -1);
+check('empty queue state present', dash.indexOf('Nothing due today') !== -1);
+check('date headline present', dash.indexOf('Nothing due today') !== -1 || dash.indexOf('toLocaleDateString') !== -1);
+
 finish('theme-test');

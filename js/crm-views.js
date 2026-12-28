@@ -16,16 +16,6 @@ function DashboardView(props) {
     try { return localStorage.getItem("crm_onboarding_dismissed") === "1"; } catch (e) { return false; }
   })());
 
-  var stats = M(function () {
-    var total = contacts.length;
-    var messaged = contacts.filter(function (c) { return c.status !== "not_contacted" && c.status !== "closed" }).length;
-    var replied = contacts.filter(function (c) { return c.status === "replied" || c.status === "referred" || c.status === "interview" }).length;
-    var referrals = contacts.filter(function (c) { return c.status === "referred" }).length;
-    var everContacted = contacts.filter(function (c) { return c.status !== "not_contacted" }).length;
-    var responseRate = everContacted > 0 ? Math.round((replied / everContacted) * 100) : 0;
-    return { total: total, messaged: messaged, replied: replied, referrals: referrals, rate: responseRate };
-  }, [contacts]);
-
   var overdueFollowUps = M(function () {
     return contacts.filter(function (c) {
       if (c.status !== "messaged" && c.status !== "follow_up_due") return false;
@@ -76,6 +66,16 @@ function DashboardView(props) {
       });
     }).length;
   }, [contacts]);
+
+  // Direction D headline: the date is the title, the due count is the lede.
+  var nowD = new Date();
+  var weekdayName = nowD.toLocaleDateString("en-GB", { weekday: "long" });
+  var dayMonth = nowD.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+  var dueCount = overdueFollowUps.length + dueTodayFollowUps.length;
+  var remainingText = dailyCount < 5
+    ? " " + (5 - dailyCount) + ((5 - dailyCount) === 1 ? " new message left today." : " new messages left today.")
+    : " Daily limit reached.";
+  var reviewCount = contacts.filter(isReviewNeeded).length;
 
   function addTarget() {
     var res = addTargetCompany(targets, newTargetName[0]);
@@ -178,115 +178,78 @@ function DashboardView(props) {
             "Open this folder in your AI tool and say: let's start today's networking. Or hit Draft on any contact. Cap 5 messages a day, one follow-up bump after 5 silent days.")));
     })(),
 
-    // Date and daily count (page title lives in the app header)
-    h("div", { className: "flex items-end justify-end" },
-      h("div", { className: "flex items-center gap-2 text-[11px] text-slate-500 font-mono" },
-        h("span", null, todayStr()),
-        h("span", null, "·"),
-        h("span", { className: dailyCount >= 5 ? "text-amber-400" : "text-slate-400" },
-          dailyCount + "/5 daily"))),
+    // Direction D headline: date as title, due count as the lede sentence
+    h("div", null,
+      h("h2", { className: "text-[38px] leading-[1.1] font-medium tracking-[-0.02em] text-surface-100" },
+        weekdayName + ",",
+        h("br", null),
+        dayMonth),
+      h("p", { className: "mt-3 text-[15px] leading-relaxed text-surface-300" },
+        dueCount === 0
+          ? "No follow-ups due." + remainingText
+          : [h("span", { key: "due", className: "text-brand-500 font-semibold" },
+              dueCount + (dueCount === 1 ? " follow-up due." : " follow-ups due.")),
+             remainingText])),
 
-    // KPI Cards — Clean, functional
-    h("div", { className: "grid grid-cols-2 lg:grid-cols-4 gap-4" },
+    // Three tonal stat panels (ledger tone step, no border, no shadow)
+    h("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-3" },
       [
-        { label: "Total Connections", value: stats.total, sub: "people in your network", color: "text-white" },
-        { label: " in conversation", value: stats.messaged, sub: Math.round((stats.messaged / (stats.total || 1)) * 100) + "% responded", color: "text-blue-400" },
-        { label: " replies", value: stats.rate + "%", sub: stats.replied + " responded", color: "text-emerald-400" },
-        { label: " pursuing", value: stats.referrals, sub: targets.length + " companies you're pursuing", color: "text-violet-400" }
+        { value: dailyCount + " / 5", label: "New outreach today", accent: false },
+        { value: String(dueTodayFollowUps.length), label: "Follow-ups due", accent: false },
+        { value: String(overdueFollowUps.length), label: "Overdue", accent: overdueFollowUps.length > 0 }
       ].map(function (k, idx) {
-        return h("div", { key: idx, className: "card p-4" },
-          h("div", { className: "text-2xl font-semibold font-mono tabular-nums " + k.color }, k.value),
-          h("div", { className: "text-xs font-medium text-slate-300 mt-1" }, k.label),
-          h("div", { className: "text-[11px] text-slate-500 mt-0.5" }, k.sub));
+        return h("div", { key: idx, className: "bg-surface-700 rounded-[10px] p-4" },
+          h("div", { className: "text-2xl font-medium tabular-nums " + (k.accent ? "text-brand-500" : "text-surface-100") }, k.value),
+          h("div", { className: "text-xs text-surface-400 mt-1" }, k.label));
       })),
+    h("p", { className: "text-xs text-surface-400 font-mono tabular-nums" },
+      bumpsToday + " follow-ups sent today · " + repliesToday + (repliesToday === 1 ? " reply logged" : " replies logged")),
 
-    // Daily Pacer — Tactile Radial Gauge
-    (function () {
-      var radius = 34;
-      var circumference = 2 * Math.PI * radius;
-      var cappedCount = Math.min(dailyCount, 5);
-      var offset = circumference - (circumference * (cappedCount / 5));
-      var isCapped = dailyCount >= 5;
-
-      return h("div", { className: "card p-4 flex flex-col justify-between" },
-        h("div", { className: "flex items-center justify-between mb-2" },
-          h("div", { className: "flex items-center gap-2" },
-            h("div", { className: "p-1 rounded bg-amber-500/10 text-amber-400" },
-              h(Icon, { name: "flame", className: "w-3.5 h-3.5" })),
-            h("span", { className: "text-xs font-semibold text-slate-200" }, "New outreach today")),
-          h("span", { className: "text-[12px] font-mono px-2 py-0.5 rounded-full bg-surface-700 text-slate-300 border border-white/5" }, "Cap: 5 new/day")),
-        h("div", { className: "flex items-center gap-5 py-2" },
-          h("div", { className: "relative w-20 h-20 shrink-0 flex items-center justify-center" },
-            h("svg", { className: "w-full h-full -rotate-90 transform", viewBox: "0 0 80 80" },
-              h("circle", { cx: 40, cy: 40, r: radius, stroke: "rgba(255,255,255,0.06)", strokeWidth: 6, fill: "none" }),
-              h("circle", {
-                cx: 40,
-                cy: 40,
-                r: radius,
-                stroke: isCapped ? "var(--status-warn)" : "var(--brand-500)",
-                strokeWidth: 6,
-                fill: "none",
-                strokeLinecap: "round",
-                strokeDasharray: circumference.toFixed(2),
-                strokeDashoffset: offset.toFixed(2),
-                style: { transition: "stroke-dashoffset 0.4s cubic-bezier(0.16, 1, 0.3, 1)" }
-              })),
-            h("div", { className: "absolute flex flex-col items-center justify-center" },
-              h("span", { className: "text-lg font-semibold font-mono " + (isCapped ? "text-amber-400" : "text-white") },
-                dailyCount,
-                h("span", { className: "text-[12px] text-slate-500 font-normal" }, "/5")),
-              h("span", { className: "text-[11px] text-slate-400 font-mono" }, "SENT"))),
-          h("div", { className: "space-y-1 text-xs min-w-0" },
-            h("div", { className: "flex items-center gap-1.5" },
-              h("span", { className: "w-2 h-2 rounded-full " + (isCapped ? "bg-amber-400" : "bg-emerald-400") }),
-              h("span", { className: "font-medium text-slate-200" }, isCapped ? "Daily limit reached" : "On pace")),
-            h("div", { className: "text-[11px] text-slate-400 leading-snug" },
-              isCapped
-                ? "Daily 5-touch limit hit. Pause outreach to protect LinkedIn account health."
-                : (5 - cappedCount) + " new messages left today."),
-            h("div", { className: "text-[12px] text-slate-500 font-mono pt-1" },
-              "Safe reset window: 24h rolling cadence"),
-            h("div", { className: "text-[12px] text-slate-400" },
-              bumpsToday + " follow-ups sent today · " + repliesToday + (repliesToday === 1 ? " reply logged" : " replies logged")))));
-    })(),
-
-    // Overdue / Due Today Follow-Ups
-    (overdueFollowUps.length > 0 || dueTodayFollowUps.length > 0) ? h("div", { className: "card border-amber-900/40 p-4" },
-      h("div", { className: "flex items-center gap-2 mb-3" },
-        h(Icon, { name: "alert", className: "w-4 h-4 text-amber-400" }),
-        h("span", { className: "text-xs font-semibold text-amber-300" }, "Follow-Up Radar"),
-        overdueFollowUps.length > 0 ? h("span", { className: "status-follow_up_due text-[12px] px-2 py-0.5 rounded-full font-mono" }, overdueFollowUps.length + " overdue") : null,
-        dueTodayFollowUps.length > 0 ? h("span", { className: "status-messaged text-[12px] px-2 py-0.5 rounded-full font-mono" }, dueTodayFollowUps.length + " due today") : null),
-      h("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2" },
-        overdueFollowUps.concat(dueTodayFollowUps).slice(0, 6).map(function (c) {
-          var isOverdue = daysDiff(c.followUpDate) < 0;
-          return h("div", { key: c.id, className: "bg-surface-800/50 rounded-lg p-3 flex items-center justify-between gap-3" },
-            h("div", { className: "min-w-0 flex-1" },
-              h("div", { className: "text-xs font-medium text-slate-200 truncate" }, c.name),
-              h("div", { className: "text-[11px] text-slate-500 truncate" }, c.role + (c.company ? " @ " + c.company : "")),
-              h("div", { className: "text-[11px] mt-1 font-mono " + (isOverdue ? "text-red-400" : "text-amber-400") },
-                isOverdue ? Math.abs(daysDiff(c.followUpDate)) + " days overdue" : "Due today")),
-            h("div", { className: "flex items-center gap-1.5 shrink-0" },
-              h("button", {
-                className: "px-2.5 py-1 bg-brand-600 hover:bg-brand-500 text-white rounded text-[11px] font-medium",
-                onClick: function () { onOpenDraft(c, "followup_bump") }
-              }, "Bump"),
-              h("button", {
-                className: "p-1.5 bg-surface-800 hover:bg-surface-700 text-slate-400 rounded text-[11px] border border-surface-700",
-                onClick: function () { onOpenDossier(c) }
-              }, h(Icon, { name: "edit", className: "w-3 h-3" }))));
-        }))) : null,
+    // Daily queue: overdue first, then due today. Always rendered.
+    h("div", null,
+      h("div", { className: "flex items-baseline justify-between gap-4 mb-3" },
+        h("h3", { className: "text-sm font-medium text-surface-100" }, "Due today"),
+        reviewCount > 0 ? h("button", {
+          type: "button",
+          className: "text-xs font-mono tabular-nums text-surface-400 hover:text-surface-100",
+          onClick: function () { if (onReviewNeedsReview) onReviewNeedsReview(); }
+        }, reviewCount + " need review") : null),
+      h("div", { className: "card p-0 overflow-hidden" },
+        dueCount === 0
+          ? h("div", { className: "px-5 py-6 text-sm text-surface-400" }, "Nothing due today.")
+          : overdueFollowUps.concat(dueTodayFollowUps).slice(0, 6).map(function (c) {
+            var isOverdue = daysDiff(c.followUpDate) < 0;
+            return h("div", { key: c.id, className: "flex items-center gap-4 px-5 py-3.5 border-b border-surface-700 last:border-b-0" },
+              h("span", isOverdue
+                ? { className: "w-2 h-2 rounded-full shrink-0 bg-brand-500" }
+                : { className: "w-2 h-2 rounded-full shrink-0", style: { background: "var(--status-warn)" } }),
+              h("div", { className: "min-w-0 flex-1" },
+                h("div", { className: "text-sm font-medium text-surface-100 truncate" }, c.name),
+                h("div", { className: "text-xs text-surface-400 truncate" }, c.role + (c.company ? " · " + c.company : "")),
+                h("div", { className: "text-[11px] mt-0.5 " + (isOverdue ? "text-brand-500 font-medium" : "text-surface-400") },
+                  isOverdue ? Math.abs(daysDiff(c.followUpDate)) + (Math.abs(daysDiff(c.followUpDate)) === 1 ? " day overdue" : " days overdue") : "Due today")),
+              h("div", { className: "flex items-center gap-2 shrink-0" },
+                h("button", {
+                  className: "px-4 py-2 rounded-md bg-surface-100 hover:bg-surface-200 text-surface-50 text-[13px] font-medium",
+                  onClick: function () { onOpenDraft(c, "followup_bump") }
+                }, "Write draft"),
+                h("button", {
+                  className: "p-2 rounded-md border border-surface-600 text-surface-300 hover:text-surface-100",
+                  "aria-label": "Open dossier for " + c.name,
+                  onClick: function () { onOpenDossier(c) }
+                }, h(Icon, { name: "edit", className: "w-3.5 h-3.5" }))));
+          }))),
 
     // Target Insiders
     h("div", { className: "card p-4" },
-        h("div", { className: "flex items-center justify-between mb-3 pb-3 border-b border-surface-800" },
+        h("div", { className: "flex items-center justify-between mb-3 pb-3 border-b border-surface-700" },
           h("div", null,
-            h("h3", { className: "text-sm font-semibold text-white flex items-center gap-2" },
-              h(Icon, { name: "building", className: "w-4 h-4 text-violet-400" }),
+            h("h3", { className: "text-sm font-medium text-surface-100 flex items-center gap-2" },
+              h(Icon, { name: "building", className: "w-4 h-4 text-surface-300" }),
               "Target Insiders"),
-            h("p", { className: "text-[11px] text-slate-500 mt-0.5" }, targetMatches.length + " connections at target companies")),
+            h("p", { className: "text-[11px] text-surface-400 mt-0.5" }, targetMatches.length + " connections at target companies")),
           null),
-        h("div", { className: "mb-3 pb-3 border-b border-surface-800 space-y-2" },
+        h("div", { className: "mb-3 pb-3 border-b border-surface-700 space-y-2" },
           h("div", { className: "flex gap-2" },
             h("input", {
               type: "text",
@@ -295,43 +258,43 @@ function DashboardView(props) {
               onKeyDown: function (e) { if (e.key === "Enter") addTarget(); },
               placeholder: "Add a target company…",
               "aria-label": "New target company",
-              className: "flex-1 min-w-0 px-3 py-1.5 bg-surface-950 border border-surface-700/80 rounded-lg text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-brand-500"
+              className: "flex-1 min-w-0 px-3 py-1.5 bg-surface-950 border border-surface-600 rounded-md text-xs text-surface-100 placeholder:text-surface-400 focus:outline-none focus:border-brand-500"
             }),
             h("button", {
               type: "button",
-              className: "px-3 py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-xs font-medium shrink-0",
+              className: "px-3 py-1.5 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-xs font-medium shrink-0",
               onClick: addTarget
             }, "Add")),
           targets.length ? h("div", { className: "flex flex-wrap gap-1.5" },
             targets.map(function (t) {
               return h("span", {
                 key: t.company,
-                className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-800 border border-surface-700 text-[11px] text-slate-300"
+                className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-700 border border-surface-600 text-[11px] text-surface-300"
               }, t.company,
                 h("button", {
                   type: "button",
                   "aria-label": "Remove target " + t.company,
-                  className: "text-slate-500 hover:text-red-300 font-semibold leading-none",
+                  className: "text-surface-400 hover:text-brand-500 font-semibold leading-none",
                   onClick: function () { removeTarget(t.company); }
                 }, "×"));
-            })) : h("p", { className: "text-[11px] text-slate-500" }, "No target companies yet. Add your first above.")),
+            })) : h("p", { className: "text-[11px] text-surface-400" }, "No target companies yet. Add your first above.")),
         h("div", { className: "space-y-2 max-h-80 overflow-y-auto pr-1" },
-          targetMatches.length === 0 ? h("div", { className: "text-center py-8 text-slate-600 text-xs" }, "No contacts match target companies.") :
+          targetMatches.length === 0 ? h("div", { className: "text-center py-8 text-surface-400 text-xs" }, "No contacts match target companies.") :
             targetMatches.slice(0, 8).map(function (c) {
               var tgt = getMatchTarget(c, targets);
               var sm = STATUS_META[c.status] || STATUS_META.not_contacted;
               var tm = TIER_META[c.tier] || TIER_META[2];
-              return h("div", { key: c.id, className: "bg-surface-800/50 rounded-lg p-3 flex items-center justify-between gap-3" },
+              return h("div", { key: c.id, className: "bg-surface-850 rounded-[10px] p-3 flex items-center justify-between gap-3" },
                 h("div", { className: "min-w-0 flex-1" },
                   h("div", { className: "flex items-center gap-2" },
-                    h("span", { className: "text-xs font-medium text-slate-200 truncate" }, c.name),
-                    h("span", { className: "text-[12px] px-1.5 py-0.5 rounded font-mono " + tm.badge }, tm.short)),
-                  h("div", { className: "text-[11px] text-slate-500 truncate mt-0.5" }, c.role)),
+                    h("span", { className: "text-xs font-medium text-surface-100 truncate" }, c.name),
+                    h("span", { className: "text-[12px] px-1.5 py-0.5 rounded-md border " + tm.badge }, tm.short)),
+                  h("div", { className: "text-[11px] text-surface-400 truncate mt-0.5" }, c.role)),
                 h("div", { className: "flex items-center gap-2 shrink-0" },
-                  tgt ? h("span", { className: "text-[12px] px-1.5 py-0.5 rounded bg-violet-950/80 text-violet-300 border border-violet-800/50" }, "• " + tgt.company) : null,
-                  h("span", { className: "text-[12px] px-1.5 py-0.5 rounded " + sm.bg }, sm.label),
+                  tgt ? h("span", { className: "text-[12px] px-1.5 py-0.5 rounded-md bg-surface-700 text-surface-100 border border-surface-600" }, "• " + tgt.company) : null,
+                  h("span", { className: "text-[12px] px-1.5 py-0.5 rounded-md border " + sm.bg }, sm.label),
                   c.status !== "closed" ? h("button", {
-                    className: "px-2 py-1 bg-brand-600 hover:bg-brand-500 text-white rounded text-[11px] font-medium",
+                    className: "px-2 py-1 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-[11px] font-medium",
                     onClick: function () { onOpenDraft(c, "fresher_inquiry_review") }
                   }, "Draft") : null));
             }))));
