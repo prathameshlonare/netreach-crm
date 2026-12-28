@@ -122,4 +122,13 @@ check('card uses layered shadow', css.indexOf('box-shadow: var(--shadow-card)') 
 check('kanban column is a sunken well', css.indexOf('box-shadow: var(--shadow-well)') !== -1);
 check('sidebar sits on sunken tone', css.indexOf('background: var(--surface-850)') !== -1);
 
+section('motion details');
+check('shared ease-out token', theme.indexOf('--ease-out: cubic-bezier(0.22, 1, 0.36, 1)') !== -1);
+check('button press transition includes transform', css.indexOf('transform 100ms var(--ease-out)') !== -1);
+check('modal enter uses shared curve', css.indexOf('animation: modalIn 140ms var(--ease-out) forwards') !== -1);
+check('view swap fade present', css.indexOf('main > div') !== -1 && css.indexOf('@keyframes viewIn') !== -1);
+check('toast pauses on hover', css.indexOf('.toast-anim:hover') !== -1 && css.indexOf('animation-play-state: paused') !== -1);
+check('overscroll containment beyond kanban', css.split('overscroll-behavior: contain').length > 2);
+check('tap highlight transparent', css.indexOf('-webkit-tap-highlight-color: transparent') !== -1);
+
 finish('theme-test');

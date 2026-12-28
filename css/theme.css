@@ -80,6 +80,7 @@
   --border-subtle: rgba(23, 23, 22, 0.09);
   --border-medium: rgba(23, 23, 22, 0.16);
   --border-active: var(--brand-500);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* critically damped curve, no overshoot */
 
   /* Elevation (layered paper stack; neutral shadows only, no colour) */
   --shadow-card: 0 0 0 1px rgba(23,22,20,.06), 0 1px 2px -1px rgba(23,22,20,.07), 0 10px 20px -10px rgba(23,22,20,.14);

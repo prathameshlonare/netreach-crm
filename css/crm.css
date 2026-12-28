@@ -25,6 +25,26 @@ body {
   padding: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* View swap: short crossfade when a tab view mounts */
+main > div {
+  animation: viewIn 160ms var(--ease-out);
+}
+
+@keyframes viewIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Scroll containment: inner scrollers never chain into the app shell */
+main, .sidebar-nav {
+  overscroll-behavior: contain;
+}
+
+.crm-dialog [class*="overflow-y-auto"] {
+  overscroll-behavior: contain;
 }
 
 /* Paper grain on the desk ground only; content sits above it via #root. */
@@ -44,11 +64,11 @@ body::before {
 
 /* ---- Functional Interactions ---- */
 button, [role="button"] {
-  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out), border-color 120ms var(--ease-out), transform 100ms var(--ease-out);
 }
 
 a {
-  transition: color 120ms ease;
+  transition: color 120ms var(--ease-out);
 }
 
 button:active:not(:disabled) {
@@ -91,7 +111,7 @@ button:active:not(:disabled) {
 
 /* ---- Modals ---- */
 .modal-enter {
-  animation: modalIn 140ms ease-out forwards;
+  animation: modalIn 140ms var(--ease-out) forwards;
 }
 
 @keyframes modalIn {
@@ -122,7 +142,12 @@ button:active:not(:disabled) {
 
 /* ---- Toast Notifications ---- */
 .toast-anim {
-  animation: toastIn 150ms ease-out, toastOut 200ms ease-in 2.8s forwards;
+  animation: toastIn 150ms var(--ease-out), toastOut 200ms ease-in 2.8s forwards;
+}
+
+.toast-anim:hover,
+.toast-anim:focus-within {
+  animation-play-state: paused;
 }
 
 @keyframes toastIn {
@@ -169,7 +194,7 @@ button:active:not(:disabled) {
   border: 1px solid transparent; /* forced-colors fallback edge under the shadow ring */
   border-radius: 10px;
   box-shadow: var(--shadow-card);
-  transition: box-shadow 150ms ease-out;
+  transition: box-shadow 150ms var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -244,8 +269,8 @@ select::picker(select) {
   transition:
     display,
     overlay,
-    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 200ms var(--ease-out),
+    height 200ms var(--ease-out);
   transition-behavior: allow-discrete;
   opacity: 0;
   height: 0;
@@ -265,7 +290,7 @@ select:open::picker(select) {
 
 select::picker-icon {
   color: var(--surface-300);
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 200ms var(--ease-out);
   margin-inline-start: 6px;
 }
 
@@ -316,7 +341,7 @@ select option::checkmark {
   border-radius: 6px;
   margin: 2px 8px;
   cursor: pointer;
-  transition: background-color 100ms ease, color 100ms ease;
+  transition: background-color 100ms var(--ease-out), color 100ms var(--ease-out);
 }
 
 .sidebar-nav-item:hover {
@@ -370,7 +395,7 @@ button.sidebar-nav-item {
   padding: 16px;
   cursor: grab;
   box-shadow: var(--shadow-card);
-  transition: transform 120ms ease, box-shadow 150ms ease-out;
+  transition: transform 120ms var(--ease-out), box-shadow 150ms var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -387,7 +412,7 @@ button.sidebar-nav-item {
 .table-row-hover {
   content-visibility: auto;
   contain-intrinsic-size: 0 44px;
-  transition: background-color 100ms ease;
+  transition: background-color 100ms var(--ease-out);
 }
 .table-row-hover:hover {
   background-color: var(--surface-700) !important;
@@ -410,7 +435,7 @@ button.sidebar-nav-item {
   color: var(--surface-50);
   font-size: 13px;
   font-weight: 500;
-  transition: top 120ms ease;
+  transition: top 120ms var(--ease-out);
 }
 .skip-link:focus-visible {
   top: 8px;
@@ -422,7 +447,7 @@ button.sidebar-nav-item {
 .hover-actions {
   opacity: 0;
   visibility: hidden;
-  transition: opacity 120ms ease;
+  transition: opacity 120ms var(--ease-out);
 }
 
 /* ---- Responsive Sidebar Collapse ---- */
