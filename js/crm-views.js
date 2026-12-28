@@ -6,9 +6,12 @@ function DashboardView(props) {
   var onOpenDossier = props.onOpenDossier;
   var onEditProfile = props.onEditProfile;
   var onReviewNeedsReview = props.onReviewNeedsReview;
+  var setTargets = props.setTargets;
+  var showToast = props.showToast;
   var setTab = props.setTab;
 
   var obExpanded = S(false);
+  var newTargetName = S("");
   var obDismissed = S((function () {
     try { return localStorage.getItem("crm_onboarding_dismissed") === "1"; } catch (e) { return false; }
   })());
@@ -57,6 +60,38 @@ function DashboardView(props) {
       return messagedLogs[messagedLogs.length - 1].date === t;
     }).length;
   }, [contacts]);
+
+  var bumpsToday = M(function () {
+    var t = todayStr();
+    return contacts.filter(function (c) {
+      return (c.history || []).some(function (h) { return h.action === "bump_sent" && h.date === t; });
+    }).length;
+  }, [contacts]);
+
+  var repliesToday = M(function () {
+    var t = todayStr();
+    return contacts.filter(function (c) {
+      return (c.history || []).some(function (h) {
+        return (h.action === "replied" || h.action === "referred" || h.action === "interview") && h.date === t;
+      });
+    }).length;
+  }, [contacts]);
+
+  function addTarget() {
+    var res = addTargetCompany(targets, newTargetName[0]);
+    if (!res.added) {
+      if (showToast) showToast(res.duplicate ? "Already a target company" : "Type a company name first");
+      return;
+    }
+    if (setTargets) setTargets(res.targets);
+    newTargetName[1]("");
+    if (showToast) showToast("Target added: " + res.targets[res.targets.length - 1].company);
+  }
+
+  function removeTarget(name) {
+    if (setTargets) setTargets(removeTargetCompany(targets, name));
+    if (showToast) showToast("Removed target: " + name);
+  }
 
   return h("div", { className: "p-6 max-w-[1400px] mx-auto space-y-6" },
     // Getting-started onboarding card. Shown until profile is filled,
@@ -178,8 +213,8 @@ function DashboardView(props) {
           h("div", { className: "flex items-center gap-2" },
             h("div", { className: "p-1 rounded bg-amber-500/10 text-amber-400" },
               h(Icon, { name: "flame", className: "w-3.5 h-3.5" })),
-            h("span", { className: "text-xs font-semibold text-slate-200" }, "Daily Outreach Pacer")),
-          h("span", { className: "text-[12px] font-mono px-2 py-0.5 rounded-full bg-surface-700 text-slate-300 border border-white/5" }, "Safe Cap: 5/day")),
+            h("span", { className: "text-xs font-semibold text-slate-200" }, "New outreach today")),
+          h("span", { className: "text-[12px] font-mono px-2 py-0.5 rounded-full bg-surface-700 text-slate-300 border border-white/5" }, "Cap: 5 new/day")),
         h("div", { className: "flex items-center gap-5 py-2" },
           h("div", { className: "relative w-20 h-20 shrink-0 flex items-center justify-center" },
             h("svg", { className: "w-full h-full -rotate-90 transform", viewBox: "0 0 80 80" },
@@ -208,9 +243,11 @@ function DashboardView(props) {
             h("div", { className: "text-[11px] text-slate-400 leading-snug" },
               isCapped
                 ? "Daily 5-touch limit hit. Pause outreach to protect LinkedIn account health."
-                : (5 - dailyCount) + " messages remaining today before threshold."),
+                : (5 - cappedCount) + " new messages left today."),
             h("div", { className: "text-[12px] text-slate-500 font-mono pt-1" },
-              "Safe reset window: 24h rolling cadence"))));
+              "Safe reset window: 24h rolling cadence"),
+            h("div", { className: "text-[12px] text-slate-400" },
+              bumpsToday + " follow-ups sent today · " + repliesToday + (repliesToday === 1 ? " reply logged" : " replies logged")))));
     })(),
 
     // Overdue / Due Today Follow-Ups
@@ -249,6 +286,35 @@ function DashboardView(props) {
               "Target Insiders"),
             h("p", { className: "text-[11px] text-slate-500 mt-0.5" }, targetMatches.length + " connections at target companies")),
           null),
+        h("div", { className: "mb-3 pb-3 border-b border-surface-800 space-y-2" },
+          h("div", { className: "flex gap-2" },
+            h("input", {
+              type: "text",
+              value: newTargetName[0],
+              onChange: function (e) { newTargetName[1](e.target.value); },
+              onKeyDown: function (e) { if (e.key === "Enter") addTarget(); },
+              placeholder: "Add a target company…",
+              "aria-label": "New target company",
+              className: "flex-1 min-w-0 px-3 py-1.5 bg-surface-950 border border-surface-700/80 rounded-lg text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-brand-500"
+            }),
+            h("button", {
+              type: "button",
+              className: "px-3 py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-xs font-medium shrink-0",
+              onClick: addTarget
+            }, "Add")),
+          targets.length ? h("div", { className: "flex flex-wrap gap-1.5" },
+            targets.map(function (t) {
+              return h("span", {
+                key: t.company,
+                className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-800 border border-surface-700 text-[11px] text-slate-300"
+              }, t.company,
+                h("button", {
+                  type: "button",
+                  "aria-label": "Remove target " + t.company,
+                  className: "text-slate-500 hover:text-red-300 font-semibold leading-none",
+                  onClick: function () { removeTarget(t.company); }
+                }, "×"));
+            })) : h("p", { className: "text-[11px] text-slate-500" }, "No target companies yet. Add your first above.")),
         h("div", { className: "space-y-2 max-h-80 overflow-y-auto pr-1" },
           targetMatches.length === 0 ? h("div", { className: "text-center py-8 text-slate-600 text-xs" }, "No contacts match target companies.") :
             targetMatches.slice(0, 8).map(function (c) {
@@ -559,6 +625,23 @@ function countVisibleSelected(selectedIds, visibleContacts) {
   return selectedIds.filter(function (id) {
     return visibleContacts.some(function (c) { return c.id === id; });
   }).length;
+}
+
+function addTargetCompany(targets, name) {
+  var clean = String(name || "").trim();
+  var list = targets || [];
+  if (!clean) return { targets: list, added: false };
+  var exists = list.some(function (t) {
+    return String((t && t.company) || "").trim().toLowerCase() === clean.toLowerCase();
+  });
+  if (exists) return { targets: list, added: false, duplicate: true };
+  return { targets: list.concat([{ company: clean }]), added: true };
+}
+
+function removeTargetCompany(targets, name) {
+  return (targets || []).filter(function (t) {
+    return !t || String(t.company || "") !== String(name || "");
+  });
 }
 
 function ContactsDirectoryView(props) {

@@ -395,6 +395,8 @@ function App() {
             try { sessionStorage.setItem("crm_open_needs_review", "1"); } catch (e) {}
             switchTab("directory");
           },
+          setTargets: setTargets,
+          showToast: showToast,
           setTab: switchTab
         }) :
           tab[0] === "pipeline" ? h(PipelineBoardView, {

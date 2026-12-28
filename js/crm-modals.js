@@ -525,7 +525,21 @@ function ContactDossierModal(props) {
 
   function handleSaveContact(e) {
     e.preventDefault();
-    onSave(fm[0]);
+    var updated = fm[0];
+    // A status change made in this form must log activity like every other
+    // path (pipeline select, bulk, log form), or daily counters miss it.
+    if (updated.status && updated.status !== contact.status) {
+      updated = Object.assign({}, updated, {
+        history: (updated.history || []).concat([{
+          id: Date.now() + Math.random(),
+          date: todayStr(),
+          action: updated.status,
+          note: "Status changed to " + ((STATUS_META[updated.status] || {}).label || updated.status)
+        }])
+      });
+      fm[1](updated);
+    }
+    onSave(updated);
     editing[1](false);
   }
 
