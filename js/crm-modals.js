@@ -9,9 +9,9 @@ function ToastNotification(props) {
   return h("div", {
     role: "status",
     "aria-live": "polite",
-    className: "fixed bottom-6 right-6 z-50 toast-anim flex items-center gap-3 bg-surface-800 border border-surface-600 text-surface-100 px-4 py-3 rounded-xl shadow-lg backdrop-blur-xl"
+    className: "fixed bottom-6 right-6 z-50 toast-anim flex items-center gap-3 bg-surface-800 border border-surface-600 text-surface-100 px-4 py-3 rounded-md shadow-lg backdrop-blur-xl"
   },
-    h("div", { className: "w-6 h-6 rounded-lg flex items-center justify-center shrink-0 " + (isError ? "bg-brand-500/20 text-brand-500" : "bg-brand-500/20 text-brand-500") },
+    h("div", { className: "w-6 h-6 rounded-md flex items-center justify-center shrink-0 " + (isError ? "bg-brand-500/20 text-brand-500" : "bg-brand-500/20 text-brand-500") },
       h(Icon, { name: isError ? "alert" : "check", className: "w-3.5 h-3.5" })),
     h("div", { className: "text-xs font-semibold pr-2 font-mono" }, props.message),
     props.actionLabel ? h("button", {
@@ -92,7 +92,7 @@ function QuickAssetsModal(props) {
             h("div", { className: "text-[11px] text-surface-400 mt-0.5" }, a.desc)),
           h("button", {
             type: "button",
-            className: "px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-colors flex items-center gap-1 " + (isCopied ? "bg-success-500 text-white" : "bg-surface-700 hover:bg-surface-100 text-surface-300 hover:text-surface-50")
+            className: "px-3 py-1.5 rounded-md text-xs font-semibold shrink-0 transition-colors flex items-center gap-1 " + (isCopied ? "bg-success-500 text-white" : "bg-surface-700 hover:bg-surface-100 text-surface-300 hover:text-surface-50")
           }, h(Icon, { name: isCopied ? "check" : "copy", className: "w-3.5 h-3.5" }), isCopied ? "Copied!" : "Copy"));
       })));
 }
@@ -256,7 +256,7 @@ function ProfileFormModal(props) {
     });
   }
 
-  var inputCls = "w-full px-2.5 py-2 text-xs bg-surface-950 border border-surface-600 rounded-lg text-surface-100 placeholder:text-surface-400 focus:outline-none focus:border-brand-500";
+  var inputCls = "w-full px-2.5 py-2 text-xs bg-surface-950 border border-surface-600 rounded-md text-surface-100 placeholder:text-surface-400 focus:outline-none focus:border-brand-500";
 
   function renderField(label, state, placeholder, errKey) {
     var err = errKey ? fErrors[0][errKey] : null;
@@ -312,7 +312,7 @@ function ProfileFormModal(props) {
           fProjects[0].map(function (p, i) {
             var nameErr = fErrors[0]["p" + i + "name"];
             var bulletErr = fErrors[0]["p" + i + "bullets"];
-            return h("div", { key: i, className: "border border-surface-600/70 rounded-lg p-3 space-y-2" },
+            return h("div", { key: i, className: "border border-surface-600/70 rounded-[10px] p-3 space-y-2" },
               h("div", { className: "flex gap-2 items-start" },
                 h("input", {
                   type: "text", value: p.name, placeholder: "Project name" + (i === 0 ? " (featured in drafts)" : ""),
@@ -359,12 +359,12 @@ function ProfileFormModal(props) {
     h("div", { className: "flex items-center justify-end gap-2 pt-2 border-t border-surface-600" },
       h("button", {
         type: "button",
-        className: "px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-800 hover:bg-surface-700 text-surface-300",
+        className: "px-3 py-1.5 rounded-md text-xs font-medium bg-surface-800 hover:bg-surface-700 text-surface-300",
         onClick: onClose
       }, "Cancel"),
       h("button", {
         type: "button",
-        className: "px-4 py-1.5 rounded-lg text-xs font-medium bg-surface-100 hover:bg-surface-200 text-surface-50",
+        className: "px-4 py-1.5 rounded-md text-xs font-medium bg-surface-100 hover:bg-surface-200 text-surface-50",
         onClick: handleSave
       }, "Save Profile")));
 }
@@ -408,9 +408,9 @@ function ShortcutsModal(props) {
 
     h("div", { className: "space-y-2 text-xs" },
       shortcuts.map(function (s, i) {
-        return h("div", { key: i, className: "flex items-center justify-between p-2 bg-surface-850 rounded-xl border border-surface-600" },
+        return h("div", { key: i, className: "flex items-center justify-between p-2 bg-surface-850 rounded-md border border-surface-600" },
           h("span", { className: "text-surface-300" }, s.desc),
-          h("kbd", { className: "px-2.5 py-1 bg-surface-800 text-brand-500 font-mono text-[11px] rounded-lg border border-surface-600 font-semibold" }, s.key));
+          h("kbd", { className: "px-2.5 py-1 bg-surface-800 text-brand-500 font-mono text-[11px] rounded-md border border-surface-600 font-semibold" }, s.key));
       })));
 }
 
@@ -642,7 +642,7 @@ function ContactDossierModal(props) {
               "Target: " + tgt.company) : null),
           h("p", { className: "text-xs text-surface-400 mt-1" },
             (contact.role || "Role Pending") + (contact.company ? " @ " + contact.company : ""))),
-        h("button", { className: "text-surface-400 hover:text-surface-100 p-1 rounded-lg", "aria-label": "Close contact details", onClick: attemptClose },
+        h("button", { className: "text-surface-400 hover:text-surface-100 p-1 rounded-md", "aria-label": "Close contact details", onClick: attemptClose },
           h(Icon, { name: "x", className: "w-5 h-5" }))),
 
       confirmDiscard[0] ? h("div", { className: "px-6 py-3 border-b border-surface-600 bg-surface-700 flex items-center justify-between gap-3" },
@@ -650,12 +650,12 @@ function ContactDossierModal(props) {
         h("div", { className: "flex items-center gap-2 shrink-0" },
           h("button", {
             type: "button",
-            className: "px-3 py-1.5 rounded-lg border border-surface-600 bg-surface-900 text-surface-300 text-xs font-medium",
+            className: "px-3 py-1.5 rounded-md border border-surface-600 bg-surface-900 text-surface-300 text-xs font-medium",
             onClick: function () { confirmDiscard[1](false); }
           }, "Keep editing"),
           h("button", {
             type: "button",
-            className: "px-3 py-1.5 rounded-lg bg-surface-100 hover:bg-surface-200 text-surface-50 text-xs font-semibold",
+            className: "px-3 py-1.5 rounded-md bg-surface-100 hover:bg-surface-200 text-surface-50 text-xs font-semibold",
             onClick: onClose
           }, "Discard changes"))) : null,
 
@@ -687,7 +687,7 @@ function ContactDossierModal(props) {
                   required: true,
                   value: fm[0].name || "",
                   onChange: function (e) { fm[1](Object.assign({}, fm[0], { name: e.target.value })); genErr[1](""); },
-                  className: "w-full bg-surface-800 border border-surface-600 rounded-lg px-3 py-2 text-surface-100 focus:outline-none focus:border-brand-500 font-mono"
+                  className: "w-full bg-surface-800 border border-surface-600 rounded-md px-3 py-2 text-surface-100 focus:outline-none focus:border-brand-500 font-mono"
                 }))),
             h("div", null,
               h("label", { className: "block" },
@@ -698,7 +698,7 @@ function ContactDossierModal(props) {
                   spellCheck: false,
                   value: fm[0].company || "",
                   onChange: function (e) { fm[1](Object.assign({}, fm[0], { company: e.target.value })) },
-                  className: "w-full bg-surface-800 border border-surface-600 rounded-lg px-3 py-2 text-surface-100 focus:outline-none focus:border-brand-500 font-mono"
+                  className: "w-full bg-surface-800 border border-surface-600 rounded-md px-3 py-2 text-surface-100 focus:outline-none focus:border-brand-500 font-mono"
                 }))),
             h("div", null,
               h("label", { className: "block" },
@@ -709,7 +709,7 @@ function ContactDossierModal(props) {
                   spellCheck: false,
                   value: fm[0].role || "",
                   onChange: function (e) { fm[1](Object.assign({}, fm[0], { role: e.target.value })) },
-                  className: "w-full bg-surface-800 border border-surface-600 rounded-lg px-3 py-2 text-surface-100 focus:outline-none focus:border-brand-500 font-mono"
+                  className: "w-full bg-surface-800 border border-surface-600 rounded-md px-3 py-2 text-surface-100 focus:outline-none focus:border-brand-500 font-mono"
                 }))),
             h("div", null,
               h("label", { className: "block" },
@@ -718,7 +718,7 @@ function ContactDossierModal(props) {
                   name: "tier",
                   value: fm[0].tier || 2,
                   onChange: function (e) { fm[1](Object.assign({}, fm[0], { tier: parseInt(e.target.value) })) },
-                  className: "w-full bg-surface-800 border border-surface-600 rounded-lg px-3 py-2 text-surface-100 focus:outline-none"
+                  className: "w-full bg-surface-800 border border-surface-600 rounded-md px-3 py-2 text-surface-100 focus:outline-none"
                 },
                   h("option", { value: 1 }, "Tier 1: Hiring Manager / Recruiter"),
                   h("option", { value: 2 }, "Tier 2: Senior Engineer / SRE / Lead"),
@@ -730,7 +730,7 @@ function ContactDossierModal(props) {
                   name: "status",
                   value: fm[0].status || "not_contacted",
                   onChange: function (e) { fm[1](Object.assign({}, fm[0], { status: e.target.value })) },
-                  className: "w-full bg-surface-800 border border-surface-600 rounded-lg px-3 py-2 text-surface-100 focus:outline-none"
+                  className: "w-full bg-surface-800 border border-surface-600 rounded-md px-3 py-2 text-surface-100 focus:outline-none"
                 },
                   Object.keys(STATUS_META).map(function (sk) {
                     return h("option", { key: sk, value: sk }, STATUS_META[sk].label);
@@ -741,7 +741,7 @@ function ContactDossierModal(props) {
                 type: "date",
                 value: fm[0].followUpDate || "",
                 onChange: function (e) { fm[1](Object.assign({}, fm[0], { followUpDate: e.target.value })) },
-                className: "w-full bg-surface-800 border border-surface-600 rounded-lg px-3 py-2 text-surface-100 focus:outline-none font-mono"
+                className: "w-full bg-surface-800 border border-surface-600 rounded-md px-3 py-2 text-surface-100 focus:outline-none font-mono"
               })),
 
             // Quick Follow Up Presets
@@ -751,7 +751,7 @@ function ContactDossierModal(props) {
                 return h("button", {
                   key: i,
                   type: "button",
-                  className: "px-2.5 py-1 bg-surface-800 hover:bg-surface-700 text-surface-300 rounded-lg text-[11px] border border-surface-600",
+                  className: "px-2.5 py-1 bg-surface-800 hover:bg-surface-700 text-surface-300 rounded-md text-[11px] border border-surface-600",
                   onClick: function () { setQuickFollowUp(b.d) }
                 }, b.l);
               })),
@@ -762,7 +762,7 @@ function ContactDossierModal(props) {
                 value: fm[0].signal || "",
                 onChange: function (e) { fm[1](Object.assign({}, fm[0], { signal: e.target.value })) },
                 placeholder: "e.g. 3x AWS, CKA cert, Hiring tag, Ex-Amazon",
-                className: "w-full bg-surface-800 border border-surface-600 rounded-lg px-3 py-2 text-surface-100 focus:outline-none"
+                className: "w-full bg-surface-800 border border-surface-600 rounded-md px-3 py-2 text-surface-100 focus:outline-none"
               })),
 
             h("div", null,
@@ -772,25 +772,25 @@ function ContactDossierModal(props) {
                 value: fm[0].notes || "",
                 onChange: function (e) { fm[1](Object.assign({}, fm[0], { notes: e.target.value })) },
                 placeholder: "Conversation notes, referral links, resume feedback...",
-                className: "w-full bg-surface-800 border border-surface-600 rounded-lg px-3 py-2 text-surface-100 focus:outline-none resize-none"
+                className: "w-full bg-surface-800 border border-surface-600 rounded-md px-3 py-2 text-surface-100 focus:outline-none resize-none"
               })),
 
             h("div", { className: "pt-2 flex justify-end gap-2" },
               h("button", {
                 type: "button",
-                className: "px-5 py-2 border border-surface-600 text-surface-300 rounded-xl font-semibold cursor-pointer",
+                className: "px-5 py-2 border border-surface-600 text-surface-300 rounded-md font-semibold cursor-pointer",
                 onClick: function () { fm[1](Object.assign({}, contact)); editing[1](false); }
               }, "Cancel"),
               h("button", {
                 type: "submit",
-                className: "px-5 py-2 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md font-semibold shadow-sm cursor-pointer"
+                className: "px-5 py-2 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md font-semibold cursor-pointer"
               }, "Save Contact Changes")))
           : h("div", { className: "space-y-1 text-xs" },
               h("div", { className: "flex justify-end pb-1" },
                 h("button", {
                   type: "button",
                   "aria-label": "Edit contact details",
-                  className: "px-4 py-1.5 border border-surface-600 text-surface-100 rounded-lg text-xs font-medium",
+                  className: "px-4 py-1.5 border border-surface-600 text-surface-100 rounded-md text-xs font-medium",
                   onClick: function () { editing[1](true); }
                 }, "Edit")),
               readRow("Full Name", fm[0].name),
@@ -821,7 +821,7 @@ function ContactDossierModal(props) {
                 h("select", {
                   value: newAction[0],
                   onChange: function (e) { newAction[1](e.target.value) },
-                  className: "bg-surface-850 border border-surface-600 rounded-lg px-3 py-2 text-surface-100 focus:outline-none"
+                  className: "bg-surface-850 border border-surface-600 rounded-md px-3 py-2 text-surface-100 focus:outline-none"
                 },
                   Object.keys(STATUS_META).map(function (sk) {
                     return h("option", { key: sk, value: sk }, STATUS_META[sk].label);
@@ -831,7 +831,7 @@ function ContactDossierModal(props) {
                   value: newNote[0],
                   onChange: function (e) { newNote[1](e.target.value) },
                   placeholder: "What was discussed / sent?",
-                  className: "col-span-2 bg-surface-850 border border-surface-600 rounded-lg px-3 py-2 text-surface-100 focus:outline-none focus:border-brand-500"
+                  className: "col-span-2 bg-surface-850 border border-surface-600 rounded-md px-3 py-2 text-surface-100 focus:outline-none focus:border-brand-500"
                 })),
               h("div", { className: "flex justify-end" },
                 h("button", {
@@ -867,7 +867,7 @@ function ContactDossierModal(props) {
                           h("select", {
                             value: ed.action,
                             onChange: function (e) { editingLog[1](Object.assign({}, ed, { action: e.target.value })) },
-                            className: "bg-surface-850 border border-surface-600 rounded-lg px-2.5 py-1.5 text-surface-100 focus:outline-none"
+                            className: "bg-surface-850 border border-surface-600 rounded-md px-2.5 py-1.5 text-surface-100 focus:outline-none"
                           },
                             Object.keys(STATUS_META).map(function (sk) {
                               return h("option", { key: sk, value: sk }, STATUS_META[sk].label);
@@ -876,20 +876,20 @@ function ContactDossierModal(props) {
                             type: "date",
                             value: ed.date,
                             onChange: function (e) { editingLog[1](Object.assign({}, ed, { date: e.target.value })) },
-                            className: "bg-surface-850 border border-surface-600 rounded-lg px-2.5 py-1.5 text-surface-100 font-mono focus:outline-none"
+                            className: "bg-surface-850 border border-surface-600 rounded-md px-2.5 py-1.5 text-surface-100 font-mono focus:outline-none"
                           })),
                         h("input", {
                           autoFocus: true,
                           value: ed.note,
                           onChange: function (e) { editingLog[1](Object.assign({}, ed, { note: e.target.value })) },
                           placeholder: "Update note...",
-                          className: "w-full bg-surface-850 border border-surface-600 rounded-lg px-2.5 py-1.5 text-surface-100 focus:outline-none focus:border-brand-500"
+                          className: "w-full bg-surface-850 border border-surface-600 rounded-md px-2.5 py-1.5 text-surface-100 focus:outline-none focus:border-brand-500"
                         }),
                         h("div", { className: "flex items-center justify-end gap-2" },
                           h("button", {
                             type: "button",
                             onClick: function () { editingLog[1](null) },
-                            className: "px-3 py-1 bg-surface-800 hover:bg-surface-700 text-surface-300 rounded-lg"
+                            className: "px-3 py-1 bg-surface-800 hover:bg-surface-700 text-surface-300 rounded-md"
                           }, "Cancel"),
                           h("button", {
                             type: "submit",
@@ -936,12 +936,12 @@ function ContactDossierModal(props) {
         h("div", { className: "flex items-center gap-2" },
           h("button", {
             type: "button",
-            className: "px-4 py-2 bg-surface-800 hover:bg-surface-700 text-surface-300 rounded-xl text-xs font-medium flex items-center gap-1.5",
+            className: "px-4 py-2 bg-surface-800 hover:bg-surface-700 text-surface-300 rounded-md text-xs font-medium flex items-center gap-1.5",
             onClick: function () { window.open(getLinkedInSearchUrl(fm[0]), "_blank") }
           }, h(Icon, { name: "external", className: "w-3.5 h-3.5" }), "Search on LinkedIn"),
           (onDelete && (contact.name || "").trim()) ? h("button", {
             type: "button",
-            className: "px-3 py-2 bg-surface-700 hover:bg-surface-600 text-brand-500 border border-surface-600 rounded-xl text-xs font-medium flex items-center gap-1.5",
+            className: "px-3 py-2 bg-surface-700 hover:bg-surface-600 text-brand-500 border border-surface-600 rounded-md text-xs font-medium flex items-center gap-1.5",
             onClick: function () {
               if (confirm("Delete '" + (fm[0].name || contact.name) + "'?")) {
                 onDelete(fm[0]);
@@ -952,7 +952,7 @@ function ContactDossierModal(props) {
           genErr[0] ? h("span", { className: "text-brand-500 text-xs" }, genErr[0]) : null,
           h("button", {
             type: "button",
-            className: "px-4 py-2 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-xs font-semibold shadow-sm flex items-center gap-1.5",
+            className: "px-4 py-2 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-xs font-semibold flex items-center gap-1.5",
             onClick: function () {
               var current = fm[0];
               if ((current.name || "").trim()) {
@@ -1149,22 +1149,22 @@ function OutreachDraftModal(props) {
         h("div", { className: "flex items-center gap-2 shrink-0" },
           h("button", {
             type: "button",
-            className: "px-3 py-1.5 rounded-lg border border-surface-600 bg-surface-900 text-surface-300 text-xs font-medium",
+            className: "px-3 py-1.5 rounded-md border border-surface-600 bg-surface-900 text-surface-300 text-xs font-medium",
             onClick: function () { confirmDiscard[1](false); }
           }, "Keep editing"),
           h("button", {
             type: "button",
-            className: "px-3 py-1.5 rounded-lg bg-surface-100 hover:bg-surface-200 text-surface-50 text-xs font-semibold",
+            className: "px-3 py-1.5 rounded-md bg-surface-100 hover:bg-surface-200 text-surface-50 text-xs font-semibold",
             onClick: onClose
           }, "Discard draft"))) : null,
 
       // Template Selector Pills
-      h("div", { className: "px-5 py-3 border-b border-surface-600 bg-surface-950/30 flex gap-2 flex-wrap" },
+      h("div", { className: "px-5 py-3 border-b border-surface-600 bg-surface-950/30 flex gap-2 flex-wrap overflow-x-auto" },
         allTemplates.map(function (tpl) {
           var isSel = selectedTplId[0] === tpl.id;
           return h("button", {
             key: tpl.id,
-            className: "px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors " + (isSel ? "bg-surface-100 text-surface-50" : "bg-surface-800 text-surface-400 hover:text-surface-100 border border-surface-600"),
+            className: "px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors " + (isSel ? "bg-surface-100 text-surface-50" : "bg-surface-800 text-surface-400 hover:text-surface-100 border border-surface-600"),
             onClick: function () { selectedTplId[1](tpl.id) }
           }, tpl.name);
         })),
@@ -1177,25 +1177,25 @@ function OutreachDraftModal(props) {
             draftWordCount(editedText[0]) + " words" + (draftOverTarget(editedText[0]) ? " · over 65-word target" : ""))),
         // Send-time guards. Both are stated here rather than only in the header
         // badge, because this is the last screen before the message leaves.
-        (roleUnverified || lostCompanyName) ? h("div", { className: "rounded-xl border border-surface-600 bg-surface-700 p-3 space-y-1.5" },
+        (roleUnverified || lostCompanyName) ? h("div", { className: "rounded-[10px] border border-surface-600 bg-surface-700 p-3 space-y-1.5" },
           roleUnverified ? h("p", { className: "text-xs text-brand-500 leading-relaxed" },
             h("strong", null, "Role not verified. "),
             "This template was chosen from the contact's tier, not from a confirmed job title. Confirm the title on LinkedIn before sending.") : null,
           lostCompanyName ? h("p", { className: "text-xs text-brand-500 leading-relaxed" },
             h("strong", null, "Company not set. "),
             "This message says \u201cyour company\u201d instead of naming their employer. Add the company in the contact details to sharpen it.") : null) : null,
-        warnOverride[0] && (roleUnverified || lostCompanyName) ? h("div", { className: "rounded-xl border border-surface-600 bg-surface-700 p-3 flex items-center justify-between gap-3" },
+        warnOverride[0] && (roleUnverified || lostCompanyName) ? h("div", { className: "rounded-[10px] border border-surface-600 bg-surface-700 p-3 flex items-center justify-between gap-3" },
           h("p", { className: "text-xs text-brand-500 leading-relaxed" },
             "Warnings above are still unresolved. Marking sent starts the follow-up clock. Continue only if you will paste and send this on LinkedIn now."),
           h("div", { className: "flex items-center gap-2 shrink-0" },
             h("button", {
               type: "button",
-              className: "px-3 py-1.5 rounded-lg border border-surface-600 bg-surface-900 text-surface-300 text-xs font-medium",
+              className: "px-3 py-1.5 rounded-md border border-surface-600 bg-surface-900 text-surface-300 text-xs font-medium",
               onClick: function () { warnOverride[1](false); }
             }, "Keep editing"),
             h("button", {
               type: "button",
-              className: "px-3 py-1.5 rounded-lg bg-surface-100 hover:bg-surface-200 text-surface-50 text-xs font-semibold",
+              className: "px-3 py-1.5 rounded-md bg-surface-100 hover:bg-surface-200 text-surface-50 text-xs font-semibold",
               onClick: handleCopyAndLog
             }, "Mark sent anyway"))) : null,
         h("textarea", {
@@ -1209,13 +1209,13 @@ function OutreachDraftModal(props) {
       // Actions Footer
       h("div", { className: "p-4 border-t border-surface-600 bg-surface-950/60 flex flex-col sm:flex-row items-center justify-between gap-3" },
         h("button", {
-          className: "w-full sm:w-auto px-4 py-2 bg-surface-800 hover:bg-surface-700 text-surface-300 rounded-xl text-xs font-medium border border-surface-600 flex items-center justify-center gap-1.5 transition-colors",
+          className: "w-full sm:w-auto px-4 py-2 bg-surface-800 hover:bg-surface-700 text-surface-300 rounded-md text-xs font-medium border border-surface-600 flex items-center justify-center gap-1.5 transition-colors",
           onClick: handleCopyAndLinkedIn
         }, h(Icon, { name: "external", className: "w-3.5 h-3.5" }), "Copy & Open LinkedIn"),
 
         h("div", { className: "flex items-center gap-2 w-full sm:w-auto justify-end" },
           h("button", {
-            className: "px-4 py-2 bg-surface-800 hover:bg-surface-700 text-surface-300 rounded-xl text-xs font-medium border border-surface-600 transition-colors",
+            className: "px-4 py-2 bg-surface-800 hover:bg-surface-700 text-surface-300 rounded-md text-xs font-medium border border-surface-600 transition-colors",
             onClick: handleCopyOnly
           }, "Copy Only"),
           h("button", {
@@ -1297,7 +1297,7 @@ function StatusNoteModal(props) {
             h("p", { className: "text-xs text-surface-400 mt-0.5" },
               (contact.role || "") + (contact.company ? " @ " + contact.company : ""))),
           h("div", { className: "flex items-center gap-2" },
-            h("span", { className: "text-xs px-2.5 py-1 rounded-lg font-semibold " + colors.bg + " " + colors.text + " " + colors.border + " border" },
+            h("span", { className: "text-xs px-2.5 py-1 rounded-md font-semibold " + colors.bg + " " + colors.text + " " + colors.border + " border" },
               sm.label),
             h("button", { className: "text-surface-400 hover:text-surface-100 p-1", "aria-label": "Cancel status change", onClick: attemptClose },
               h(Icon, { name: "x", className: "w-4 h-4" }))))),
@@ -1312,17 +1312,17 @@ function StatusNoteModal(props) {
         },
         className: "p-5 space-y-4"
       },
-        confirmDiscard[0] ? h("div", { className: "rounded-xl border border-surface-600 bg-surface-700 p-3 flex items-center justify-between gap-3" },
+        confirmDiscard[0] ? h("div", { className: "rounded-[10px] border border-surface-600 bg-surface-700 p-3 flex items-center justify-between gap-3" },
           h("p", { className: "text-xs text-brand-500" }, "You have unsaved note text."),
           h("div", { className: "flex items-center gap-2 shrink-0" },
             h("button", {
               type: "button",
-              className: "px-3 py-1.5 rounded-lg border border-surface-600 bg-surface-900 text-surface-300 text-xs font-medium",
+              className: "px-3 py-1.5 rounded-md border border-surface-600 bg-surface-900 text-surface-300 text-xs font-medium",
               onClick: function () { confirmDiscard[1](false); }
             }, "Keep editing"),
             h("button", {
               type: "button",
-              className: "px-3 py-1.5 rounded-lg bg-surface-100 hover:bg-surface-200 text-surface-50 text-xs font-semibold",
+              className: "px-3 py-1.5 rounded-md bg-surface-100 hover:bg-surface-200 text-surface-50 text-xs font-semibold",
               onClick: onCancel
             }, "Discard note"))) : null,
 
@@ -1338,17 +1338,17 @@ function StatusNoteModal(props) {
             value: noteText[0],
             onChange: function (e) { noteText[1](e.target.value) },
             placeholder: promptHints[newStatus] || "Add notes about this status change…",
-            className: "w-full bg-surface-950 border " + colors.border + " rounded-xl px-4 py-3 text-sm text-surface-100 placeholder:text-surface-400 focus:outline-none focus:border-brand-500 resize-none leading-relaxed"
+            className: "w-full bg-surface-950 border " + colors.border + " rounded-md px-4 py-3 text-sm text-surface-100 placeholder:text-surface-400 focus:outline-none focus:border-brand-500 resize-none leading-relaxed"
           }),
           h("p", { className: "text-[11px] text-surface-400 mt-1.5" }, "Saved to activity timeline. Press Ctrl+Enter to save, Esc to cancel.")),
 
         // Recent Activity Preview (so user can see context)
         recentHistory.length > 0 ? h("div", { className: "border-t border-surface-600 pt-3" },
-          h("div", { className: "text-[11px] font-semibold text-surface-400r mb-2" }, "Recent Activity"),
+          h("div", { className: "text-[11px] font-semibold text-surface-400 mb-2" }, "Recent Activity"),
           h("div", { className: "space-y-1.5 max-h-32 overflow-y-auto" },
             recentHistory.map(function (hLog, idx) {
               var logMeta = STATUS_META[hLog.action] || STATUS_META.messaged;
-              return h("div", { key: idx, className: "flex items-start gap-2 text-[11px] p-2 rounded-lg bg-surface-850 border border-surface-600" },
+              return h("div", { key: idx, className: "flex items-start gap-2 text-[11px] p-2 rounded-md bg-surface-850 border border-surface-600" },
                 h("div", { className: "w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 " + logMeta.dot }),
                 h("div", { className: "flex-1 min-w-0" },
                   h("div", { className: "flex items-center justify-between gap-2" },
@@ -1362,7 +1362,7 @@ function StatusNoteModal(props) {
           h("button", {
             type: "button",
             onClick: attemptClose,
-            className: "px-4 py-2 text-xs bg-surface-800 hover:bg-surface-700 text-surface-300 rounded-xl border border-surface-600"
+            className: "px-4 py-2 text-xs bg-surface-800 hover:bg-surface-700 text-surface-300 rounded-md border border-surface-600"
           }, "Cancel"),
           h("div", { className: "flex items-center gap-2" },
             h("button", {

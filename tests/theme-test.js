@@ -131,6 +131,18 @@ check('toast pauses on hover', css.indexOf('.toast-anim:hover') !== -1 && css.in
 check('overscroll containment beyond kanban', css.split('overscroll-behavior: contain').length > 2);
 check('tap highlight transparent', css.indexOf('-webkit-tap-highlight-color: transparent') !== -1);
 
+section('cleanup pass: invalid classes, shadows, service worker');
+['js/crm-views.js', 'js/crm-modals.js', 'js/crm-flow.js', 'js/crm-app.js'].forEach(function (f) {
+  const src = read(f);
+  check(f + ' free of surface-400r', src.indexOf('surface-400r') === -1);
+  check(f + ' free of surface-750', src.indexOf('surface-750') === -1);
+  check(f + ' has no rounded-xl/rounded-lg drift', src.indexOf('rounded-xl') === -1 && src.indexOf('rounded-lg') === -1);
+});
+check('global shadow overrides removed', css.indexOf('.shadow-sm {') === -1 && css.indexOf('.shadow-md {') === -1 && css.indexOf('.shadow-lg {') === -1);
+const sw = read('sw.js');
+check('service worker cache bumped', sw.indexOf("netreach-shell-v2") !== -1);
+check('service worker serves code network-first', sw.indexOf('App code: network-first') !== -1);
+
 section('holiday calendar (Maharashtra, bundled + local cache)');
 let holApi = null;
 try {

@@ -303,8 +303,8 @@ check('template selector has overflow-x-auto fallback',
 check('draftWordCount counts words', typeof api.draftWordCount === 'function' &&
   api.draftWordCount('one two  three') === 3 && api.draftWordCount('') === 0);
 check('draftOverTarget flags text over 65 words', typeof api.draftOverTarget === 'function' &&
-  api.draftOverTarget('this is a test with many words in it to see if it exceeds the sixty five word limit') === true &&
-  api.draftOverTarget(Array(40).fill('word').join(' ')) === false);
+  api.draftOverTarget(Array(66).fill('word').join(' ')) === true &&
+  api.draftOverTarget(Array(65).fill('word').join(' ')) === false);
 const wordsNode = tree.nodes.find(n => (n.children || []).some(c => typeof c === 'string' && /\d+ words/.test(c)));
 check('word count span renders the count', !!wordsNode,
   wordsNode ? 'count node=' + JSON.stringify(wordsNode.children) : 'words node not found');
