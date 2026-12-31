@@ -1,9 +1,10 @@
 // NetReach CRM shell service worker.
-// Bump CACHE when the shell asset list changes. Navigations are
-// network-first (fresh index.html wins); other shell assets are
-// stale-while-revalidate so repeat loads are instant offline too.
+// Bump CACHE when shell assets change meaningfully. Navigations and
+// app code (JS/CSS) are network-first so edits appear on the next load
+// while the local server is running; fonts and vendor libraries are
+// stale-while-revalidate (immutable enough) with cache fallback offline.
 // API calls are never intercepted.
-var CACHE = 'netreach-shell-v1';
+var CACHE = 'netreach-shell-v2';
 var SHELL = [
   './',
   'index.html',
@@ -51,6 +52,18 @@ self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.indexOf('/api/') === 0) return;
   if (e.request.mode === 'navigate') {
     e.respondWith(fetch(e.request).catch(function () { return caches.match('index.html'); }));
+    return;
+  }
+  // App code: network-first so a code edit is never masked by a stale shell
+  // for one extra load. Falls back to cache when the server is unreachable.
+  if (/\.(js|css)(\?.*)?$/.test(url.pathname)) {
+    e.respondWith(fetch(e.request).then(function (res) {
+      if (res.ok) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (cache) { cache.put(e.request, copy); });
+      }
+      return res;
+    }).catch(function () { return caches.match(e.request); }));
     return;
   }
   e.respondWith(caches.match(e.request).then(function (cached) {

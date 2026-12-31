@@ -71,21 +71,149 @@ var INITIAL_TARGETS = [];
 
 // --- STATUS & TIER METADATA ---
 var STATUS_META = {
-  not_contacted: { label: "Not Contacted", bg: "bg-surface-800 text-slate-400 border-surface-700", dot: "bg-slate-400" },
-  messaged: { label: "Messaged", bg: "bg-blue-950/70 text-blue-300 border-blue-800/60", dot: "bg-blue-400" },
-  follow_up_due: { label: "Follow-Up Due", bg: "bg-amber-950/70 text-amber-300 border-amber-800/60", dot: "bg-amber-400" },
-  bump_sent: { label: "Bump Sent (Touch 2)", bg: "bg-orange-950/70 text-orange-300 border-orange-800/60", dot: "bg-orange-400" },
-  replied: { label: "Replied", bg: "bg-emerald-950/70 text-emerald-300 border-emerald-800/60", dot: "bg-emerald-400" },
-  referred: { label: "Referred / Applied", bg: "bg-purple-950/70 text-purple-300 border-purple-800/60", dot: "bg-purple-400" },
-  interview: { label: "Interview / Won", bg: "bg-cyan-950/70 text-cyan-300 border-cyan-800/60", dot: "bg-cyan-400" },
-  closed: { label: "Archived / Closed", bg: "bg-rose-950/60 text-rose-300 border-rose-900/40", dot: "bg-rose-500" }
+  not_contacted: { label: "Not Contacted", bg: "bg-surface-700 text-surface-300 border-surface-600", dot: "bg-surface-500" },
+  messaged: { label: "Messaged", bg: "bg-surface-700 text-surface-100 border-surface-600", dot: "bg-surface-100" },
+  follow_up_due: { label: "Follow-Up Due", bg: "bg-surface-700 text-surface-100 border-surface-600", dot: "bg-brand-500" },
+  bump_sent: { label: "Bump Sent (Touch 2)", bg: "bg-surface-700 text-surface-100 border-surface-600", dot: "bg-surface-100" },
+  replied: { label: "Replied", bg: "bg-surface-700 text-surface-100 border-surface-600", dot: "bg-success-500" },
+  referred: { label: "Referred / Applied", bg: "bg-surface-700 text-surface-100 border-surface-600", dot: "bg-surface-100" },
+  interview: { label: "Interview / Won", bg: "bg-surface-700 text-surface-100 border-surface-600", dot: "bg-surface-100" },
+  closed: { label: "Archived / Closed", bg: "bg-surface-700 text-surface-300 border-surface-600", dot: "bg-surface-500" }
 };
 
 var TIER_META = {
-  1: { label: "Tier 1: Hiring & Decision Maker", short: "T1", badge: "bg-rose-950/80 text-rose-300 border-rose-800/60" },
-  2: { label: "Tier 2: Senior & SRE / Lead", short: "T2", badge: "bg-indigo-950/80 text-indigo-300 border-indigo-800/60" },
-  3: { label: "Tier 3: Engineer & Peer", short: "T3", badge: "bg-surface-800 text-slate-300 border-surface-700" }
+  1: { label: "Tier 1: Hiring & Decision Maker", short: "T1", badge: "bg-surface-700 text-surface-300 border-surface-600" },
+  2: { label: "Tier 2: Senior & SRE / Lead", short: "T2", badge: "bg-surface-700 text-surface-300 border-surface-600" },
+  3: { label: "Tier 3: Engineer & Peer", short: "T3", badge: "bg-surface-700 text-surface-300 border-surface-600" }
 };
+
+// --- MAHARASHTRA HOLIDAY CALENDAR ---
+// Bundled 2026-2028 so the Dashboard day note works offline. Sources:
+// 2026 MMRDA official public-holiday list; 2027 Maharashtra government list;
+// 2028 estimated (Islamic festival dates may shift by a day until gazetted).
+// Set HOLIDAY_FEED_URL to a JSON endpoint shaped
+// { holidays: [{ date: "YYYY-MM-DD", name: "..." }] } and call
+// refreshHolidayCalendar() when online; entries cache in localStorage and
+// override/extend the bundled list. Empty URL means bundled data only.
+var HOLIDAYS_MH = {
+  '2026': [
+    { d: '2026-01-26', n: 'Republic Day' }, { d: '2026-02-15', n: 'Mahashivratri' },
+    { d: '2026-02-19', n: 'Chhatrapati Shivaji Maharaj Jayanti' }, { d: '2026-03-03', n: 'Holi (Second Day)' },
+    { d: '2026-03-19', n: 'Gudhi Padwa' }, { d: '2026-03-21', n: 'Ramzan-Id (Id-ul-Fitr)' },
+    { d: '2026-03-26', n: 'Ram Navami' }, { d: '2026-03-31', n: 'Mahavir Janmakalyanak' },
+    { d: '2026-04-03', n: 'Good Friday' }, { d: '2026-04-14', n: 'Dr. Babasaheb Ambedkar Jayanti' },
+    { d: '2026-05-01', n: 'Maharashtra Din' }, { d: '2026-05-01', n: 'Buddha Pournima' },
+    { d: '2026-05-28', n: 'Bakri Id (Id-uz-Zuha)' }, { d: '2026-06-26', n: 'Moharum' },
+    { d: '2026-08-15', n: 'Independence Day' }, { d: '2026-08-15', n: 'Parsi New Year (Shahenshahi)' },
+    { d: '2026-08-26', n: 'Id-E-Milad' }, { d: '2026-09-14', n: 'Ganesh Chaturthi' },
+    { d: '2026-10-02', n: 'Mahatma Gandhi Jayanti' }, { d: '2026-10-20', n: 'Dasara' },
+    { d: '2026-11-08', n: 'Diwali Amavasya (Laxmi Pujan)' }, { d: '2026-11-10', n: 'Diwali (Bali Pratipada)' },
+    { d: '2026-11-24', n: 'Guru Nanak Jayanti' }, { d: '2026-12-25', n: 'Christmas' }
+  ],
+  '2027': [
+    { d: '2027-01-26', n: 'Republic Day' }, { d: '2027-02-19', n: 'Chhatrapati Shivaji Maharaj Jayanti' },
+    { d: '2027-03-06', n: 'Maha Shivratri' }, { d: '2027-03-11', n: 'Id-ul-Fitr (Ramzan Id)' },
+    { d: '2027-03-22', n: 'Holi (Second Day)' }, { d: '2027-03-26', n: 'Good Friday' },
+    { d: '2027-04-07', n: 'Gudi Padwa' }, { d: '2027-04-14', n: 'Dr. Babasaheb Ambedkar Jayanti' },
+    { d: '2027-04-15', n: 'Ram Navami' }, { d: '2027-04-18', n: 'Mahavir Jayanti' },
+    { d: '2027-05-01', n: 'Maharashtra Day' }, { d: '2027-05-18', n: 'Bakrid (Id-uz-Zuha)' },
+    { d: '2027-05-20', n: 'Buddha Purnima' }, { d: '2027-06-15', n: 'Muharram' },
+    { d: '2027-08-15', n: 'Independence Day' }, { d: '2027-08-15', n: 'Id-e-Milad' },
+    { d: '2027-08-15', n: 'Parsi New Year (Shahenshahi)' }, { d: '2027-09-04', n: 'Ganesh Chaturthi' },
+    { d: '2027-10-02', n: 'Mahatma Gandhi Jayanti' }, { d: '2027-10-09', n: 'Dussehra (Vijaya Dashami)' },
+    { d: '2027-10-29', n: 'Diwali (Lakshmi Pujan)' }, { d: '2027-10-30', n: 'Diwali (Bali Pratipada)' },
+    { d: '2027-11-14', n: 'Guru Nanak Jayanti' }, { d: '2027-12-25', n: 'Christmas' }
+  ],
+  '2028': [
+    { d: '2028-01-26', n: 'Republic Day' }, { d: '2028-02-19', n: 'Chhatrapati Shivaji Maharaj Jayanti' },
+    { d: '2028-02-23', n: 'Maha Shivaratri' }, { d: '2028-02-27', n: 'Eid al-Fitr (estimated)' },
+    { d: '2028-03-11', n: 'Holi' }, { d: '2028-03-27', n: 'Gudi Padwa' },
+    { d: '2028-04-03', n: 'Ram Navami' }, { d: '2028-04-07', n: 'Mahavir Jayanti' },
+    { d: '2028-04-14', n: 'Dr. B. R. Ambedkar Jayanti' }, { d: '2028-04-14', n: 'Good Friday' },
+    { d: '2028-05-01', n: 'Maharashtra Day' }, { d: '2028-05-06', n: 'Eid al-Adha (estimated)' },
+    { d: '2028-05-08', n: 'Buddha Purnima' }, { d: '2028-06-04', n: 'Muharram (estimated)' },
+    { d: '2028-08-04', n: "Prophet's Birthday (estimated)" }, { d: '2028-08-14', n: 'Parsi New Year (Shahenshahi)' },
+    { d: '2028-08-15', n: 'Independence Day' }, { d: '2028-08-23', n: 'Ganesh Chaturthi' },
+    { d: '2028-09-27', n: 'Dussehra' }, { d: '2028-10-02', n: 'Mahatma Gandhi Jayanti' },
+    { d: '2028-10-17', n: 'Diwali (Lakshmi Pujan)' }, { d: '2028-10-18', n: 'Diwali (Bali Pratipada)' },
+    { d: '2028-11-02', n: 'Guru Nanak Jayanti' }, { d: '2028-12-25', n: 'Christmas' }
+  ]
+};
+var HOLIDAY_FEED_URL = '';
+var HOLIDAY_CACHE_KEY = 'crm_holidays_cache_v1';
+
+function parseHolidayFeed(json) {
+  var out = [];
+  var list = (json && json.holidays) || [];
+  if (!Array.isArray(list)) return out;
+  list.forEach(function (h) {
+    if (!h || typeof h.name !== 'string' || !h.name) return;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(h.date || '');
+    if (!m) return;
+    var mo = +m[2], dy = +m[3];
+    if (mo < 1 || mo > 12 || dy < 1 || dy > 31) return;
+    out.push({ d: h.date, n: h.name });
+  });
+  return out;
+}
+
+function getCachedHolidays() {
+  try {
+    var raw = localStorage.getItem(HOLIDAY_CACHE_KEY);
+    if (!raw) return [];
+    return parseHolidayFeed(JSON.parse(raw));
+  } catch (e) {
+    return [];
+  }
+}
+
+// Fetch the latest calendar when online and cache it locally. Resolves false
+// (bundled data stays in use) when no feed URL is configured, fetch is
+// unavailable, or the response is unusable. Never throws.
+function refreshHolidayCalendar() {
+  if (!HOLIDAY_FEED_URL || typeof fetch !== 'function') return Promise.resolve(false);
+  return fetch(HOLIDAY_FEED_URL)
+    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function (json) {
+      var entries = parseHolidayFeed(json);
+      if (!entries.length) return false;
+      try {
+        localStorage.setItem(HOLIDAY_CACHE_KEY, JSON.stringify({ fetchedAt: new Date().toISOString().slice(0, 10), holidays: entries }));
+      } catch (e) { /* cache is best-effort; bundled data remains */ }
+      return true;
+    })
+    .catch(function () { return false; });
+}
+
+function getDayNote(dateObj) {
+  var dow = dateObj.getDay();
+  var isWeekend = (dow === 0 || dow === 6);
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  var ymd = dateObj.getFullYear() + '-' + pad2(dateObj.getMonth() + 1) + '-' + pad2(dateObj.getDate());
+  var names = [];
+  (HOLIDAYS_MH[String(dateObj.getFullYear())] || []).forEach(function (h) {
+    if (h.d === ymd) names.push(h.n);
+  });
+  getCachedHolidays().forEach(function (h) {
+    if (h.d === ymd && names.indexOf(h.n) === -1) names.push(h.n);
+  });
+  var weekday = dateObj.toLocaleDateString('en-GB', { weekday: 'long' });
+  if (isWeekend && names.length) return { kind: 'both', label: weekday + ' · Weekend · ' + names[0], names: names };
+  if (names.length) return { kind: 'holiday', label: names[0] + ' · Holiday', names: names };
+  if (isWeekend) return { kind: 'weekend', label: weekday + ' · Weekend', names: names };
+  return null;
+}
+
+// Attempt a refresh once per session when a feed URL is configured; failures
+// are silent because bundled data already covers 2026-2028 offline.
+if (typeof window !== 'undefined' && HOLIDAY_FEED_URL) {
+  try {
+    if (!sessionStorage.getItem('crm_holiday_refresh_tried')) {
+      sessionStorage.setItem('crm_holiday_refresh_tried', '1');
+      refreshHolidayCalendar();
+    }
+  } catch (e) { /* storage unavailable: skip refresh */ }
+}
 
 // --- DEFAULT OUTREACH TEMPLATES ---
 var DEFAULT_TEMPLATES = [

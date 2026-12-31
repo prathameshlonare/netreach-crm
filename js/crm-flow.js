@@ -2,7 +2,7 @@
 // NETWORKING CRM — PIPELINE FLOW (HIERARCHICAL SANKEY ENGINE)
 // Native SVG-based interactive flow visualizer.
 // Zero external dependencies. Zero AI-slop aesthetic.
-// Follows Linear/Mercury Alpine dark theme tokens.
+// Follows the ledger tokens in css/theme.css (light ground, ink labels).
 // ==========================================================
 
 var C = (typeof React !== "undefined" && React.useCallback) ? React.useCallback : function (fn) { return fn; };
@@ -23,19 +23,19 @@ var FLOW_X_OUTCOME = 1010;
 
 // Color Palette — Semantic Alpine Dark Mode
 var FLOW_COLORS = {
-  pool: '#3b82f6',          // Electric Blue (Linear Accent)
-  tier1: '#f43f5e',         // Rose / Crimson (Decision Makers)
-  tier2: '#6366f1',         // Indigo / Cobalt (Senior SRE / Leads)
+  pool: '#2563eb',          // Deepened blue: white node text passes 4.5:1
+  tier1: '#e11d48',         // Rose / Crimson (Decision Makers)
+  tier2: '#4f46e5',         // Indigo / Cobalt (Senior SRE / Leads)
   tier3: '#64748b',         // Slate / Steel (Peers & Cloud Eng)
   uncontacted: '#475569',   // Dark Slate
-  touch1: '#38bdf8',        // Sky Blue (Messaged)
-  touch2: '#f59e0b',        // Warm Amber (Bump / Follow-up Due)
-  engaged: '#10b981',       // Emerald (Replied / Active Dialogue)
+  touch1: '#0369a1',        // Sky Blue (Messaged)
+  touch2: '#d97706',        // Warm Amber (Bump / Follow-up Due)
+  engaged: '#047857',       // Emerald (Replied / Active Dialogue)
   closed_unresp: '#334155', // Muted Charcoal (Closed without reply)
-  interview: '#06b6d4',     // Cyan Accent (Interview Loop / Won)
-  referred: '#a855f7',      // Amethyst Purple (Referred / Applied)
-  active_dialogue: '#34d399', // Mint Green (Replied, in conversation)
-  awaiting: '#fbbf24',      // Gold (Awaiting response)
+  interview: '#0e7490',     // Cyan Accent (Interview Loop / Won)
+  referred: '#9333ea',      // Amethyst Purple (Referred / Applied)
+  active_dialogue: '#0f766e', // Teal (Replied, in conversation)
+  awaiting: '#b45309',      // Amber-700 (Awaiting response)
   backlog: '#64748b',       // Slate Grey (In Backlog)
   archived: '#1e293b'       // Deep Slate (Archived after 2 touches)
 };
@@ -579,7 +579,7 @@ function PipelineFlowView(props) {
       cloned.setAttribute('viewBox', '0 0 ' + SVG_W + ' ' + graph.finalH);
 
       var styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
-      styleEl.textContent = 'svg { font-family: "Plus Jakarta Sans", system-ui, sans-serif; background: #08090c; }';
+      styleEl.textContent = 'svg { font-family: "Figtree", system-ui, sans-serif; background: #ffffff; }';
       cloned.insertBefore(styleEl, cloned.firstChild);
 
       var bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
@@ -587,7 +587,7 @@ function PipelineFlowView(props) {
       bgRect.setAttribute('y', '0');
       bgRect.setAttribute('width', String(SVG_W));
       bgRect.setAttribute('height', String(graph.finalH));
-      bgRect.setAttribute('fill', '#08090c');
+      bgRect.setAttribute('fill', '#ffffff');
       cloned.insertBefore(bgRect, styleEl.nextSibling);
 
       var xml = new XMLSerializer().serializeToString(cloned);
@@ -785,51 +785,51 @@ function PipelineFlowView(props) {
         width: '100vw',
         height: '100vh',
         zIndex: 99999,
-        background: '#08090c'
+        background: '#f7f7f4'
       } : {}
     },
-      contacts.length === 0 ? h('div', { className: 'px-6 py-3 text-xs text-slate-400 border-b border-surface-800/80' }, 'Nothing in motion yet. Message a contact from the dashboard draft button to start the flow.') : null,
+      contacts.length === 0 ? h('div', { className: 'px-6 py-3 text-xs text-surface-400 border-b border-surface-600/80' }, 'Nothing in motion yet. Message a contact from the dashboard draft button to start the flow.') : null,
 
       // ── KPI Summary Cards Bar ─────────────────────────────────────────
-      h('div', { className: 'px-6 pt-5 pb-3 border-b border-surface-800/80 bg-surface-950/60 flex flex-wrap items-center justify-between gap-4 shrink-0' },
+      h('div', { className: 'px-6 pt-5 pb-3 border-b border-surface-600 bg-surface-700 flex flex-wrap items-center justify-between gap-4 shrink-0' },
         h('div', { className: 'flex flex-wrap items-center gap-3' },
           // Total Pool Badge
-          h('div', { className: 'px-3.5 py-2 rounded-xl bg-surface-800/80 border border-surface-700/60 flex items-center gap-3' },
+          h('div', { className: 'px-3.5 py-2 rounded-[10px] bg-surface-800 border border-surface-600 flex items-center gap-3' },
             h('div', { className: 'w-2 h-2 rounded-full bg-brand-500' }),
             h('div', null,
-              h('div', { className: 'text-[12px] font-mono text-slate-400' }, 'Contacts'),
-              h('div', { className: 'text-sm font-semibold text-white font-mono' }, metrics.total + ' Contacts'))),
+              h('div', { className: 'text-xs text-surface-400' }, 'Contacts'),
+              h('div', { className: 'text-sm font-medium text-surface-100 tabular-nums' }, metrics.total + ' Contacts'))),
 
           // T1/T2 Ratio Badge
-          h('div', { className: 'px-3.5 py-2 rounded-xl bg-surface-800/80 border border-surface-700/60 flex items-center gap-3' },
-            h('div', { className: 'w-2 h-2 rounded-full bg-rose-500' }),
+          h('div', { className: 'px-3.5 py-2 rounded-[10px] bg-surface-800 border border-surface-600 flex items-center gap-3' },
+            h('div', { className: 'w-2 h-2 rounded-full bg-surface-100' }),
             h('div', null,
-              h('div', { className: 'text-[12px] font-mono text-slate-400' }, 'T1/T2 Seniority'),
-              h('div', { className: 'text-sm font-semibold text-rose-300 font-mono' }, metrics.t1t2Percent + '%'))),
+              h('div', { className: 'text-xs text-surface-400' }, 'T1/T2 Seniority'),
+              h('div', { className: 'text-sm font-medium text-surface-100 tabular-nums' }, metrics.t1t2Percent + '%'))),
 
           // Active In-Flight Badge
-          h('div', { className: 'px-3.5 py-2 rounded-xl bg-surface-800/80 border border-surface-700/60 flex items-center gap-3' },
-            h('div', { className: 'w-2 h-2 rounded-full bg-amber-500' }),
+          h('div', { className: 'px-3.5 py-2 rounded-[10px] bg-surface-800 border border-surface-600 flex items-center gap-3' },
+            h('div', { className: 'w-2 h-2 rounded-full shrink-0', style: { background: 'var(--status-warn)' } }),
             h('div', null,
-              h('div', { className: 'text-[12px] font-mono text-slate-400' }, 'In conversation'),
-              h('div', { className: 'text-sm font-semibold text-amber-300 font-mono' }, metrics.activeCount + ' Active'))),
+              h('div', { className: 'text-xs text-surface-400' }, 'In conversation'),
+              h('div', { className: 'text-sm font-medium text-surface-100 tabular-nums' }, metrics.activeCount + ' Active'))),
 
           // Reply Rate Badge
-          h('div', { className: 'px-3.5 py-2 rounded-xl bg-surface-800/80 border border-surface-700/60 flex items-center gap-3' },
-            h('div', { className: 'w-2 h-2 rounded-full bg-emerald-500' }),
+          h('div', { className: 'px-3.5 py-2 rounded-[10px] bg-surface-800 border border-surface-600 flex items-center gap-3' },
+            h('div', { className: 'w-2 h-2 rounded-full bg-success-500' }),
             h('div', null,
-              h('div', { className: 'text-[12px] font-mono text-slate-400' }, 'Inbound Reply Rate'),
-              h('div', { className: 'text-sm font-semibold text-emerald-300 font-mono' }, metrics.replyRate + '%'))),
+              h('div', { className: 'text-xs text-surface-400' }, 'Inbound Reply Rate'),
+              h('div', { className: 'text-sm font-medium text-surface-100 tabular-nums' }, metrics.replyRate + '%'))),
 
           // Conversions Badge
-          h('div', { className: 'px-3.5 py-2 rounded-xl bg-surface-800/80 border border-surface-700/60 flex items-center gap-3' },
-            h('div', { className: 'w-2 h-2 rounded-full bg-cyan-500' }),
+          h('div', { className: 'px-3.5 py-2 rounded-[10px] bg-surface-800 border border-surface-600 flex items-center gap-3' },
+            h('div', { className: 'w-2 h-2 rounded-full bg-surface-400' }),
             h('div', null,
-              h('div', { className: 'text-[12px] font-mono text-slate-400' }, 'Referred & Loops'),
-              h('div', { className: 'text-sm font-semibold text-cyan-300 font-mono' }, metrics.convertedCount + ' High-Value')))),
+              h('div', { className: 'text-xs text-surface-400' }, 'Referred & Loops'),
+              h('div', { className: 'text-sm font-medium text-surface-100 tabular-nums' }, metrics.convertedCount + ' High-Value')))),
 
         // Filter Chips (All, T1, T2, T3, Active)
-        h('div', { className: 'flex items-center gap-1.5 bg-surface-850 p-1 rounded-lg border border-surface-800' },
+        h('div', { className: 'flex items-center gap-1.5 bg-surface-850 p-1 rounded-md border border-surface-600' },
           [
             { id: 'all', label: 'All Contacts' },
             { id: 'tier1', label: 'Tier 1 Only' },
@@ -842,8 +842,8 @@ function PipelineFlowView(props) {
               key: chip.id,
               className: 'px-2.5 py-1 text-xs font-medium rounded-md transition-colors ' +
                 (isSelected
-                  ? 'bg-brand-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-surface-800'),
+                  ? 'bg-surface-100 text-surface-50'
+                  : 'text-surface-400 hover:text-surface-100 hover:bg-surface-700'),
               onClick: function () { handleFilterChange(chip.id) }
             }, chip.label);
           }))),
@@ -865,33 +865,33 @@ function PipelineFlowView(props) {
       },
         // Floating Top Inspection / Tooltip Banner
         activeInspect ? h('div', {
-          className: 'absolute top-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-surface-800/95 shadow-2xl backdrop-blur-md z-30 flex items-center gap-3 text-xs font-medium text-slate-200 pointer-events-auto transition-colors duration-150',
+          className: 'absolute top-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-[10px] bg-surface-800 shadow-2xl z-30 flex items-center gap-3 text-xs font-medium text-surface-100 pointer-events-auto transition-colors duration-150',
           style: {
-            border: '1.5px solid ' + (activeInspect.color || '#3b82f6'),
-            boxShadow: '0 8px 30px rgba(0,0,0,0.35)'
+            border: '1.5px solid ' + (activeInspect.color || '#a52a1a'),
+            boxShadow: '0 8px 30px rgba(23,23,22,0.12)'
           },
           'data-no-pan': 'true'
         },
-          pinnedItem[0] ? h('span', { className: 'text-brand-400 font-mono text-[12px]' }, 'Pinned') : null,
+          pinnedItem[0] ? h('span', { className: 'text-brand-500 text-xs font-medium' }, 'Pinned') : null,
           activeInspect.color ? h('div', { className: 'w-2 h-2 rounded-full shrink-0', style: { background: activeInspect.color } }) : null,
-          h('span', { className: 'font-semibold text-white' }, activeInspect.name || activeInspect.short || 'Selection'),
+          h('span', { className: 'font-medium text-surface-100' }, activeInspect.name || activeInspect.short || 'Selection'),
           h('span', {
-            className: 'font-mono font-semibold px-2 py-0.5 rounded text-xs',
+            className: 'font-medium px-2 py-0.5 rounded-md text-xs tabular-nums',
             style: {
-              color: activeInspect.color || '#60a5fa',
-              background: 'rgba(255,255,255,0.06)',
-              border: '1px solid rgba(255,255,255,0.1)'
+              color: '#171716',
+              background: 'rgba(23,23,22,0.06)',
+              border: '1px solid rgba(23,23,22,0.12)'
             }
           }, activeInspect.count + ' contacts (' + Math.round((activeInspect.count / (graph.totalContacts || 1)) * 100) + '%)'),
           pinnedItem[0] ? h('button', {
-            className: 'ml-2 text-[12px] text-slate-400 hover:text-white underline',
+            className: 'ml-2 text-xs text-surface-400 hover:text-surface-100 underline',
             onClick: function () { pinnedItem[1](null) }
           }, 'Close Drawer (Esc)') : null
         ) : null,
 
         // Floating Interactive Control Dock (Top-Right)
         h('div', {
-          className: 'absolute top-4 flex flex-col items-center gap-1 bg-surface-800/90 border border-surface-700/60 rounded-xl p-1 shadow-xl backdrop-blur-md z-40 transition-colors duration-200 ' +
+          className: 'absolute top-4 flex flex-col items-center gap-1 bg-surface-800 border border-surface-600 rounded-[10px] p-1 shadow-xl z-40 transition-colors duration-200 ' +
             (pinnedItem[0] ? 'right-[21.5rem] sm:right-[25.5rem]' : 'right-4'),
           'data-no-pan': 'true',
           onPointerDown: function (e) { e.stopPropagation() },
@@ -899,24 +899,24 @@ function PipelineFlowView(props) {
         },
           // Zoom In
           h('button', {
-            className: 'w-7 h-7 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-surface-700/70 transition-colors',
+            className: 'w-7 h-7 rounded-md flex items-center justify-center text-surface-300 hover:text-surface-100 hover:bg-surface-700/70 transition-colors',
             title: 'Zoom In (Ctrl + Scroll)',
             onClick: function () { zoomAt(1.25) }
           }, '+'),
 
           // Zoom % Label
-          h('span', { className: 'text-[11px] font-mono text-slate-400 select-none py-0.5' }, zoomPercent + '%'),
+          h('span', { className: 'text-[11px] font-mono text-surface-400 select-none py-0.5' }, zoomPercent + '%'),
 
           // Zoom Out
           h('button', {
-            className: 'w-7 h-7 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-surface-700/70 transition-colors',
+            className: 'w-7 h-7 rounded-md flex items-center justify-center text-surface-300 hover:text-surface-100 hover:bg-surface-700/70 transition-colors',
             title: 'Zoom Out (Ctrl + Scroll)',
             onClick: function () { zoomAt(0.8) }
           }, '−'),
 
           // Reset 100%
           h('button', {
-            className: 'w-7 h-7 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-surface-700/70 transition-colors font-mono text-[11px]',
+            className: 'w-7 h-7 rounded-md flex items-center justify-center text-surface-300 hover:text-surface-100 hover:bg-surface-700/70 transition-colors font-mono text-[11px]',
             title: 'Reset View (Fit 100%)',
             onClick: handleResetView
           }, '↺'),
@@ -925,22 +925,22 @@ function PipelineFlowView(props) {
 
           // Flow Animation Toggle
           h('button', {
-            className: 'w-7 h-7 rounded-lg flex items-center justify-center transition-colors ' +
-              (showStreams[0] ? 'bg-brand-600/30 text-brand-400' : 'text-slate-400 hover:text-white hover:bg-surface-700/70'),
+            className: 'w-7 h-7 rounded-md flex items-center justify-center transition-colors ' +
+              (showStreams[0] ? 'bg-brand-500/10 text-brand-500' : 'text-surface-400 hover:text-surface-100 hover:bg-surface-700/70'),
             title: showStreams[0] ? 'Disable Stream Pulse Animation' : 'Enable Stream Pulse Animation',
             onClick: function () { showStreams[1](function (p) { return !p }) }
           }, h(Icon, { name: 'flow', className: 'w-3.5 h-3.5' })),
 
           // Export SVG
           h('button', {
-            className: 'w-7 h-7 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-surface-700/70 transition-colors',
+            className: 'w-7 h-7 rounded-md flex items-center justify-center text-surface-300 hover:text-surface-100 hover:bg-surface-700/70 transition-colors',
             title: 'Download Flow Diagram as SVG',
             onClick: handleExportSvg
           }, h(Icon, { name: 'download', className: 'w-3.5 h-3.5' })),
 
           // Fullscreen Toggle
           h('button', {
-            className: 'w-7 h-7 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-surface-700/70 transition-colors',
+            className: 'w-7 h-7 rounded-md flex items-center justify-center text-surface-300 hover:text-surface-100 hover:bg-surface-700/70 transition-colors',
             title: isFullscreen[0] ? 'Exit Fullscreen (Esc)' : 'Fullscreen Viewport',
             onClick: toggleFullscreen
           }, isFullscreen[0] ? '✕' : '⤢')),
@@ -949,7 +949,7 @@ function PipelineFlowView(props) {
         h('svg', {
           ref: svgRef,
           viewBox: viewBox[0].x + ' ' + viewBox[0].y + ' ' + viewBox[0].w + ' ' + viewBox[0].h,
-          className: 'w-full h-full block'
+          className: 'crm-flow-svg w-full h-full block'
         },
           // Definitions: CSS Keyframe & Gradients
           h('defs', null,
@@ -978,8 +978,8 @@ function PipelineFlowView(props) {
                 x2: '1',
                 y2: '0'
               },
-                h('stop', { offset: '0%', stopColor: r.sourceColor, stopOpacity: 0.6 }),
-                h('stop', { offset: '100%', stopColor: r.sourceColor, stopOpacity: 0.34 })
+                h('stop', { offset: '0%', stopColor: r.sourceColor, stopOpacity: 0.75 }),
+                h('stop', { offset: '100%', stopColor: r.sourceColor, stopOpacity: 0.5 })
               );
             })
           ),
@@ -996,7 +996,7 @@ function PipelineFlowView(props) {
                 h('text', {
                   x: hdr.x,
                   y: PAD_TOP - 36,
-                  fill: '#94a3b8',
+                  fill: '#64645e',
                   fontSize: '10px',
                   fontWeight: '700',
                   letterSpacing: '1px',
@@ -1005,7 +1005,7 @@ function PipelineFlowView(props) {
                 h('text', {
                   x: hdr.x,
                   y: PAD_TOP - 20,
-                  fill: '#64748b',
+                  fill: '#64645e',
                   fontSize: '9px',
                   fontWeight: '500'
                 }, hdr.sub)
@@ -1058,7 +1058,7 @@ function PipelineFlowView(props) {
                 h('path', {
                   d: dRibbon,
                   fill: 'url(#grad_' + r.id + ')',
-                  stroke: isActive && activeInspect ? 'rgba(255,255,255,0.3)' : 'none',
+                  stroke: isActive && activeInspect ? 'rgba(23,23,22,0.35)' : 'none',
                   strokeWidth: 0.8
                 }),
 
@@ -1066,7 +1066,7 @@ function PipelineFlowView(props) {
                 showStreams[0] && isActive ? h('path', {
                   d: dSpline,
                   fill: 'none',
-                  stroke: 'rgba(255,255,255,0.7)',
+                  stroke: 'rgba(23,23,22,0.4)',
                   strokeWidth: Math.max(1, Math.min(2.5, r.count * 0.15)),
                   className: 'crm-flow-stream pointer-events-none'
                 }) : null
@@ -1098,25 +1098,25 @@ function PipelineFlowView(props) {
               height: graph.stage1Node.height,
               rx: 4,
               fill: graph.stage1Node.color,
-              stroke: '#60a5fa',
+              stroke: '#1d4ed8',
               strokeWidth: 1.5
             }),
             h('text', {
-              x: graph.stage1Node.x - 12,
-              y: graph.stage1Node.y + graph.stage1Node.height / 2 - 4,
-              textAnchor: 'end',
-              fill: '#ffffff',
+              x: graph.stage1Node.x + NODE_W + 10,
+              y: graph.stage1Node.y + 26,
+              fill: '#171716',
               fontSize: '11px',
-              fontWeight: '700'
+              fontWeight: '600',
+              style: { paintOrder: 'stroke', stroke: '#ffffff', strokeWidth: 3, strokeLinejoin: 'round' }
             }, graph.stage1Node.short),
             h('text', {
-              x: graph.stage1Node.x - 12,
-              y: graph.stage1Node.y + graph.stage1Node.height / 2 + 10,
-              textAnchor: 'end',
-              fill: '#93c5fd',
+              x: graph.stage1Node.x + NODE_W + 10,
+              y: graph.stage1Node.y + 42,
+              fill: '#64645e',
               fontSize: '10px',
               fontFamily: 'var(--font-mono, monospace)',
-              fontWeight: '600'
+              fontWeight: '500',
+              style: { paintOrder: 'stroke', stroke: '#ffffff', strokeWidth: 3, strokeLinejoin: 'round' }
             }, graph.stage1Node.count + ' Contacts')
           ),
 
@@ -1148,20 +1148,20 @@ function PipelineFlowView(props) {
                   height: n.height,
                   rx: 4,
                   fill: n.color,
-                  stroke: isActive ? '#ffffff' : 'rgba(255,255,255,0.2)',
+                  stroke: isActive ? '#171716' : 'rgba(23,23,22,0.18)',
                   strokeWidth: isActive ? 1.5 : 0.8
                 }),
                 h('text', {
                   x: n.x + NODE_W + 10,
                   y: n.y + n.height / 2 - 3,
-                  fill: '#f1f5f9',
+                  fill: '#171716',
                   fontSize: '11px',
-                  fontWeight: '600'
+                  fontWeight: '500'
                 }, n.short),
                 h('text', {
                   x: n.x + NODE_W + 10,
                   y: n.y + n.height / 2 + 11,
-                  fill: '#94a3b8',
+                  fill: '#64645e',
                   fontSize: '9.5px',
                   fontFamily: 'var(--font-mono, monospace)'
                 }, n.count + ' (' + Math.round((n.count / (graph.totalContacts || 1)) * 100) + '%)')
@@ -1197,20 +1197,20 @@ function PipelineFlowView(props) {
                   height: n.height,
                   rx: 4,
                   fill: n.color,
-                  stroke: isActive ? '#ffffff' : 'rgba(255,255,255,0.2)',
+                  stroke: isActive ? '#171716' : 'rgba(23,23,22,0.18)',
                   strokeWidth: isActive ? 1.5 : 0.8
                 }),
                 h('text', {
                   x: n.x + NODE_W + 10,
                   y: n.y + n.height / 2 - 3,
-                  fill: '#f1f5f9',
+                  fill: '#171716',
                   fontSize: '10.5px',
-                  fontWeight: '600'
+                  fontWeight: '500'
                 }, n.short),
                 h('text', {
                   x: n.x + NODE_W + 10,
                   y: n.y + n.height / 2 + 11,
-                  fill: '#94a3b8',
+                  fill: '#64645e',
                   fontSize: '9px',
                   fontFamily: 'var(--font-mono, monospace)'
                 }, n.count + ' (' + Math.round((n.count / (graph.totalContacts || 1)) * 100) + '%)')
@@ -1246,20 +1246,20 @@ function PipelineFlowView(props) {
                   height: n.height,
                   rx: 4,
                   fill: n.color,
-                  stroke: isActive ? '#ffffff' : 'rgba(255,255,255,0.2)',
+                  stroke: isActive ? '#171716' : 'rgba(23,23,22,0.18)',
                   strokeWidth: isActive ? 1.5 : 0.8
                 }),
                 h('text', {
                   x: n.x + NODE_W + 10,
                   y: n.y + n.height / 2 - 3,
-                  fill: '#f1f5f9',
+                  fill: '#171716',
                   fontSize: '10.5px',
-                  fontWeight: '600'
+                  fontWeight: '500'
                 }, n.short),
                 h('text', {
                   x: n.x + NODE_W + 10,
                   y: n.y + n.height / 2 + 11,
-                  fill: '#94a3b8',
+                  fill: '#64645e',
                   fontSize: '9px',
                   fontFamily: 'var(--font-mono, monospace)'
                 }, n.count + ' (' + Math.round((n.count / (graph.totalContacts || 1)) * 100) + '%)')
@@ -1270,34 +1270,34 @@ function PipelineFlowView(props) {
 
         // ── Slide-Over Contact Inspection Drawer ──────────────────────────
         pinnedItem[0] ? h('aside', {
-          className: 'absolute top-0 right-0 bottom-0 w-80 sm:w-96 bg-surface-900 border-l border-surface-700 shadow-2xl z-50 flex flex-col pointer-events-auto transition-transform duration-200 ease-out',
+          className: 'crm-flow-drawer absolute top-0 right-0 bottom-0 w-80 sm:w-96 bg-surface-800 border-l border-surface-600 shadow-2xl z-50 flex flex-col pointer-events-auto',
           'data-no-pan': 'true',
           onPointerDown: function (e) { e.stopPropagation(); },
           onClick: function (e) { e.stopPropagation(); }
         },
           // Drawer Header
-          h('div', { className: 'p-4 border-b border-surface-800 bg-surface-950 flex items-start justify-between gap-3 shrink-0' },
+          h('div', { className: 'p-4 border-b border-surface-600 bg-surface-950 flex items-start justify-between gap-3 shrink-0' },
             h('div', { className: 'min-w-0 flex-1' },
               h('div', { className: 'flex items-center gap-2 mb-1' },
                 pinnedItem[0].color ? h('div', { className: 'w-2.5 h-2.5 rounded-full shrink-0', style: { background: pinnedItem[0].color } }) : null,
-                h('h3', { className: 'text-xs font-semibold text-white truncate font-mono' },
+                h('h3', { className: 'text-xs font-medium text-surface-100 truncate' },
                   pinnedItem[0].kind === 'node' ? 'Selected stage' : 'Selected flow'
                 )
               ),
-              h('div', { className: 'text-sm font-semibold text-slate-100 truncate' }, pinnedItem[0].name || pinnedItem[0].short || 'Selected Stream'),
-              h('div', { className: 'text-[11px] text-slate-400 font-mono mt-0.5' },
+              h('div', { className: 'text-sm font-semibold text-surface-100 truncate' }, pinnedItem[0].name || pinnedItem[0].short || 'Selected Stream'),
+              h('div', { className: 'text-[11px] text-surface-400 font-mono mt-0.5' },
                 drawerContacts.length + ' contacts (' + Math.round((drawerContacts.length / (graph.totalContacts || 1)) * 100) + '% of pool)'
               )
             ),
             h('button', {
-              className: 'p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-surface-800 transition-colors shrink-0',
+              className: 'p-1.5 rounded-md text-surface-400 hover:text-surface-100 hover:bg-surface-700 transition-colors shrink-0',
               title: 'Close Drawer (Esc)',
               onClick: function () { pinnedItem[1](null); }
             }, h(Icon, { name: 'x', className: 'w-4 h-4' }))
           ),
 
           // Drawer Search Bar
-          drawerContacts.length > 3 ? h('div', { className: 'px-3 py-2 border-b border-surface-800 bg-surface-900 shrink-0' },
+          drawerContacts.length > 3 ? h('div', { className: 'px-3 py-2 border-b border-surface-600 bg-surface-900 shrink-0' },
             h('div', { className: 'relative' },
               h('input', {
                 type: 'text',
@@ -1305,11 +1305,11 @@ function PipelineFlowView(props) {
                 placeholder: 'Filter by name, company, or role...',
                 value: drawerSearch[0],
                 onChange: function (e) { drawerSearch[1](e.target.value); },
-                className: 'w-full pl-7 pr-7 py-1.5 text-xs bg-surface-800 border border-surface-700 rounded-lg text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500'
+                className: 'w-full pl-7 pr-7 py-1.5 text-xs bg-surface-800 border border-surface-600 rounded-md text-surface-100 placeholder:text-surface-400 focus:outline-none focus:border-brand-500'
               }),
-              h(Icon, { name: 'search', className: 'w-3.5 h-3.5 text-slate-500 absolute left-2 top-1/2 -translate-y-1/2' }),
+              h(Icon, { name: 'search', className: 'w-3.5 h-3.5 text-surface-400 absolute left-2 top-1/2 -translate-y-1/2' }),
               drawerSearch[0] ? h('button', {
-                className: 'absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 text-xs',
+                className: 'absolute right-2 top-1/2 -translate-y-1/2 text-surface-400 hover:text-surface-300 text-xs',
                 onClick: function () { drawerSearch[1](''); }
               }, '✕') : null
             )
@@ -1318,18 +1318,18 @@ function PipelineFlowView(props) {
           // Contact Card Scroll List
           h('div', { className: 'flex-1 overflow-y-auto p-3 space-y-2' },
             filteredDrawerContacts.length === 0 ? h('div', {
-              className: 'h-40 flex flex-col items-center justify-center text-center p-4 text-xs text-slate-500 border border-dashed border-surface-800 rounded-xl'
+              className: 'h-40 flex flex-col items-center justify-center text-center p-4 text-xs text-surface-400 border border-dashed border-surface-600 rounded-[10px]'
             },
-              h(Icon, { name: 'users', className: 'w-6 h-6 text-slate-600 mb-2' }),
+              h(Icon, { name: 'users', className: 'w-6 h-6 text-surface-400 mb-2' }),
               h('div', null, drawerContacts.length === 0 ? 'No contacts flowing through this stream.' : 'No contacts match "' + drawerSearch[0] + '"')
             ) :
             filteredDrawerContacts.map(function (c) {
-              var tm = (typeof TIER_META !== 'undefined' && TIER_META[c.tier]) ? TIER_META[c.tier] : { short: 'T' + (c.tier || 3), badge: 'bg-surface-800 text-slate-300' };
-              var sm = (typeof STATUS_META !== 'undefined' && STATUS_META[c.status]) ? STATUS_META[c.status] : { label: c.status || 'not_contacted', bg: 'bg-surface-800 text-slate-400' };
+              var tm = (typeof TIER_META !== 'undefined' && TIER_META[c.tier]) ? TIER_META[c.tier] : { short: 'T' + (c.tier || 3), badge: 'bg-surface-800 text-surface-300' };
+              var sm = (typeof STATUS_META !== 'undefined' && STATUS_META[c.status]) ? STATUS_META[c.status] : { label: c.status || 'not_contacted', bg: 'bg-surface-800 text-surface-400' };
 
               return h('div', {
                 key: c.id,
-                className: 'p-3 rounded-xl bg-surface-850 hover:bg-surface-800 border border-surface-700 hover:border-surface-600 transition-colors cursor-pointer group flex flex-col gap-1.5',
+                className: 'p-3 rounded-[10px] bg-surface-850 hover:bg-surface-800 border border-surface-600 hover:border-surface-600 transition-colors cursor-pointer group flex flex-col gap-1.5',
                 tabIndex: 0,
                 role: 'button',
                 'aria-label': 'Open contact ' + (c.name || 'Unnamed Contact'),
@@ -1348,7 +1348,7 @@ function PipelineFlowView(props) {
               },
                 // Line 1: Name and Badges
                 h('div', { className: 'flex items-center justify-between gap-2' },
-                  h('span', { className: 'text-xs font-semibold text-slate-200 group-hover:text-brand-300 transition-colors truncate' }, c.name || 'Unnamed Contact'),
+                  h('span', { className: 'text-xs font-semibold text-surface-100 group-hover:text-brand-500 transition-colors truncate' }, c.name || 'Unnamed Contact'),
                   h('div', { className: 'flex items-center gap-1.5 shrink-0' },
                     h('span', { className: 'text-[11px] px-1.5 py-0.5 rounded font-mono font-medium border ' + tm.badge }, tm.short),
                     h('span', { className: 'text-[11px] px-1.5 py-0.5 rounded border ' + sm.bg }, sm.label)
@@ -1356,15 +1356,15 @@ function PipelineFlowView(props) {
                 ),
 
                 // Line 2: Role & Company
-                h('div', { className: 'text-[11px] text-slate-400 truncate flex items-center gap-1' },
-                  c.company ? h('span', { className: 'text-slate-300 font-medium' }, c.company) : null,
-                  c.company && c.role ? h('span', { className: 'text-slate-600' }, '·') : null,
-                  c.role ? h('span', { className: 'text-slate-400 truncate' }, c.role) : null
+                h('div', { className: 'text-[11px] text-surface-400 truncate flex items-center gap-1' },
+                  c.company ? h('span', { className: 'text-surface-300 font-medium' }, c.company) : null,
+                  c.company && c.role ? h('span', { className: 'text-surface-400' }, '·') : null,
+                  c.role ? h('span', { className: 'text-surface-400 truncate' }, c.role) : null
                 ),
 
                 // Line 3: Actions row
-                h('div', { className: 'pt-1.5 mt-0.5 border-t border-surface-750/40 flex items-center justify-between text-[12px]' },
-                  h('span', { className: 'text-brand-400 group-hover:underline flex items-center gap-1' },
+                h('div', { className: 'pt-1.5 mt-0.5 border-t border-surface-600 flex items-center justify-between text-[12px]' },
+                  h('span', { className: 'text-brand-500 group-hover:underline flex items-center gap-1' },
                     'Open contact',
                     h(Icon, { name: 'external', className: 'w-2.5 h-2.5' })
                   ),
@@ -1372,7 +1372,7 @@ function PipelineFlowView(props) {
                     href: c.linkedinUrl,
                     target: '_blank',
                     rel: 'noopener noreferrer',
-                    className: 'text-slate-500 hover:text-slate-300 flex items-center gap-1',
+                    className: 'text-surface-400 hover:text-surface-300 flex items-center gap-1',
                     onClick: function (e) { e.stopPropagation(); }
                   },
                     'LinkedIn',
@@ -1384,9 +1384,9 @@ function PipelineFlowView(props) {
           ),
 
           // Drawer Footer
-          h('div', { className: 'px-4 py-2 border-t border-surface-800 bg-surface-950 flex items-center justify-between text-[11px] text-slate-400 font-mono shrink-0' },
+          h('div', { className: 'px-4 py-2 border-t border-surface-600 bg-surface-950 flex items-center justify-between text-[11px] text-surface-400 font-mono shrink-0' },
             h('span', null, filteredDrawerContacts.length + ' of ' + drawerContacts.length + ' listed'),
-            h('span', { className: 'text-[12px] text-slate-500' }, 'Press Esc to close')
+            h('span', { className: 'text-[12px] text-surface-400' }, 'Press Esc to close')
           )
         ) : null
       )

@@ -16,7 +16,7 @@ const state = { contacts: synthContacts, targets: [] };
 let api;
 try {
   api = loadChain(['js/crm-data.js', 'js/crm-icons.js', 'js/crm-views.js'],
-    '{ ContactsDirectoryView, PipelineBoardView, DashboardView, isReviewNeeded, countVisibleSelected: (typeof countVisibleSelected !== "undefined" ? countVisibleSelected : null) }');
+    '{ ContactsDirectoryView, PipelineBoardView, DashboardView, isReviewNeeded, countVisibleSelected: (typeof countVisibleSelected !== "undefined" ? countVisibleSelected : null), addTargetCompany: (typeof addTargetCompany !== "undefined" ? addTargetCompany : null), removeTargetCompany: (typeof removeTargetCompany !== "undefined" ? removeTargetCompany : null) }');
 } catch (e) {
   check('crm-views.js loads in the sandbox', false, e.message);
   finish('views-test');
@@ -259,5 +259,60 @@ try { fontsCss = read('vendor/fonts/fonts.css'); } catch (e) {}
 check('fonts self-hosted via @font-face', fontsCss.indexOf('@font-face') !== -1 &&
   fontsCss.indexOf('Figtree') !== -1 && fontsCss.indexOf('JetBrains Mono') !== -1 &&
   fontsCss.indexOf('http://') === -1 && fontsCss.indexOf('https://') === -1);
+
+section('Pacer: fresh-only gauge relabeled, today bumps/replies shown');
+const pacerToday = new Date().toLocaleDateString('en-CA');
+let pacerDash = null;
+try {
+  pacerDash = api.DashboardView(dashProps([
+    { id: 1, name: 'Fresh Person', role: 'SRE', company: 'Acme', tier: 3, status: 'messaged',
+      needsReview: false, history: [{ action: 'messaged', date: pacerToday, note: 'Sent: template' }] },
+    { id: 2, name: 'Bump One', role: 'SRE', company: 'Acme', tier: 3, status: 'bump_sent',
+      needsReview: false, history: [{ action: 'bump_sent', date: pacerToday, note: 'Sent follow-up bump (Touch 2)' }] },
+    { id: 3, name: 'Bump Two', role: 'SRE', company: 'Acme', tier: 3, status: 'bump_sent',
+      needsReview: false, history: [{ action: 'bump_sent', date: pacerToday, note: 'Sent follow-up bump (Touch 2)' }] },
+    { id: 4, name: 'Reply Person', role: 'SRE', company: 'Acme', tier: 3, status: 'replied',
+      needsReview: false, history: [{ action: 'replied', date: pacerToday, note: 'Replied today' }] }
+  ]));
+} catch (e) { pacerDash = null; }
+const pacerTree = pacerDash ? walkTree(pacerDash) : { strings: [] };
+check('pacer title says new outreach', pacerTree.strings.some(s => s.indexOf('New outreach') !== -1),
+  pacerTree.strings.filter(s => s.indexOf('utreach') !== -1).join(' | '));
+check('remaining text says new messages left',
+  pacerTree.strings.some(s => s.indexOf('new messages left') !== -1));
+check('today line shows follow-ups sent', pacerTree.strings.some(s => s.indexOf('follow-ups sent today') !== -1));
+check('today line shows replies logged', pacerTree.strings.some(s => /(reply|replies) logged/.test(s)));
+
+section('Target manager: helpers and inline editor');
+check('addTargetCompany adds a trimmed new company',
+  typeof api.addTargetCompany === 'function' &&
+  api.addTargetCompany([{ company: 'Acme' }], '  Stripe ').added === true &&
+  api.addTargetCompany([{ company: 'Acme' }], '  Stripe ').targets.length === 2);
+check('addTargetCompany rejects blank and duplicate (case-insensitive)',
+  typeof api.addTargetCompany === 'function' &&
+  api.addTargetCompany([], '   ').added === false &&
+  api.addTargetCompany([{ company: 'Acme' }], 'acme').added === false &&
+  api.addTargetCompany([{ company: 'Acme' }], 'acme').duplicate === true);
+check('removeTargetCompany drops only the named company',
+  typeof api.removeTargetCompany === 'function' &&
+  api.removeTargetCompany([{ company: 'Acme' }, { company: 'Stripe' }], 'Acme').length === 1 &&
+  api.removeTargetCompany([{ company: 'Acme' }], 'Acme').length === 0);
+
+let mgrDash = null;
+try {
+  mgrDash = api.DashboardView({
+    contacts: [], targets: [{ company: 'Acme' }],
+    onOpenDraft: function () {}, onOpenDossier: function () {}, onEditProfile: function () {},
+    setTab: function () {}, setTargets: function () {}, showToast: function () {}
+  });
+} catch (e) { mgrDash = null; }
+const mgrTree = mgrDash ? walkTree(mgrDash) : { nodes: [], strings: [] };
+check('target editor renders with company input',
+  mgrTree.nodes.some(n => n.type === 'input' && n.props && n.props.placeholder &&
+    n.props.placeholder.indexOf('target company') !== -1));
+check('target editor renders its current companies with remove buttons',
+  mgrTree.nodes.some(n => n.type === 'button' && n.props && n.props['aria-label'] === 'Remove target Acme'));
+check('target editor renders an Add button',
+  mgrTree.nodes.some(n => n.type === 'button' && (n.children || []).indexOf('Add') !== -1));
 
 finish('views-test');

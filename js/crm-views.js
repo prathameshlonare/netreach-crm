@@ -6,22 +6,15 @@ function DashboardView(props) {
   var onOpenDossier = props.onOpenDossier;
   var onEditProfile = props.onEditProfile;
   var onReviewNeedsReview = props.onReviewNeedsReview;
+  var setTargets = props.setTargets;
+  var showToast = props.showToast;
   var setTab = props.setTab;
 
   var obExpanded = S(false);
+  var newTargetName = S("");
   var obDismissed = S((function () {
     try { return localStorage.getItem("crm_onboarding_dismissed") === "1"; } catch (e) { return false; }
   })());
-
-  var stats = M(function () {
-    var total = contacts.length;
-    var messaged = contacts.filter(function (c) { return c.status !== "not_contacted" && c.status !== "closed" }).length;
-    var replied = contacts.filter(function (c) { return c.status === "replied" || c.status === "referred" || c.status === "interview" }).length;
-    var referrals = contacts.filter(function (c) { return c.status === "referred" }).length;
-    var everContacted = contacts.filter(function (c) { return c.status !== "not_contacted" }).length;
-    var responseRate = everContacted > 0 ? Math.round((replied / everContacted) * 100) : 0;
-    return { total: total, messaged: messaged, replied: replied, referrals: referrals, rate: responseRate };
-  }, [contacts]);
 
   var overdueFollowUps = M(function () {
     return contacts.filter(function (c) {
@@ -58,6 +51,50 @@ function DashboardView(props) {
     }).length;
   }, [contacts]);
 
+  var bumpsToday = M(function () {
+    var t = todayStr();
+    return contacts.filter(function (c) {
+      return (c.history || []).some(function (h) { return h.action === "bump_sent" && h.date === t; });
+    }).length;
+  }, [contacts]);
+
+  var repliesToday = M(function () {
+    var t = todayStr();
+    return contacts.filter(function (c) {
+      return (c.history || []).some(function (h) {
+        return (h.action === "replied" || h.action === "referred" || h.action === "interview") && h.date === t;
+      });
+    }).length;
+  }, [contacts]);
+
+  // Direction D headline: the date is the title, the due count is the lede.
+  var nowD = new Date();
+  var weekdayName = nowD.toLocaleDateString("en-GB", { weekday: "long" });
+  var dayMonth = nowD.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+  var dueCount = overdueFollowUps.length + dueTodayFollowUps.length;
+  var remainingText = dailyCount < 5
+    ? " " + (5 - dailyCount) + ((5 - dailyCount) === 1 ? " new message left today." : " new messages left today.")
+    : " Daily limit reached.";
+  var reviewCount = contacts.filter(isReviewNeeded).length;
+  var dayNote = getDayNote(nowD);
+  var restText = dayNote ? " Networking rests today." : "";
+
+  function addTarget() {
+    var res = addTargetCompany(targets, newTargetName[0]);
+    if (!res.added) {
+      if (showToast) showToast(res.duplicate ? "Already a target company" : "Type a company name first");
+      return;
+    }
+    if (setTargets) setTargets(res.targets);
+    newTargetName[1]("");
+    if (showToast) showToast("Target added: " + res.targets[res.targets.length - 1].company);
+  }
+
+  function removeTarget(name) {
+    if (setTargets) setTargets(removeTargetCompany(targets, name));
+    if (showToast) showToast("Removed target: " + name);
+  }
+
   return h("div", { className: "p-6 max-w-[1400px] mx-auto space-y-6" },
     // Getting-started onboarding card. Shown until profile is filled,
     // one contact exists, and no contact needs review. Dismissible,
@@ -70,7 +107,7 @@ function DashboardView(props) {
       if (step1 && step2 && step3) return null;
       if (obDismissed[0]) {
         return contacts.length === 0 ? h("button", {
-          className: "text-[11px] text-brand-400 hover:text-brand-300 font-medium",
+          className: "text-[11px] text-brand-500 hover:text-brand-500 font-medium",
           onClick: function () {
             try { localStorage.removeItem("crm_onboarding_dismissed"); } catch (e) {}
             obDismissed[1](false);
@@ -82,22 +119,22 @@ function DashboardView(props) {
       // reopens the full card.
       if (step2 && !obExpanded[0]) {
         return h("div", { className: "card px-4 py-2.5 flex items-center gap-3 flex-wrap" },
-          h("span", { className: "text-xs font-semibold text-slate-200" }, "Let's get started"),
-          h("span", { className: "text-[11px] text-slate-400" },
+          h("span", { className: "text-xs font-semibold text-surface-100" }, "Let's get started"),
+          h("span", { className: "text-[11px] text-surface-400" },
             reviewN > 0 ? (reviewN + " need review") : "All caught up"),
           reviewN > 0 ? h("button", {
             type: "button",
-            className: "px-3 py-1 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-xs font-medium",
+            className: "px-3 py-1 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-xs font-medium",
             onClick: function () { if (onReviewNeedsReview) onReviewNeedsReview(); }
           }, "Review " + reviewN) : null,
           h("button", {
             type: "button",
-            className: "px-3 py-1 border border-surface-700 text-slate-300 rounded-lg text-xs font-medium",
+            className: "px-3 py-1 border border-surface-600 text-surface-300 rounded-md text-xs font-medium",
             onClick: function () { obExpanded[1](true); }
           }, "Details"),
           h("button", {
             type: "button",
-            className: "text-[11px] text-slate-500 hover:text-slate-300 font-medium ml-auto",
+            className: "text-[11px] text-surface-400 hover:text-surface-300 font-medium ml-auto",
             onClick: function () {
               try { localStorage.setItem("crm_onboarding_dismissed", "1"); } catch (e) {}
               obDismissed[1](true);
@@ -106,19 +143,19 @@ function DashboardView(props) {
       }
       function stepRow(done, title, body, action) {
         return h("div", { className: "flex gap-3 items-start" },
-          h("span", { className: "mt-0.5 text-sm font-mono " + (done ? "text-emerald-400" : "text-slate-500") }, done ? "✓" : "○"),
+          h("span", { className: "mt-0.5 text-sm font-mono " + (done ? "text-success-500" : "text-surface-400") }, done ? "✓" : "○"),
           h("div", { className: "flex-1 min-w-0" },
-            h("div", { className: "text-xs font-semibold text-slate-100" }, title),
-            h("div", { className: "text-[11px] text-slate-400 leading-snug mt-0.5" }, body)),
+            h("div", { className: "text-xs font-semibold text-surface-100" }, title),
+            h("div", { className: "text-[11px] text-surface-400 leading-snug mt-0.5" }, body)),
           action || null);
       }
-      return h("div", { className: "card border-brand-600/40 p-4" },
+      return h("div", { className: "card border-surface-600 p-4" },
         h("div", { className: "flex items-center justify-between mb-3" },
           h("div", null,
-            h("div", { className: "text-sm font-semibold text-white" }, "Getting started"),
-            h("p", { className: "text-[11px] text-slate-500 mt-0.5" }, "Four steps to your first networking session. This card hides itself as each step completes.")),
+            h("div", { className: "text-sm font-medium text-surface-100" }, "Getting started"),
+            h("p", { className: "text-[11px] text-surface-400 mt-0.5" }, "Four steps to your first networking session. This card hides itself as each step completes.")),
           h("button", {
-            className: "text-[11px] text-slate-500 hover:text-slate-300 font-medium shrink-0",
+            className: "text-[11px] text-surface-400 hover:text-surface-300 font-medium shrink-0",
             onClick: function () {
               try { localStorage.setItem("crm_onboarding_dismissed", "1"); } catch (e) {}
               obDismissed[1](true);
@@ -129,13 +166,13 @@ function DashboardView(props) {
             step1 ? (PROFILE.name + (profileGradYear() ? " · Class of " + profileGradYear() : "") + " · Edit anytime from the sidebar profile.")
                   : "Name, graduation year, target roles, skills, and project bullets feed every draft. Takes about 2 minutes.",
             h("button", {
-              className: "px-3 py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-xs font-medium shrink-0",
+              className: "px-3 py-1.5 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-xs font-medium shrink-0",
               onClick: function () { if (onEditProfile) onEditProfile(); }
             }, step1 ? "Edit profile" : "Add your details")),
           stepRow(step2, "Add your first contacts",
             "Recommended: open a LinkedIn profile, click the CRM pill, correct job title and company, hit Sync. Or import from the connections page after scrolling to load cards. Or use Add Contact in the CRM."),
-          h("details", { className: "text-[11px] text-slate-400 pl-7" },
-            h("summary", { className: "cursor-pointer text-brand-400 font-medium" }, "Extension install help"),
+          h("details", { className: "text-[11px] text-surface-400 pl-7" },
+            h("summary", { className: "cursor-pointer text-brand-500 font-medium" }, "Extension install help"),
             h("div", { className: "mt-1 leading-snug" }, "1. Start the server: node server.js. 2. In Firefox open about:debugging, This Firefox, Load Temporary Add-on, pick extension/manifest.json from this folder. 3. Open any LinkedIn tab and confirm the CRM pill appears in the corner.")),
           stepRow(step3, "Clean up guesses",
             "Open Directory and use the Needs review filter. Fix blank role or company." + (step2 && reviewN > 0 ? " " + reviewN + " need review now." : "")),
@@ -143,129 +180,128 @@ function DashboardView(props) {
             "Open this folder in your AI tool and say: let's start today's networking. Or hit Draft on any contact. Cap 5 messages a day, one follow-up bump after 5 silent days.")));
     })(),
 
-    // Date and daily count (page title lives in the app header)
-    h("div", { className: "flex items-end justify-end" },
-      h("div", { className: "flex items-center gap-2 text-[11px] text-slate-500 font-mono" },
-        h("span", null, todayStr()),
-        h("span", null, "·"),
-        h("span", { className: dailyCount >= 5 ? "text-amber-400" : "text-slate-400" },
-          dailyCount + "/5 daily"))),
+    // Direction D headline: date as title, due count as the lede sentence.
+    // Day note (weekend / Maharashtra holiday) sits beside the headline.
+    h("div", { className: "flex items-end justify-between gap-6 flex-wrap" },
+      h("div", null,
+        h("h2", { className: "text-[38px] leading-[1.1] font-medium tracking-[-0.02em] text-surface-100" },
+          weekdayName + ",",
+          h("br", null),
+          dayMonth),
+        h("p", { className: "mt-3 text-[15px] leading-relaxed text-surface-300" },
+          dueCount === 0
+            ? "No follow-ups due." + remainingText + restText
+            : [h("span", { key: "due", className: "text-brand-500 font-semibold" },
+                dueCount + (dueCount === 1 ? " follow-up due." : " follow-ups due.")),
+               remainingText + restText])),
+      dayNote ? h("div", { className: "flex items-center gap-2 pb-2" },
+        dayNote.kind !== "weekend" ? h("span", { className: "w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0" }) : null,
+        h("span", { className: "text-xs font-mono " + (dayNote.kind === "weekend" ? "text-surface-400" : "text-brand-500") }, dayNote.label)) : null),
 
-    // KPI Cards — Clean, functional
-    h("div", { className: "grid grid-cols-2 lg:grid-cols-4 gap-4" },
+    // Three tonal stat panels (ledger tone step, no border, no shadow)
+    h("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-3" },
       [
-        { label: "Total Connections", value: stats.total, sub: "people in your network", color: "text-white" },
-        { label: " in conversation", value: stats.messaged, sub: Math.round((stats.messaged / (stats.total || 1)) * 100) + "% responded", color: "text-blue-400" },
-        { label: " replies", value: stats.rate + "%", sub: stats.replied + " responded", color: "text-emerald-400" },
-        { label: " pursuing", value: stats.referrals, sub: targets.length + " companies you're pursuing", color: "text-violet-400" }
+        { value: dailyCount + " / 5", label: "New outreach today", accent: false },
+        { value: String(dueTodayFollowUps.length), label: "Follow-ups due", accent: false },
+        { value: String(overdueFollowUps.length), label: "Overdue", accent: overdueFollowUps.length > 0 }
       ].map(function (k, idx) {
-        return h("div", { key: idx, className: "card p-4" },
-          h("div", { className: "text-2xl font-semibold font-mono tabular-nums " + k.color }, k.value),
-          h("div", { className: "text-xs font-medium text-slate-300 mt-1" }, k.label),
-          h("div", { className: "text-[11px] text-slate-500 mt-0.5" }, k.sub));
+        return h("div", { key: idx, className: "raise bg-surface-700 rounded-[10px] p-4" },
+          h("div", { className: "text-2xl font-medium tabular-nums " + (k.accent ? "text-brand-500" : "text-surface-100") }, k.value),
+          h("div", { className: "text-xs text-surface-400 mt-1" }, k.label));
       })),
+    h("p", { className: "text-xs text-surface-400 font-mono tabular-nums" },
+      bumpsToday + " follow-ups sent today · " + repliesToday + (repliesToday === 1 ? " reply logged" : " replies logged")),
 
-    // Daily Pacer — Tactile Radial Gauge
-    (function () {
-      var radius = 34;
-      var circumference = 2 * Math.PI * radius;
-      var cappedCount = Math.min(dailyCount, 5);
-      var offset = circumference - (circumference * (cappedCount / 5));
-      var isCapped = dailyCount >= 5;
-
-      return h("div", { className: "card p-4 flex flex-col justify-between" },
-        h("div", { className: "flex items-center justify-between mb-2" },
-          h("div", { className: "flex items-center gap-2" },
-            h("div", { className: "p-1 rounded bg-amber-500/10 text-amber-400" },
-              h(Icon, { name: "flame", className: "w-3.5 h-3.5" })),
-            h("span", { className: "text-xs font-semibold text-slate-200" }, "Daily Outreach Pacer")),
-          h("span", { className: "text-[12px] font-mono px-2 py-0.5 rounded-full bg-surface-700 text-slate-300 border border-white/5" }, "Safe Cap: 5/day")),
-        h("div", { className: "flex items-center gap-5 py-2" },
-          h("div", { className: "relative w-20 h-20 shrink-0 flex items-center justify-center" },
-            h("svg", { className: "w-full h-full -rotate-90 transform", viewBox: "0 0 80 80" },
-              h("circle", { cx: 40, cy: 40, r: radius, stroke: "rgba(255,255,255,0.06)", strokeWidth: 6, fill: "none" }),
-              h("circle", {
-                cx: 40,
-                cy: 40,
-                r: radius,
-                stroke: isCapped ? "var(--status-warn)" : "var(--brand-500)",
-                strokeWidth: 6,
-                fill: "none",
-                strokeLinecap: "round",
-                strokeDasharray: circumference.toFixed(2),
-                strokeDashoffset: offset.toFixed(2),
-                style: { transition: "stroke-dashoffset 0.4s cubic-bezier(0.16, 1, 0.3, 1)" }
-              })),
-            h("div", { className: "absolute flex flex-col items-center justify-center" },
-              h("span", { className: "text-lg font-semibold font-mono " + (isCapped ? "text-amber-400" : "text-white") },
-                dailyCount,
-                h("span", { className: "text-[12px] text-slate-500 font-normal" }, "/5")),
-              h("span", { className: "text-[11px] text-slate-400 font-mono" }, "SENT"))),
-          h("div", { className: "space-y-1 text-xs min-w-0" },
-            h("div", { className: "flex items-center gap-1.5" },
-              h("span", { className: "w-2 h-2 rounded-full " + (isCapped ? "bg-amber-400" : "bg-emerald-400") }),
-              h("span", { className: "font-medium text-slate-200" }, isCapped ? "Daily limit reached" : "On pace")),
-            h("div", { className: "text-[11px] text-slate-400 leading-snug" },
-              isCapped
-                ? "Daily 5-touch limit hit. Pause outreach to protect LinkedIn account health."
-                : (5 - dailyCount) + " messages remaining today before threshold."),
-            h("div", { className: "text-[12px] text-slate-500 font-mono pt-1" },
-              "Safe reset window: 24h rolling cadence"))));
-    })(),
-
-    // Overdue / Due Today Follow-Ups
-    (overdueFollowUps.length > 0 || dueTodayFollowUps.length > 0) ? h("div", { className: "card border-amber-900/40 p-4" },
-      h("div", { className: "flex items-center gap-2 mb-3" },
-        h(Icon, { name: "alert", className: "w-4 h-4 text-amber-400" }),
-        h("span", { className: "text-xs font-semibold text-amber-300" }, "Follow-Up Radar"),
-        overdueFollowUps.length > 0 ? h("span", { className: "status-follow_up_due text-[12px] px-2 py-0.5 rounded-full font-mono" }, overdueFollowUps.length + " overdue") : null,
-        dueTodayFollowUps.length > 0 ? h("span", { className: "status-messaged text-[12px] px-2 py-0.5 rounded-full font-mono" }, dueTodayFollowUps.length + " due today") : null),
-      h("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2" },
-        overdueFollowUps.concat(dueTodayFollowUps).slice(0, 6).map(function (c) {
-          var isOverdue = daysDiff(c.followUpDate) < 0;
-          return h("div", { key: c.id, className: "bg-surface-800/50 rounded-lg p-3 flex items-center justify-between gap-3" },
-            h("div", { className: "min-w-0 flex-1" },
-              h("div", { className: "text-xs font-medium text-slate-200 truncate" }, c.name),
-              h("div", { className: "text-[11px] text-slate-500 truncate" }, c.role + (c.company ? " @ " + c.company : "")),
-              h("div", { className: "text-[11px] mt-1 font-mono " + (isOverdue ? "text-red-400" : "text-amber-400") },
-                isOverdue ? Math.abs(daysDiff(c.followUpDate)) + " days overdue" : "Due today")),
-            h("div", { className: "flex items-center gap-1.5 shrink-0" },
-              h("button", {
-                className: "px-2.5 py-1 bg-brand-600 hover:bg-brand-500 text-white rounded text-[11px] font-medium",
-                onClick: function () { onOpenDraft(c, "followup_bump") }
-              }, "Bump"),
-              h("button", {
-                className: "p-1.5 bg-surface-800 hover:bg-surface-700 text-slate-400 rounded text-[11px] border border-surface-700",
-                onClick: function () { onOpenDossier(c) }
-              }, h(Icon, { name: "edit", className: "w-3 h-3" }))));
-        }))) : null,
+    // Daily queue: overdue first, then due today. Always rendered.
+    h("div", null,
+      h("div", { className: "flex items-baseline justify-between gap-4 mb-3" },
+        h("h3", { className: "text-sm font-medium text-surface-100" }, "Due today"),
+        reviewCount > 0 ? h("button", {
+          type: "button",
+          className: "text-xs font-mono tabular-nums text-surface-400 hover:text-surface-100",
+          onClick: function () { if (onReviewNeedsReview) onReviewNeedsReview(); }
+        }, reviewCount + " need review") : null),
+      h("div", { className: "card p-0 overflow-hidden" },
+        dueCount === 0
+          ? h("div", { className: "px-5 py-6 text-sm text-surface-400" }, "Nothing due today.")
+          : overdueFollowUps.concat(dueTodayFollowUps).slice(0, 6).map(function (c) {
+            var isOverdue = daysDiff(c.followUpDate) < 0;
+            return h("div", { key: c.id, className: "flex items-center gap-4 px-5 py-3.5 border-b border-surface-600 last:border-b-0" },
+              h("span", isOverdue
+                ? { className: "w-2 h-2 rounded-full shrink-0 bg-brand-500" }
+                : { className: "w-2 h-2 rounded-full shrink-0", style: { background: "var(--status-warn)" } }),
+              h("div", { className: "min-w-0 flex-1" },
+                h("div", { className: "text-sm font-medium text-surface-100 truncate" }, c.name),
+                h("div", { className: "text-xs text-surface-400 truncate" }, c.role + (c.company ? " · " + c.company : "")),
+                h("div", { className: "text-[11px] mt-0.5 " + (isOverdue ? "text-brand-500 font-medium" : "text-surface-400") },
+                  isOverdue ? Math.abs(daysDiff(c.followUpDate)) + (Math.abs(daysDiff(c.followUpDate)) === 1 ? " day overdue" : " days overdue") : "Due today")),
+              h("div", { className: "flex items-center gap-2 shrink-0" },
+                h("button", {
+                  className: "px-4 py-2 rounded-md bg-surface-100 hover:bg-surface-200 text-surface-50 text-[13px] font-medium",
+                  onClick: function () { onOpenDraft(c, "followup_bump") }
+                }, "Write draft"),
+                h("button", {
+                  className: "p-2 rounded-md border border-surface-600 text-surface-300 hover:text-surface-100",
+                  "aria-label": "Open dossier for " + c.name,
+                  onClick: function () { onOpenDossier(c) }
+                }, h(Icon, { name: "edit", className: "w-3.5 h-3.5" }))));
+          }))),
 
     // Target Insiders
     h("div", { className: "card p-4" },
-        h("div", { className: "flex items-center justify-between mb-3 pb-3 border-b border-surface-800" },
+        h("div", { className: "flex items-center justify-between mb-3 pb-3 border-b border-surface-600" },
           h("div", null,
-            h("h3", { className: "text-sm font-semibold text-white flex items-center gap-2" },
-              h(Icon, { name: "building", className: "w-4 h-4 text-violet-400" }),
+            h("h3", { className: "text-sm font-medium text-surface-100 flex items-center gap-2" },
+              h(Icon, { name: "building", className: "w-4 h-4 text-surface-300" }),
               "Target Insiders"),
-            h("p", { className: "text-[11px] text-slate-500 mt-0.5" }, targetMatches.length + " connections at target companies")),
+            h("p", { className: "text-[11px] text-surface-400 mt-0.5" }, targetMatches.length + " connections at target companies")),
           null),
+        h("div", { className: "mb-3 pb-3 border-b border-surface-600 space-y-2" },
+          h("div", { className: "flex gap-2" },
+            h("input", {
+              type: "text",
+              value: newTargetName[0],
+              onChange: function (e) { newTargetName[1](e.target.value); },
+              onKeyDown: function (e) { if (e.key === "Enter") addTarget(); },
+              placeholder: "Add a target company…",
+              "aria-label": "New target company",
+              className: "flex-1 min-w-0 px-3 py-1.5 bg-surface-950 border border-surface-600 rounded-md text-xs text-surface-100 placeholder:text-surface-400 focus:outline-none focus:border-brand-500"
+            }),
+            h("button", {
+              type: "button",
+              className: "px-3 py-1.5 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-xs font-medium shrink-0",
+              onClick: addTarget
+            }, "Add")),
+          targets.length ? h("div", { className: "flex flex-wrap gap-1.5" },
+            targets.map(function (t) {
+              return h("span", {
+                key: t.company,
+                className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-700 border border-surface-600 text-[11px] text-surface-300"
+              }, t.company,
+                h("button", {
+                  type: "button",
+                  "aria-label": "Remove target " + t.company,
+                  className: "text-surface-400 hover:text-brand-500 font-semibold leading-none",
+                  onClick: function () { removeTarget(t.company); }
+                }, "×"));
+            })) : h("p", { className: "text-[11px] text-surface-400" }, "No target companies yet. Add your first above.")),
         h("div", { className: "space-y-2 max-h-80 overflow-y-auto pr-1" },
-          targetMatches.length === 0 ? h("div", { className: "text-center py-8 text-slate-600 text-xs" }, "No contacts match target companies.") :
+          targetMatches.length === 0 ? h("div", { className: "text-center py-8 text-surface-400 text-xs" }, "No contacts match target companies.") :
             targetMatches.slice(0, 8).map(function (c) {
               var tgt = getMatchTarget(c, targets);
               var sm = STATUS_META[c.status] || STATUS_META.not_contacted;
               var tm = TIER_META[c.tier] || TIER_META[2];
-              return h("div", { key: c.id, className: "bg-surface-800/50 rounded-lg p-3 flex items-center justify-between gap-3" },
+              return h("div", { key: c.id, className: "bg-surface-850 rounded-[10px] p-3 flex items-center justify-between gap-3" },
                 h("div", { className: "min-w-0 flex-1" },
                   h("div", { className: "flex items-center gap-2" },
-                    h("span", { className: "text-xs font-medium text-slate-200 truncate" }, c.name),
-                    h("span", { className: "text-[12px] px-1.5 py-0.5 rounded font-mono " + tm.badge }, tm.short)),
-                  h("div", { className: "text-[11px] text-slate-500 truncate mt-0.5" }, c.role)),
+                    h("span", { className: "text-xs font-medium text-surface-100 truncate" }, c.name),
+                    h("span", { className: "text-[12px] px-1.5 py-0.5 rounded-md border " + tm.badge }, tm.short)),
+                  h("div", { className: "text-[11px] text-surface-400 truncate mt-0.5" }, c.role)),
                 h("div", { className: "flex items-center gap-2 shrink-0" },
-                  tgt ? h("span", { className: "text-[12px] px-1.5 py-0.5 rounded bg-violet-950/80 text-violet-300 border border-violet-800/50" }, "• " + tgt.company) : null,
-                  h("span", { className: "text-[12px] px-1.5 py-0.5 rounded " + sm.bg }, sm.label),
+                  tgt ? h("span", { className: "text-[12px] px-1.5 py-0.5 rounded-md bg-surface-700 text-surface-100 border border-surface-600" }, "• " + tgt.company) : null,
+                  h("span", { className: "text-[12px] px-1.5 py-0.5 rounded-md border " + sm.bg }, sm.label),
                   c.status !== "closed" ? h("button", {
-                    className: "px-2 py-1 bg-brand-600 hover:bg-brand-500 text-white rounded text-[11px] font-medium",
+                    className: "px-2 py-1 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-[11px] font-medium",
                     onClick: function () { onOpenDraft(c, "fresher_inquiry_review") }
                   }, "Draft") : null));
             }))));
@@ -291,14 +327,14 @@ function PipelineBoardView(props) {
   var REPLY_PROMPT_STATUSES = ["replied", "interview", "referred"];
 
   var columns = [
-    { key: "not_contacted", label: "Not Contacted", color: "border-slate-700/60" },
-    { key: "messaged", label: "Messaged (Touch 1)", color: "border-blue-900/50" },
-    { key: "follow_up_due", label: "Follow-Up Due", color: "border-amber-900/50" },
-    { key: "bump_sent", label: "Bump Sent (Touch 2)", color: "border-orange-900/50" },
-    { key: "replied", label: "Replied", color: "border-emerald-900/50" },
-    { key: "referred", label: "Referred", color: "border-violet-900/50" },
-    { key: "interview", label: "Interview", color: "border-cyan-900/50" },
-    { key: "closed", label: "Archived / Closed", color: "border-rose-900/50" }
+    { key: "not_contacted", label: "Not Contacted", color: "border-surface-600" },
+    { key: "messaged", label: "Messaged (Touch 1)", color: "border-surface-600" },
+    { key: "follow_up_due", label: "Follow-Up Due", color: "border-surface-600" },
+    { key: "bump_sent", label: "Bump Sent (Touch 2)", color: "border-surface-600" },
+    { key: "replied", label: "Replied", color: "border-surface-600" },
+    { key: "referred", label: "Referred", color: "border-surface-600" },
+    { key: "interview", label: "Interview", color: "border-surface-600" },
+    { key: "closed", label: "Archived / Closed", color: "border-surface-600" }
   ];
 
   function moveStatus(contactId, newStatus, replyNote) {
@@ -384,7 +420,7 @@ function PipelineBoardView(props) {
   }, [contacts, filterSearch[0], filterTier[0]]);
 
   return h("div", { className: "p-6 h-full flex flex-col" },
-    contacts.length === 0 ? h("div", { className: "mb-4 text-xs text-slate-400 border border-surface-700 rounded-lg px-3 py-2" }, "No contacts yet. Sync a LinkedIn profile with the extension pill, or use Add Contact.") : null,
+    contacts.length === 0 ? h("div", { className: "mb-4 text-xs text-surface-400 border border-surface-600 rounded-[10px] px-3 py-2" }, "No contacts yet. Sync a LinkedIn profile with the extension pill, or use Add Contact.") : null,
 
     // Controls
     h("div", { className: "flex items-center gap-3 mb-4 flex-wrap" },
@@ -398,7 +434,7 @@ function PipelineBoardView(props) {
           placeholder: "Search contacts… (press /)",
           className: "w-full pl-8 pr-3 py-2 text-xs"
         }),
-        h("div", { className: "absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" },
+        h("div", { className: "absolute left-2.5 top-1/2 -translate-y-1/2 text-surface-400" },
           h(Icon, { name: "search", className: "w-3.5 h-3.5" }))),
       h("select", {
         value: filterTier[0],
@@ -409,9 +445,9 @@ function PipelineBoardView(props) {
         h("option", { value: "1" }, "Tier 1"),
         h("option", { value: "2" }, "Tier 2"),
         h("option", { value: "3" }, "Tier 3")),
-      h("span", { className: "text-[11px] text-slate-600 ml-auto" },
+      h("span", { className: "text-[11px] text-surface-400 ml-auto" },
         columns.length + " stages · scroll sideways"),
-      h("span", { className: "text-[11px] text-slate-500 font-mono" },
+      h("span", { className: "text-[11px] text-surface-400 font-mono" },
         filtered.length + " contacts")),
 
     // Kanban Board
@@ -433,13 +469,13 @@ function PipelineBoardView(props) {
           className: "kanban-col " + (isOver ? "drag-over" : "") + " w-[280px] min-w-[260px] flex-shrink-0 flex flex-col"
         },
           // Column Header
-          h("div", { className: "flex items-center justify-between px-3 py-2 border-b border-surface-800" },
-            h("span", { className: "text-[11px] font-semibold text-slate-300" }, col.label),
-            h("span", { className: "text-[11px] font-mono text-slate-500 bg-surface-800 px-1.5 py-0.5 rounded" }, colContacts.length)),
+          h("div", { className: "flex items-center justify-between px-3 py-2 border-b border-surface-600" },
+            h("span", { className: "text-[11px] font-semibold text-surface-300" }, col.label),
+            h("span", { className: "text-[11px] font-mono text-surface-400 bg-surface-800 px-1.5 py-0.5 rounded" }, colContacts.length)),
 
           // Card List
           h("div", { className: "flex-1 overflow-y-auto p-2 space-y-2 kanban-col-scroll" },
-            colContacts.length === 0 ? h("div", { className: "text-center py-8 text-slate-600 text-[11px] border border-dashed border-surface-700 rounded-lg" }, "Drop here") :
+            colContacts.length === 0 ? h("div", { className: "text-center py-8 text-surface-400 text-[11px] border border-dashed border-surface-600 rounded-[10px]" }, "Drop here") :
               colContacts.map(function (c) {
                 var tgt = getMatchTarget(c, targets);
                 var tm = TIER_META[c.tier] || TIER_META[2];
@@ -455,48 +491,48 @@ function PipelineBoardView(props) {
                   h("div", { className: "flex items-start justify-between gap-2 mb-1.5" },
                     h("button", {
                       type: "button",
-                      className: "text-xs font-medium text-slate-200 hover:text-brand-300 cursor-pointer truncate flex-1 text-left bg-transparent border-0 p-0",
+                      className: "text-xs font-medium text-surface-100 hover:text-brand-500 cursor-pointer truncate flex-1 text-left bg-transparent border-0 p-0",
                       onClick: function () { onOpenDossier(c) }
                     }, c.name),
                     h("span", { className: "text-[11px] px-1.5 py-0.5 rounded font-mono shrink-0 " + tm.badge }, tm.short)),
 
                   // Role and company: the facts a draft decision needs.
-                  h("div", { className: "text-[11px] text-slate-500 truncate mb-1.5" }, c.role),
-                  c.company ? h("div", { className: "text-[11px] text-slate-400 truncate mb-1.5" }, c.company) : null,
+                  h("div", { className: "text-[11px] text-surface-400 truncate mb-1.5" }, c.role),
+                  c.company ? h("div", { className: "text-[11px] text-surface-400 truncate mb-1.5" }, c.company) : null,
 
                   // Next follow-up date (the overdue line below replaces it
                   // once the date has passed).
                   (!isOverdue && c.followUpDate && (c.status === "messaged" || c.status === "follow_up_due" || c.status === "bump_sent")) ?
-                    h("div", { className: "text-[11px] text-slate-500 font-mono mb-1.5" },
+                    h("div", { className: "text-[11px] text-surface-400 font-mono mb-1.5" },
                       "Follow-up " + c.followUpDate) : null,
 
                   // Target Match
-                  tgt ? h("div", { className: "text-[12px] text-violet-400 mb-1.5 flex items-center gap-1" },
+                  tgt ? h("div", { className: "text-[12px] text-surface-300 mb-1.5 flex items-center gap-1" },
                     h(Icon, { name: "building", className: "w-3 h-3" }),
                     "Target: " + tgt.company) : null,
 
                   // Overdue
-                  isOverdue ? h("div", { className: "text-[11px] text-red-400 font-mono mb-1.5" },
+                  isOverdue ? h("div", { className: "text-[11px] text-brand-500 font-mono mb-1.5" },
                     Math.abs(daysDiff(c.followUpDate)) + "d overdue") : null,
 
                   // The board used to show nothing when a contact arrived with
                   // a missing role or company, so bad data walked into the
                   // pipeline looking identical to a good record.
                   isReviewNeeded(c) ? h("div", {
-                    className: "text-[12px] text-amber-400 mb-1.5 flex items-center gap-1",
+                    className: "text-[12px] text-brand-500 mb-1.5 flex items-center gap-1",
                     title: "Missing a role or company, or flagged by the server on import"
                   }, h(Icon, { name: "alert", className: "w-3 h-3" }), "Needs review") : null,
 
                   // Actions
-                  h("div", { className: "flex items-center justify-between pt-2 border-t border-surface-800 mt-2" },
+                  h("div", { className: "flex items-center justify-between pt-2 border-t border-surface-600 mt-2" },
                     h("div", { className: "flex items-center gap-1" },
                       h("button", {
-                        className: "p-1 hover:bg-surface-700 text-slate-500 hover:text-slate-300 rounded",
+                        className: "p-1 hover:bg-surface-700 text-surface-400 hover:text-surface-300 rounded",
                         title: "LinkedIn",
                         onClick: function () { window.open(getLinkedInSearchUrl(c), "_blank") }
                       }, h(Icon, { name: "external", className: "w-3 h-3" })),
                       c.status !== "closed" ? h("button", {
-                        className: "px-2 py-1 rounded text-[11px] font-medium " + (c.status === "follow_up_due" ? "bg-amber-600 hover:bg-amber-500 text-white" : "bg-brand-600 hover:bg-brand-500 text-white"),
+                        className: "px-2 py-1 rounded text-[11px] font-medium " + (c.status === "follow_up_due" ? "bg-surface-100 hover:bg-surface-200 text-surface-50" : "bg-surface-100 hover:bg-surface-200 text-surface-50"),
                         onClick: function () {
                           if (c.status === "follow_up_due") {
                             onOpenDraft(c, "followup_bump");
@@ -506,7 +542,7 @@ function PipelineBoardView(props) {
                         }
                       }, c.status === "follow_up_due" ? "Bump" : (c.status === "bump_sent" ? "Bump Sent" : "Draft")) : null,
                       c.status === "follow_up_due" ? h("button", {
-                        className: "p-1 hover:bg-orange-950/60 text-orange-400 hover:text-orange-300 rounded border border-orange-900/40 text-[12px]",
+                        className: "p-1 hover:bg-surface-700 text-surface-300 hover:text-surface-100 rounded border border-surface-600 text-[12px]",
                         title: "Mark bump sent. Only use after you paste and send the bump on LinkedIn.",
                         onClick: function () { moveStatus(c.id, "bump_sent", "Sent follow-up bump (Touch 2)"); }
                       }, h(Icon, { name: "check", className: "w-3 h-3" })) : null),
@@ -559,6 +595,23 @@ function countVisibleSelected(selectedIds, visibleContacts) {
   return selectedIds.filter(function (id) {
     return visibleContacts.some(function (c) { return c.id === id; });
   }).length;
+}
+
+function addTargetCompany(targets, name) {
+  var clean = String(name || "").trim();
+  var list = targets || [];
+  if (!clean) return { targets: list, added: false };
+  var exists = list.some(function (t) {
+    return String((t && t.company) || "").trim().toLowerCase() === clean.toLowerCase();
+  });
+  if (exists) return { targets: list, added: false, duplicate: true };
+  return { targets: list.concat([{ company: clean }]), added: true };
+}
+
+function removeTargetCompany(targets, name) {
+  return (targets || []).filter(function (t) {
+    return !t || String(t.company || "") !== String(name || "");
+  });
 }
 
 function ContactsDirectoryView(props) {
@@ -800,15 +853,15 @@ function ContactsDirectoryView(props) {
 
   var personaTabs = [
     { key: "all", label: "All Contacts", count: personaCounts.all, icon: "users" },
-    { key: "hr", label: "HR & Recruiters", count: personaCounts.hr, color: "text-rose-300" },
-    { key: "senior", label: "Senior, Leads & SREs", count: personaCounts.senior, color: "text-amber-300" },
-    { key: "engineers", label: "Cloud & DevOps", count: personaCounts.engineers, color: "text-cyan-300" },
-    { key: "replied", label: "Replied / Chatting", count: personaCounts.replied, color: "text-emerald-300" },
-    { key: "targets", label: "In Target Companies", count: personaCounts.targets, color: "text-purple-300" }
+    { key: "hr", label: "HR & Recruiters", count: personaCounts.hr, color: "text-brand-500" },
+    { key: "senior", label: "Senior, Leads & SREs", count: personaCounts.senior, color: "text-brand-500" },
+    { key: "engineers", label: "Cloud & DevOps", count: personaCounts.engineers, color: "text-surface-100" },
+    { key: "replied", label: "Replied / Chatting", count: personaCounts.replied, color: "text-success-500" },
+    { key: "targets", label: "In Target Companies", count: personaCounts.targets, color: "text-surface-100" }
   ];
 
   return h("div", { className: "p-6 max-w-[1400px] mx-auto space-y-6" },
-    contacts.length === 0 ? h("div", { className: "text-xs text-slate-400 border border-surface-700 rounded-lg px-3 py-2" }, "No contacts yet. Sync a LinkedIn profile with the extension pill, or use Add Contact. After importing, use the Needs review filter here to fix blank role or company.") : null,
+    contacts.length === 0 ? h("div", { className: "text-xs text-surface-400 border border-surface-600 rounded-[10px] px-3 py-2" }, "No contacts yet. Sync a LinkedIn profile with the extension pill, or use Add Contact. After importing, use the Needs review filter here to fix blank role or company.") : null,
 
     // Consolidated Single-Rail Filter Card
     h("div", { className: "card p-4 space-y-2" },
@@ -823,31 +876,31 @@ function ContactsDirectoryView(props) {
             value: search[0],
             onChange: function (e) { search[1](e.target.value) },
             placeholder: "Search name, role, company, signals… (press /)",
-            className: "w-full pl-8 pr-3 py-1.5 text-xs bg-surface-950 border border-surface-700/80 rounded-lg text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-brand-500 font-sans"
+            className: "w-full pl-8 pr-3 py-1.5 text-xs bg-surface-950 border border-surface-600/80 rounded-md text-surface-100 placeholder:text-surface-400 focus:outline-none focus:border-brand-500 font-sans"
           }),
-          h("div", { className: "absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" },
+          h("div", { className: "absolute left-2.5 top-1/2 -translate-y-1/2 text-surface-400" },
             h(Icon, { name: "search", className: "w-3.5 h-3.5" }))),
 
         // Segmented Persona Filter Tabs
-        h("div", { className: "flex items-center gap-1 bg-surface-950/60 p-1 rounded-lg border border-surface-700/50 overflow-x-auto" },
+        h("div", { className: "flex items-center gap-1 bg-surface-950/60 p-1 rounded-md border border-surface-600/50 overflow-x-auto" },
           personaTabs.map(function (pt) {
             var isSel = personaFilter[0] === pt.key;
             return h("button", {
               key: pt.key,
               className: "px-2.5 py-1 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 " +
-                (isSel ? "bg-brand-500 text-white shadow-sm" : "text-slate-400 hover:text-slate-200"),
+                (isSel ? "bg-surface-100 text-surface-50" : "text-surface-400 hover:text-surface-100"),
               onClick: function () { personaFilter[1](pt.key) }
             },
               h("span", null, pt.label),
-              h("span", { className: "text-[12px] font-mono " + (isSel ? "text-white/80" : "text-slate-500") }, pt.count));
+              h("span", { className: "text-[12px] font-mono " + (isSel ? "text-surface-50/80" : "text-surface-400") }, pt.count));
           })),
 
         // View Mode Switcher + Live Count
         h("div", { className: "flex items-center gap-2" },
-          h("div", { className: "flex items-center bg-surface-950 p-0.5 rounded-lg border border-surface-700/60 text-xs" },
+          h("div", { className: "flex items-center bg-surface-950 p-0.5 rounded-md border border-surface-600/60 text-xs" },
             h("button", {
               className: "px-2 py-1 rounded text-[11px] font-medium flex items-center gap-1 " +
-                (viewMode[0] === "list" ? "bg-brand-500 text-white shadow-sm" : "text-slate-400 hover:text-white"),
+                (viewMode[0] === "list" ? "bg-surface-100 text-surface-50" : "text-surface-400 hover:text-surface-100"),
               title: "Linear List View",
               onClick: function () { viewMode[1]("list") }
             },
@@ -855,46 +908,46 @@ function ContactsDirectoryView(props) {
               "List"),
             h("button", {
               className: "px-2 py-1 rounded text-[11px] font-medium flex items-center gap-1 " +
-                (viewMode[0] === "grid" ? "bg-brand-500 text-white shadow-sm" : "text-slate-400 hover:text-white"),
+                (viewMode[0] === "grid" ? "bg-surface-100 text-surface-50" : "text-surface-400 hover:text-surface-100"),
               title: "Card Grid",
               onClick: function () { viewMode[1]("grid") }
             },
               h(Icon, { name: "kanban", className: "w-3.5 h-3.5" }),
               "Grid")),
           h("button", {
-            className: "px-2.5 py-1 rounded-lg border text-xs font-medium " + (showFilters[0] || activeSecondary > 0 ? "bg-brand-500 text-white border-brand-500" : "bg-surface-950 border-surface-700/80 text-slate-300 hover:text-white"),
+            className: "px-2.5 py-1 rounded-md border text-xs font-medium " + (showFilters[0] || activeSecondary > 0 ? "bg-surface-100 text-surface-50 border-surface-100" : "bg-surface-950 border-surface-600/80 text-surface-300 hover:text-surface-100"),
             onClick: function () { showFilters[1](!showFilters[0]) }
           }, "Filters" + (activeSecondary > 0 ? " (" + activeSecondary + ")" : "")),
           activeSecondary > 0 ? h("button", {
-            className: "px-2.5 py-1 rounded-lg border border-surface-700/80 bg-surface-950 text-slate-300 hover:text-white text-xs font-medium",
+            className: "px-2.5 py-1 rounded-md border border-surface-600/80 bg-surface-950 text-surface-300 hover:text-surface-100 text-xs font-medium",
             onClick: clearSecondaryFilters
           }, "Clear filters") : null,
-          h("span", { className: "text-slate-400 font-mono text-[11px] ml-1 shrink-0" },
+          h("span", { className: "text-surface-400 font-mono text-[11px] ml-1 shrink-0" },
             filtered.length + " / " + contacts.length + " contacts"))),
 
       // Bottom Row: Secondary Filter Chips, collapsed until Filters opens
-      showFilters[0] ? h("div", { className: "flex flex-wrap items-center gap-2 text-[11px] pt-1.5 border-t border-surface-700/40" },
-        h("select", { value: statusFilter[0], onChange: function (e) { statusFilter[1](e.target.value) }, className: "py-1 px-2 bg-surface-950 border border-surface-700/80 text-slate-300 rounded text-xs" },
+      showFilters[0] ? h("div", { className: "flex flex-wrap items-center gap-2 text-[11px] pt-1.5 border-t border-surface-600/40" },
+        h("select", { value: statusFilter[0], onChange: function (e) { statusFilter[1](e.target.value) }, className: "py-1 px-2 bg-surface-950 border border-surface-600/80 text-surface-300 rounded text-xs" },
           h("option", { value: "all" }, "All Statuses"),
           Object.keys(STATUS_META).map(function (k) {
             return h("option", { key: k, value: k }, STATUS_META[k].label);
           })),
-        h("select", { value: tierFilter[0], onChange: function (e) { tierFilter[1](e.target.value) }, className: "py-1 px-2 bg-surface-950 border border-surface-700/80 text-slate-300 rounded text-xs" },
+        h("select", { value: tierFilter[0], onChange: function (e) { tierFilter[1](e.target.value) }, className: "py-1 px-2 bg-surface-950 border border-surface-600/80 text-surface-300 rounded text-xs" },
           h("option", { value: "all" }, "All Tiers"),
           h("option", { value: "1" }, "Tier 1: HR & Recruiters"),
           h("option", { value: "2" }, "Tier 2: Senior Engineers"),
           h("option", { value: "3" }, "Tier 3: Peers")),
-        h("select", { value: companyFilter[0], onChange: function (e) { companyFilter[1](e.target.value) }, className: "py-1 px-2 max-w-[140px] bg-surface-950 border border-surface-700/80 text-slate-300 rounded text-xs truncate" },
+        h("select", { value: companyFilter[0], onChange: function (e) { companyFilter[1](e.target.value) }, className: "py-1 px-2 max-w-[140px] bg-surface-950 border border-surface-600/80 text-surface-300 rounded text-xs truncate" },
           h("option", { value: "all" }, "All Companies"),
           companiesList.map(function (co) {
             return h("option", { key: co.name, value: co.name }, co.name + " (" + co.count + ")");
           })),
-        h("select", { value: sortBy[0], onChange: function (e) { sortBy[1](e.target.value) }, className: "py-1 px-2 bg-surface-950 border border-surface-700/80 text-slate-300 rounded text-xs" },
+        h("select", { value: sortBy[0], onChange: function (e) { sortBy[1](e.target.value) }, className: "py-1 px-2 bg-surface-950 border border-surface-600/80 text-surface-300 rounded text-xs" },
           h("option", { value: "name_asc" }, "Name A-Z"),
           h("option", { value: "company_asc" }, "Company A-Z"),
           h("option", { value: "tier_asc" }, "Tier 1→3"),
           h("option", { value: "status" }, "Status")),
-        h("label", { className: "flex items-center gap-1.5 cursor-pointer px-2 py-1 bg-surface-950 rounded border border-surface-700/80 text-slate-300 text-xs" },
+        h("label", { className: "flex items-center gap-1.5 cursor-pointer px-2 py-1 bg-surface-950 rounded border border-surface-600/80 text-surface-300 text-xs" },
           h("input", {
             type: "checkbox",
             checked: targetOnly[0],
@@ -904,40 +957,40 @@ function ContactsDirectoryView(props) {
           "Targets only"),
         h("label", {
           className: "flex items-center gap-1.5 cursor-pointer px-2 py-1 rounded border text-xs " +
-            (reviewCount > 0 ? "bg-amber-950/40 border-amber-800/60 text-amber-300" : "bg-surface-950 border-surface-700/80 text-slate-300"),
+            (reviewCount > 0 ? "bg-surface-700 border-surface-600 text-brand-500" : "bg-surface-950 border-surface-600/80 text-surface-300"),
           title: "Contacts missing a role or company, or flagged by the server on import"
         },
           h("input", {
             type: "checkbox",
             checked: reviewOnly[0],
             onChange: function (e) { reviewOnly[1](e.target.checked) },
-            className: "rounded bg-surface-800 border-surface-600 text-amber-500"
+            className: "rounded bg-surface-800 border-surface-600 text-brand-500"
           }),
           "Needs review (" + reviewCount + ")"),
         h("button", {
-          className: "px-2 py-1 bg-surface-950 hover:bg-surface-800 text-slate-300 rounded border border-surface-700/80 font-mono text-[11px] ml-auto",
+          className: "px-2 py-1 bg-surface-950 hover:bg-surface-800 text-surface-300 rounded border border-surface-600/80 font-mono text-[11px] ml-auto",
           onClick: toggleSelectAll
         }, allPagedSelected ? "Deselect page" : "Select page")) : null),
 
     // Bulk Actions Bar
     selectedIds[0].length > 0 ? h("div", { className: "card border-brand-500/30 p-3 flex items-center justify-between gap-3" },
-      h("span", { className: "text-xs font-medium text-brand-300 font-mono" },
+      h("span", { className: "text-xs font-medium text-brand-500 font-mono" },
         selectedIds[0].length + " selected"),
       h("div", { className: "flex items-center gap-2" },
         h("button", {
-          className: "px-2.5 py-1 bg-blue-900/40 hover:bg-blue-900/60 text-blue-300 border border-blue-800/60 rounded text-[11px] font-medium",
+          className: "px-2.5 py-1 bg-surface-600 hover:bg-surface-600 text-surface-100 border border-surface-600 rounded text-[11px] font-medium",
           onClick: function () { handleBulkStatus("messaged") }
         }, "Mark Messaged"),
         h("button", {
-          className: "px-2.5 py-1 bg-amber-900/40 hover:bg-amber-900/60 text-amber-300 border border-amber-800/60 rounded text-[11px] font-medium",
+          className: "px-2.5 py-1 bg-surface-600 hover:bg-surface-600 text-brand-500 border border-surface-600 rounded text-[11px] font-medium",
           onClick: function () { handleBulkStatus("follow_up_due") }
         }, "Set Follow-Up"),
         h("button", {
-          className: "px-2.5 py-1 bg-red-900/40 hover:bg-red-900/60 text-red-300 border border-red-800/60 rounded text-[11px] font-medium",
+          className: "px-2.5 py-1 bg-surface-600 hover:bg-surface-600 text-brand-500 border border-brand-500 rounded text-[11px] font-medium",
           onClick: handleBulkDelete
         }, "Delete"),
         h("button", {
-          className: "px-2.5 py-1 bg-surface-800 hover:bg-surface-700 text-slate-400 rounded text-[11px]",
+          className: "px-2.5 py-1 bg-surface-800 hover:bg-surface-700 text-surface-400 rounded text-[11px]",
           onClick: function () { selectedIds[1]([]) }
         }, "Cancel"))) : null,
 
@@ -945,7 +998,7 @@ function ContactsDirectoryView(props) {
     viewMode[0] === "list"
       ? h("div", { className: "card overflow-hidden" },
         // Table Column Header
-        h("div", { className: "bg-surface-950/80 px-4 py-2 border-b border-surface-700/60 grid grid-cols-12 gap-3 text-[11px] font-mono text-slate-400r items-center" },
+        h("div", { className: "bg-surface-950/80 px-4 py-2 border-b border-surface-600/60 grid grid-cols-12 gap-3 text-[11px] font-mono text-surface-400 items-center" },
           h("div", { className: "col-span-4 flex items-center gap-2" },
             h("input", {
               type: "checkbox",
@@ -961,10 +1014,10 @@ function ContactsDirectoryView(props) {
 
         // Table Rows
         filtered.length === 0
-          ? h("div", { className: "py-12 flex flex-col items-center gap-3 text-slate-500 font-mono text-xs" },
+          ? h("div", { className: "py-12 flex flex-col items-center gap-3 text-surface-400 font-mono text-xs" },
               h("span", null, "No matching contacts found."),
               h("button", {
-                className: "px-3 py-1.5 rounded-lg border border-surface-700/80 bg-surface-950 text-slate-300 hover:text-white text-xs font-medium",
+                className: "px-3 py-1.5 rounded-md border border-surface-600/80 bg-surface-950 text-surface-300 hover:text-surface-100 text-xs font-medium",
                 onClick: function () { clearSecondaryFilters(); search[1](""); personaFilter[1]("all"); }
               }, "Clear all filters"))
           : paged.map(function (c) {
@@ -978,7 +1031,7 @@ function ContactsDirectoryView(props) {
 
             return h("div", {
               key: c.id,
-              className: "table-row-hover px-4 py-2 grid grid-cols-12 gap-3 items-center border-b border-surface-700/20 text-xs " +
+              className: "table-row-hover px-4 py-2 grid grid-cols-12 gap-3 items-center border-b border-surface-600/20 text-xs " +
                 (isSel ? "bg-brand-950/20" : "")
             },
               // Col 1: Checkbox + Avatar + Name + Role
@@ -989,59 +1042,59 @@ function ContactsDirectoryView(props) {
                   onChange: function () { toggleSelect(c.id) },
                   className: "rounded bg-surface-800 border-surface-600 text-brand-500 shrink-0"
                 }),
-                h("div", { className: "w-6 h-6 rounded bg-surface-700 text-slate-300 font-mono font-semibold text-[12px] flex items-center justify-center shrink-0" }, initials),
+                h("div", { className: "w-6 h-6 rounded bg-surface-700 text-surface-300 font-mono font-semibold text-[12px] flex items-center justify-center shrink-0" }, initials),
                 h("div", { className: "min-w-0" },
                   h("button", {
                     type: "button",
-                    className: "font-semibold text-slate-100 hover:text-brand-400 cursor-pointer truncate text-left bg-transparent border-0 p-0",
+                    className: "font-semibold text-surface-100 hover:text-brand-500 cursor-pointer truncate text-left bg-transparent border-0 p-0",
                     onClick: function () { onOpenDossier(c) }
                   }, c.name),
-                  h("div", { className: "text-[11px] text-slate-400 truncate mt-0.5" }, c.role || "Role Pending"))),
+                  h("div", { className: "text-[11px] text-surface-400 truncate mt-0.5" }, c.role || "Role Pending"))),
 
               // Col 2: Company + Target Pill + Signal
               h("div", { className: "col-span-3 min-w-0" },
                 h("div", { className: "flex items-center gap-1.5 truncate" },
-                  h(Icon, { name: "building", className: "w-3 h-3 text-slate-500 shrink-0" }),
-                  h("span", { className: "font-medium text-slate-200 truncate" }, c.company || "Unspecified"),
-                  tgt ? h("span", { className: "text-[11px] px-1.5 py-0.2 rounded bg-purple-950/80 text-purple-300 border border-purple-800/50 font-mono shrink-0" }, "TARGET") : null),
-                h("div", { className: "text-[12px] text-slate-500 font-mono truncate mt-0.5" }, c.signal || c.notes || "No signal recorded")),
+                  h(Icon, { name: "building", className: "w-3 h-3 text-surface-400 shrink-0" }),
+                  h("span", { className: "font-medium text-surface-100 truncate" }, c.company || "Unspecified"),
+                  tgt ? h("span", { className: "text-[11px] px-1.5 py-0.2 rounded bg-surface-700 text-surface-100 border border-surface-600 font-mono shrink-0" }, "TARGET") : null),
+                h("div", { className: "text-[12px] text-surface-400 font-mono truncate mt-0.5" }, c.signal || c.notes || "No signal recorded")),
 
               // Col 3: Unified Tier Badge
               h("div", { className: "col-span-2" },
-                h("span", { className: "text-[12px] font-mono px-2 py-0.5 rounded-full border " + tm.badge }, tierLabel)),
+                h("span", { className: "text-xs px-2 py-0.5 rounded-md border " + tm.badge }, tierLabel)),
 
               // Col 4: Status Badge + Overdue Flag
               h("div", { className: "col-span-2 flex items-center gap-1.5 flex-wrap" },
-                h("span", { className: "text-[12px] font-mono px-2 py-0.5 rounded-full border " + sm.bg }, sm.label),
-                isOverdue ? h("span", { className: "text-[12px] text-red-400 font-mono" }, "Overdue") : null),
+                h("span", { className: "text-xs px-2 py-0.5 rounded-md border " + sm.bg }, sm.label),
+                isOverdue ? h("span", { className: "text-[12px] text-brand-500 font-mono" }, "Overdue") : null),
 
               // Col 5: Actions
               h("div", { className: "col-span-1 flex items-center justify-end gap-1" },
                 h("div", { className: "hover-actions flex items-center gap-0.5" },
                   h("button", {
-                    className: "p-1 hover:bg-surface-800 text-slate-500 hover:text-slate-200 rounded",
+                    className: "p-1 hover:bg-surface-800 text-surface-400 hover:text-surface-100 rounded",
                     title: "LinkedIn",
                     onClick: function () { window.open(getLinkedInSearchUrl(c), "_blank") }
                   }, h(Icon, { name: "external", className: "w-3 h-3" })),
                   h("button", {
-                    className: "p-1 hover:bg-surface-800 text-slate-500 hover:text-slate-200 rounded",
+                    className: "p-1 hover:bg-surface-800 text-surface-400 hover:text-surface-100 rounded",
                     title: "Edit contact",
                     onClick: function () { onOpenDossier(c) }
                   }, h(Icon, { name: "edit", className: "w-3 h-3" })),
                   h("button", {
-                    className: "p-1 hover:bg-red-950/40 text-slate-500 hover:text-red-400 rounded",
+                    className: "p-1 hover:bg-surface-700 text-surface-400 hover:text-brand-500 rounded",
                     title: "Delete",
                     onClick: function () { handleDelete(c.id, c.name) }
                   }, h(Icon, { name: "trash", className: "w-3 h-3" }))),
                 c.status !== "closed" ? h("button", {
-                  className: "px-2.5 py-1 bg-brand-500 hover:bg-brand-600 text-white rounded text-[11px] font-semibold shrink-0 shadow-sm",
+                  className: "px-2.5 py-1 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-[11px] font-semibold shrink-0",
                   onClick: function () { onOpenDraft(c, c.status === "follow_up_due" ? "followup_bump" : null) }
                 }, c.status === "follow_up_due" ? "Bump" : "Draft") : null));
           }))
       // Alternative Cleaned Card Grid
       : h("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3" },
         filtered.length === 0
-          ? h("div", { className: "col-span-full py-12 text-center text-slate-600 card" }, "No matching contacts.")
+          ? h("div", { className: "col-span-full py-12 text-center text-surface-400 card" }, "No matching contacts.")
           : paged.map(function (c) {
             var isSel = selectedIds[0].indexOf(c.id) !== -1;
             var tgt = getMatchTarget(c, targets);
@@ -1064,74 +1117,74 @@ function ContactsDirectoryView(props) {
                   }),
                   h("button", {
                     type: "button",
-                    className: "text-xs font-semibold text-slate-200 truncate cursor-pointer hover:text-brand-400 text-left bg-transparent border-0 p-0",
+                    className: "text-xs font-semibold text-surface-100 truncate cursor-pointer hover:text-brand-500 text-left bg-transparent border-0 p-0",
                     onClick: function () { onOpenDossier(c) }
                   }, c.name)),
-                h("span", { className: "text-[12px] font-mono px-2 py-0.5 rounded-full border shrink-0 " + tm.badge }, tierLabel)),
-              h("div", { className: "text-[11px] text-slate-400 truncate mb-1" }, c.role || "Role Pending"),
-              h("div", { className: "text-[11px] text-slate-500 space-y-1 mb-3" },
+                h("span", { className: "text-xs px-2 py-0.5 rounded-md border shrink-0 " + tm.badge }, tierLabel)),
+              h("div", { className: "text-[11px] text-surface-400 truncate mb-1" }, c.role || "Role Pending"),
+              h("div", { className: "text-[11px] text-surface-400 space-y-1 mb-3" },
                 c.company ? h("div", { className: "flex items-center gap-1.5 truncate" },
-                  h(Icon, { name: "building", className: "w-3 h-3 text-slate-600 shrink-0" }),
+                  h(Icon, { name: "building", className: "w-3 h-3 text-surface-400 shrink-0" }),
                   h("span", null, c.company),
-                  tgt ? h("span", { className: "text-[11px] px-1 py-0.2 bg-violet-950/80 text-violet-300 rounded border border-violet-800/50 font-mono" }, "TARGET") : null) : null,
-                c.signal ? h("div", { className: "text-[12px] font-mono text-slate-500 truncate" }, c.signal) : null),
-              h("div", { className: "flex items-center justify-between pt-2 border-t border-surface-700/40" },
+                  tgt ? h("span", { className: "text-[11px] px-1 py-0.2 bg-surface-700 text-surface-100 rounded border border-surface-600 font-mono" }, "TARGET") : null) : null,
+                c.signal ? h("div", { className: "text-[12px] font-mono text-surface-400 truncate" }, c.signal) : null),
+              h("div", { className: "flex items-center justify-between pt-2 border-t border-surface-600/40" },
                 h("div", { className: "flex items-center gap-1.5" },
-                  h("span", { className: "text-[12px] font-mono px-2 py-0.5 rounded-full border " + sm.bg }, sm.label),
-                  isOverdue ? h("span", { className: "text-[12px] text-red-400 font-mono" }, "Overdue") : null),
+                  h("span", { className: "text-xs px-2 py-0.5 rounded-md border " + sm.bg }, sm.label),
+                  isOverdue ? h("span", { className: "text-[12px] text-brand-500 font-mono" }, "Overdue") : null),
                 h("div", { className: "flex items-center gap-1" },
                   h("button", {
-                    className: "p-1 hover:bg-surface-800 text-slate-500 hover:text-slate-300 rounded",
+                    className: "p-1 hover:bg-surface-800 text-surface-400 hover:text-surface-300 rounded",
                     title: "LinkedIn",
                     onClick: function () { window.open(getLinkedInSearchUrl(c), "_blank") }
                   }, h(Icon, { name: "external", className: "w-3 h-3" })),
                   h("button", {
-                    className: "p-1 hover:bg-surface-800 text-slate-500 hover:text-slate-300 rounded",
+                    className: "p-1 hover:bg-surface-800 text-surface-400 hover:text-surface-300 rounded",
                     title: "Edit contact",
                     onClick: function () { onOpenDossier(c) }
                   }, h(Icon, { name: "edit", className: "w-3 h-3" })),
                   h("button", {
-                    className: "p-1 hover:bg-red-950/40 text-slate-500 hover:text-red-400 rounded",
+                    className: "p-1 hover:bg-surface-700 text-surface-400 hover:text-brand-500 rounded",
                     title: "Delete",
                     onClick: function () { handleDelete(c.id, c.name) }
                   }, h(Icon, { name: "trash", className: "w-3 h-3" })),
                   c.status !== "closed" ? h("button", {
-                    className: "px-2.5 py-1 bg-brand-500 hover:bg-brand-600 text-white rounded text-[11px] font-semibold",
+                    className: "px-2.5 py-1 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-[11px] font-semibold",
                     onClick: function () { onOpenDraft(c, c.status === "follow_up_due" ? "followup_bump" : null) }
                   }, c.status === "follow_up_due" ? "Bump" : "Draft") : null)));
           })),
 
     // Pagination bar (only the current page slice renders above)
     filtered.length > 0 ? h("div", { className: "card px-4 py-3 flex flex-wrap items-center gap-3" },
-      h("span", { className: "text-xs text-slate-400 font-mono" },
+      h("span", { className: "text-xs text-surface-400 font-mono" },
         "Showing " + (pageStart + 1) + "-" + Math.min(pageStart + pageSize[0], filtered.length) + " of " + filtered.length),
-      h("span", { className: "text-xs text-slate-500 font-mono" },
+      h("span", { className: "text-xs text-surface-400 font-mono" },
         "Page " + currentPage + " of " + totalPages),
       h("div", { className: "flex items-center gap-1 ml-auto" },
         h("button", {
-          className: "px-2.5 py-1 rounded-lg border border-surface-700/80 bg-surface-950 text-slate-300 text-xs font-medium disabled:opacity-40 disabled:cursor-default hover:text-white",
+          className: "px-2.5 py-1 rounded-md border border-surface-600/80 bg-surface-950 text-surface-300 text-xs font-medium disabled:opacity-40 disabled:cursor-default hover:text-surface-100",
           disabled: currentPage <= 1,
           onClick: function () { page[1](Math.max(1, currentPage - 1)); }
         }, "Prev"),
         pageNumbers.map(function (n, idx) {
-          return n === "…" ? h("span", { key: "gap" + idx, className: "text-slate-500 text-xs px-1" }, "…")
+          return n === "…" ? h("span", { key: "gap" + idx, className: "text-surface-400 text-xs px-1" }, "…")
             : h("button", {
                 key: n,
-                className: "px-2.5 py-1 rounded-lg border text-xs font-medium " + (n === currentPage ? "bg-brand-500 text-white border-brand-500" : "bg-surface-950 border-surface-700/80 text-slate-300 hover:text-white"),
+                className: "px-2.5 py-1 rounded-md border text-xs font-medium " + (n === currentPage ? "bg-surface-100 text-surface-50 border-surface-100" : "bg-surface-950 border-surface-600/80 text-surface-300 hover:text-surface-100"),
                 onClick: function () { page[1](n); }
               }, n);
         }),
         h("button", {
-          className: "px-2.5 py-1 rounded-lg border border-surface-700/80 bg-surface-950 text-slate-300 text-xs font-medium disabled:opacity-40 disabled:cursor-default hover:text-white",
+          className: "px-2.5 py-1 rounded-md border border-surface-600/80 bg-surface-950 text-surface-300 text-xs font-medium disabled:opacity-40 disabled:cursor-default hover:text-surface-100",
           disabled: currentPage >= totalPages,
           onClick: function () { page[1](Math.min(totalPages, currentPage + 1)); }
         }, "Next")),
-      h("label", { className: "flex items-center gap-2 text-xs text-slate-400" },
+      h("label", { className: "flex items-center gap-2 text-xs text-surface-400" },
         "Per page",
         h("select", {
           value: pageSize[0],
           onChange: function (e) { pageSize[1](parseInt(e.target.value, 10)); page[1](1); },
-          className: "py-1 px-2 bg-surface-950 border border-surface-700/80 text-slate-300 rounded text-xs"
+          className: "py-1 px-2 bg-surface-950 border border-surface-600/80 text-surface-300 rounded text-xs"
         },
           h("option", { value: 25 }, "25"),
           h("option", { value: 50 }, "50"),

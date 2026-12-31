@@ -22,6 +22,7 @@ const files = [
   'flow-test.js',       // Sankey flow layout, ribbons, and KPI metric projections
   'views-test.js',      // needs-review queue predicate and rendered control
   'modal-test.js',      // the three send-time guards in the composer
+  'theme-test.js',      // ledger token values + chrome rules (Direction D)
   'intake-test.js'      // tier selector, per-row selection, staged import (needs jsdom)
 ];
 

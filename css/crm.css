@@ -6,10 +6,7 @@
 
 * {
   box-sizing: border-box;
-  font-family: var(--font-arcadia, "system-ui", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif);
---font-arcadia: "Plus Jakarta Sans", "system-ui", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
---font-arcadiadisplay: "Plus Jakarta Sans", "system-ui", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-  font-display: swap;
+  font-family: var(--font-sans);
 }
 
 h1, h2, h3, h4 {
@@ -21,22 +18,57 @@ p {
 }
 
 body {
-  font-family: var(--font-arcadia);
+  font-family: var(--font-sans);
   background-color: var(--surface-900);
   color: var(--surface-100);
   margin: 0;
   padding: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* View swap: short crossfade when a tab view mounts */
+main > div {
+  animation: viewIn 160ms var(--ease-out);
+}
+
+@keyframes viewIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Scroll containment: inner scrollers never chain into the app shell */
+main, .sidebar-nav {
+  overscroll-behavior: contain;
+}
+
+.crm-dialog [class*="overflow-y-auto"] {
+  overscroll-behavior: contain;
+}
+
+/* Paper grain on the desk ground only; content sits above it via #root. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+#root {
+  position: relative;
+  z-index: 1;
 }
 
 /* ---- Functional Interactions ---- */
 button, [role="button"] {
-  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out), border-color 120ms var(--ease-out), transform 100ms var(--ease-out);
 }
 
 a {
-  transition: color 120ms ease;
+  transition: color 120ms var(--ease-out);
 }
 
 button:active:not(:disabled) {
@@ -79,7 +111,7 @@ button:active:not(:disabled) {
 
 /* ---- Modals ---- */
 .modal-enter {
-  animation: modalIn 140ms ease-out forwards;
+  animation: modalIn 140ms var(--ease-out) forwards;
 }
 
 @keyframes modalIn {
@@ -107,10 +139,23 @@ button:active:not(:disabled) {
   background: rgba(0, 0, 0, 0.75);
   backdrop-filter: blur(2px);
 }
+dialog::backdrop {
+  transition: opacity 150ms var(--ease-out);
+}
+@starting-style {
+  dialog::backdrop {
+    opacity: 0;
+  }
+}
 
 /* ---- Toast Notifications ---- */
 .toast-anim {
-  animation: toastIn 150ms ease-out, toastOut 200ms ease-in 2.8s forwards;
+  animation: toastIn 150ms var(--ease-out), toastOut 200ms var(--ease-out) 2.8s forwards;
+}
+
+.toast-anim:hover,
+.toast-anim:focus-within {
+  animation-play-state: paused;
 }
 
 @keyframes toastIn {
@@ -135,46 +180,41 @@ button:active:not(:disabled) {
   }
 }
 
-/* ---- Status Badges ---- */
-.badge-tier-1 {
-  background: var(--status-purple-bg);
-  color: var(--status-purple);
-  border: 1px solid var(--status-purple-border);
-}
-
-.badge-tier-2 {
-  background: var(--status-blue-bg);
-  color: var(--status-blue);
-  border: 1px solid var(--status-blue-border);
-}
-
-.badge-tier-3 {
-  background: rgba(255, 255, 255, 0.04);
+/* ---- Status Badges (quiet surface; colour lives in dots) ---- */
+.badge-tier-1, .badge-tier-2, .badge-tier-3 {
+  background: var(--surface-700);
   color: var(--surface-300);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid var(--border-subtle);
 }
 
-/* ---- Status Colors ---- */
-.status-not_contacted { background: rgba(255, 255, 255, 0.04); color: var(--surface-300); border: 1px solid rgba(255, 255, 255, 0.08); }
-.status-messaged      { background: var(--status-blue-bg); color: var(--status-blue); border: 1px solid var(--status-blue-border); }
-.status-follow_up_due { background: var(--status-warn-bg); color: var(--status-warn); border: 1px solid var(--status-warn-border); }
-.status-replied       { background: var(--status-success-bg); color: var(--status-success); border: 1px solid var(--status-success-border); }
-.status-referred      { background: var(--status-purple-bg); color: var(--status-purple); border: 1px solid var(--status-purple-border); }
-.status-interview     { background: var(--status-info-bg); color: var(--status-info); border: 1px solid var(--status-info-border); }
-.status-closed        { background: rgba(255, 255, 255, 0.03); color: var(--surface-400); border: 1px solid rgba(255, 255, 255, 0.06); }
+/* ---- Status Colors (solid pairs for light ground) ---- */
+.status-not_contacted { background: var(--surface-700); color: var(--surface-300); border: 1px solid var(--border-subtle); }
+.status-messaged      { background: var(--surface-700); color: var(--surface-100); border: 1px solid var(--border-subtle); }
+.status-follow_up_due { background: var(--surface-700); color: var(--brand-500); border: 1px solid var(--border-subtle); }
+.status-replied       { background: var(--surface-700); color: var(--status-success); border: 1px solid var(--border-subtle); }
+.status-referred      { background: var(--surface-700); color: var(--surface-100); border: 1px solid var(--border-subtle); }
+.status-interview     { background: var(--surface-700); color: var(--surface-100); border: 1px solid var(--border-subtle); }
+.status-closed        { background: var(--surface-700); color: var(--surface-400); border: 1px solid var(--border-subtle); }
 
 /* ---- Card Styles ---- */
 .card {
   background: var(--surface-800);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 12px;
-  box-shadow: 0 10px 25px -8px rgba(0, 0, 0, 0.4), 0 2px 6px -2px rgba(0, 0, 0, 0.2);
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  border: 1px solid transparent; /* forced-colors fallback edge under the shadow ring */
+  border-radius: 10px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 150ms var(--ease-out);
 }
 
-.card:hover {
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.5);
+@media (hover: hover) {
+  .card:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+/* Raised tonal panel (dashboard stat panels) */
+.raise {
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-card);
 }
 
 .card-active {
@@ -190,6 +230,8 @@ input, select, textarea {
   color: var(--surface-100);
   border-radius: 6px;
   font-size: 13px;
+  box-shadow: inset 0 1px 2px rgba(23,22,20,.05);
+  transition: border-color 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
 }
 
 textarea {
@@ -226,7 +268,7 @@ select::picker(select) {
   color: var(--surface-100);
   border: 1px solid var(--border-subtle);
   border-radius: 10px;
-  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--shadow-float);
   padding: 6px;
   margin-top: 4px;
   min-width: anchor-size(width);
@@ -236,8 +278,8 @@ select::picker(select) {
   transition:
     display,
     overlay,
-    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 200ms var(--ease-out),
+    height 200ms var(--ease-out);
   transition-behavior: allow-discrete;
   opacity: 0;
   height: 0;
@@ -257,7 +299,7 @@ select:open::picker(select) {
 
 select::picker-icon {
   color: var(--surface-300);
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 200ms var(--ease-out);
   margin-inline-start: 6px;
 }
 
@@ -280,7 +322,7 @@ select option:hover {
 select option:checked {
   font-weight: 600;
   background: var(--surface-700);
-  color: var(--surface-50);
+  color: var(--surface-100);
 }
 
 select option::checkmark {
@@ -291,7 +333,7 @@ select option::checkmark {
 .sidebar-nav {
   width: 220px;
   min-width: 220px;
-  background: var(--surface-950);
+  background: var(--surface-850);
   border-right: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
@@ -308,17 +350,18 @@ select option::checkmark {
   border-radius: 6px;
   margin: 2px 8px;
   cursor: pointer;
-  transition: background-color 100ms ease, color 100ms ease;
+  transition: background-color 100ms var(--ease-out), color 100ms var(--ease-out);
 }
 
 .sidebar-nav-item:hover {
-  background: var(--surface-800);
+  background: color-mix(in srgb, var(--surface-800) 65%, transparent);
   color: var(--surface-100);
 }
 
 .sidebar-nav-item.active {
-  background: var(--surface-700);
+  background: var(--surface-800);
   color: var(--surface-100);
+  box-shadow: 0 0 0 1px rgba(23,22,20,.05), 0 1px 2px -1px rgba(23,22,20,.08), 0 2px 4px rgba(23,22,20,.05);
 }
 
 .sidebar-nav-item.active svg {
@@ -337,9 +380,11 @@ button.sidebar-nav-item {
 .kanban-col {
   container-type: inline-size;
   container-name: kanbancol;
-  background: var(--surface-800);
+  background: var(--surface-850);
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  border-radius: 10px;
+  box-shadow: var(--shadow-well);
+  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
 }
 
 @container kanbancol (max-width: 250px) {
@@ -354,18 +399,19 @@ button.sidebar-nav-item {
 }
 
 .kanban-card {
-  background: var(--surface-700);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
+  background: var(--surface-800);
+  border: 1px solid transparent;
+  border-radius: 10px;
   padding: 16px;
   cursor: grab;
-  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.35);
-  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+  box-shadow: var(--shadow-card);
+  transition: transform 120ms var(--ease-out), box-shadow 150ms var(--ease-out);
 }
 
-.kanban-card:hover {
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 8px 18px -4px rgba(0, 0, 0, 0.45);
+@media (hover: hover) {
+  .kanban-card:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
 }
 
 .kanban-card:active {
@@ -376,19 +422,51 @@ button.sidebar-nav-item {
 .table-row-hover {
   content-visibility: auto;
   contain-intrinsic-size: 0 44px;
-  transition: background-color 100ms ease;
+  transition: background-color 100ms var(--ease-out);
 }
 .table-row-hover:hover {
   background-color: var(--surface-700) !important;
 }
-.table-row-hover:hover .hover-actions {
+.table-row-hover:hover .hover-actions,
+.table-row-hover:focus-within .hover-actions {
   opacity: 1;
   visibility: visible;
+}
+
+/* ---- Accessibility: skip link, Flow SVG focus ---- */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  transform: translateY(-64px);
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: var(--surface-100);
+  color: var(--surface-50);
+  font-size: 13px;
+  font-weight: 500;
+  transition: transform 120ms var(--ease-out);
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+.crm-flow-svg g:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+}
+.crm-flow-drawer {
+  transition: transform 200ms var(--ease-out);
+}
+@starting-style {
+  .crm-flow-drawer {
+    transform: translateX(100%);
+  }
 }
 .hover-actions {
   opacity: 0;
   visibility: hidden;
-  transition: opacity 120ms ease;
+  transition: opacity 120ms var(--ease-out);
 }
 
 /* ---- Responsive Sidebar Collapse ---- */
@@ -420,47 +498,21 @@ button.sidebar-nav-item {
   color: var(--surface-50);
 }
 
-/* ---- Reduced Motion ---- */
+/* ---- Reduced Motion: keep opacity/color feedback, drop movement ---- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
   }
-
-  .modal-enter {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-
-  .toast-anim {
-    animation: none;
-    opacity: 1;
-  }
-
-  select::picker(select),
-  select::picker-icon {
-    transition: none !important;
-  }
+  button:active:not(:disabled) { transform: none; }
+  .skip-link, .crm-flow-drawer { transition: none; }
+  .modal-enter { animation: fadeReduced 120ms var(--ease-out) forwards !important; }
+  .toast-anim { animation: toastInReduced 150ms var(--ease-out), toastOutReduced 200ms var(--ease-out) 2.8s forwards !important; }
+  select::picker(select) { transition: opacity 120ms var(--ease-out) !important; }
+  select::picker-icon { transition: none !important; }
 }
+@keyframes fadeReduced { from { opacity: 0; } }
+@keyframes toastInReduced { from { opacity: 0; } }
+@keyframes toastOutReduced { to { opacity: 0; } }
 
-/* ---- Ambient Elevation & Shadows ---- */
-.shadow-sm {
-  box-shadow: 0 2px 8px -1px rgba(0, 0, 0, 0.3) !important;
-}
 
-.shadow-md {
-  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45) !important;
-}
-
-.shadow-lg {
-  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.6) !important;
-}
-
-/* Primary CTA Highlight */
-.primary-cta, #add-contact-btn {
-  background-color: var(--brand-500) !important;
-  color: var(--surface-50) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
-}

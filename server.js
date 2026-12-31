@@ -204,6 +204,12 @@ function serveStatic(req, res) {
   let urlPath = decodeURIComponent(req.url.split('?')[0]);
   if (urlPath === '/') urlPath = '/index.html';
   if (urlPath.startsWith('/api/')) return false;
+  // Hidden segments (.git, .superpowers, ...) are never served, not even the
+  // SPA shell: extensionless dot-paths must not bypass the allowlist below.
+  if (urlPath.split('/').some(function (s) { return s.length > 1 && s.charAt(0) === '.'; })) {
+    send(res, 404, 'not found', 'text/plain');
+    return true;
+  }
   // SPA fallback: extensionless paths are client routes, serve the shell.
   if (!path.extname(urlPath)) {
     try {

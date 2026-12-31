@@ -303,11 +303,36 @@ check('template selector has overflow-x-auto fallback',
 check('draftWordCount counts words', typeof api.draftWordCount === 'function' &&
   api.draftWordCount('one two  three') === 3 && api.draftWordCount('') === 0);
 check('draftOverTarget flags text over 65 words', typeof api.draftOverTarget === 'function' &&
-  api.draftOverTarget('this is a test with many words in it to see if it exceeds the sixty five word limit') === true &&
-  api.draftOverTarget(Array(40).fill('word').join(' ')) === false);
+  api.draftOverTarget(Array(66).fill('word').join(' ')) === true &&
+  api.draftOverTarget(Array(65).fill('word').join(' ')) === false);
 const wordsNode = tree.nodes.find(n => (n.children || []).some(c => typeof c === 'string' && /\d+ words/.test(c)));
 check('word count span renders the count', !!wordsNode,
   wordsNode ? 'count node=' + JSON.stringify(wordsNode.children) : 'words node not found');
+
+section('ContactDossierModal: status change in the form logs a history entry');
+let statusSaved = [];
+const m4 = mountStateful(s => s.ContactDossierModal({
+  contact: statusSaved.length ? statusSaved[statusSaved.length - 1] : {
+    id: 903, name: 'Status Person', role: 'SRE', company: 'Acme', tier: 3, status: 'not_contacted', history: []
+  },
+  targets: [],
+  onClose: function () {},
+  onSave: function (updated) { statusSaved.push(updated); },
+  onOpenDraft: function () {}
+}));
+let t4 = m4.rerender();
+const editBtn4 = t4.nodes.find(n => n.type === 'button' && n.props && n.props['aria-label'] === 'Edit contact details');
+if (editBtn4) { editBtn4.props.onClick(); t4 = m4.rerender(); }
+const statusSel = t4.nodes.find(n => n.type === 'select' && n.props && n.props.name === 'status');
+check('status select present in edit mode', !!statusSel);
+if (statusSel) { statusSel.props.onChange({ target: { value: 'messaged' } }); t4 = m4.rerender(); }
+const detailsForm = t4.nodes.find(n => n.type === 'form' && n.props && typeof n.props.onSubmit === 'function');
+check('details form present', !!detailsForm);
+if (detailsForm) detailsForm.props.onSubmit({ preventDefault: function () {} });
+check('status change appends a messaged history entry',
+  statusSaved.length === 1 && statusSaved[0].history.length === 1 &&
+  statusSaved[0].history[0].action === 'messaged' && statusSaved[0].status === 'messaged',
+  statusSaved.length ? JSON.stringify(statusSaved[0].history) : 'nothing saved');
 
 section('ProfileFormModal renders profile + project rows');
 const pfOut = api.ProfileFormModal({ onClose: function () {}, showToast: function () {} });
