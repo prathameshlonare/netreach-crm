@@ -76,6 +76,8 @@ function DashboardView(props) {
     ? " " + (5 - dailyCount) + ((5 - dailyCount) === 1 ? " new message left today." : " new messages left today.")
     : " Daily limit reached.";
   var reviewCount = contacts.filter(isReviewNeeded).length;
+  var dayNote = getDayNote(nowD);
+  var restText = dayNote ? " Networking rests today." : "";
 
   function addTarget() {
     var res = addTargetCompany(targets, newTargetName[0]);
@@ -178,18 +180,23 @@ function DashboardView(props) {
             "Open this folder in your AI tool and say: let's start today's networking. Or hit Draft on any contact. Cap 5 messages a day, one follow-up bump after 5 silent days.")));
     })(),
 
-    // Direction D headline: date as title, due count as the lede sentence
-    h("div", null,
-      h("h2", { className: "text-[38px] leading-[1.1] font-medium tracking-[-0.02em] text-surface-100" },
-        weekdayName + ",",
-        h("br", null),
-        dayMonth),
-      h("p", { className: "mt-3 text-[15px] leading-relaxed text-surface-300" },
-        dueCount === 0
-          ? "No follow-ups due." + remainingText
-          : [h("span", { key: "due", className: "text-brand-500 font-semibold" },
-              dueCount + (dueCount === 1 ? " follow-up due." : " follow-ups due.")),
-             remainingText])),
+    // Direction D headline: date as title, due count as the lede sentence.
+    // Day note (weekend / Maharashtra holiday) sits beside the headline.
+    h("div", { className: "flex items-end justify-between gap-6 flex-wrap" },
+      h("div", null,
+        h("h2", { className: "text-[38px] leading-[1.1] font-medium tracking-[-0.02em] text-surface-100" },
+          weekdayName + ",",
+          h("br", null),
+          dayMonth),
+        h("p", { className: "mt-3 text-[15px] leading-relaxed text-surface-300" },
+          dueCount === 0
+            ? "No follow-ups due." + remainingText + restText
+            : [h("span", { key: "due", className: "text-brand-500 font-semibold" },
+                dueCount + (dueCount === 1 ? " follow-up due." : " follow-ups due.")),
+               remainingText + restText])),
+      dayNote ? h("div", { className: "flex items-center gap-2 pb-2" },
+        dayNote.kind !== "weekend" ? h("span", { className: "w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0" }) : null,
+        h("span", { className: "text-xs font-mono " + (dayNote.kind === "weekend" ? "text-surface-400" : "text-brand-500") }, dayNote.label)) : null),
 
     // Three tonal stat panels (ledger tone step, no border, no shadow)
     h("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-3" },

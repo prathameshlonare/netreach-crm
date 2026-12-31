@@ -131,4 +131,64 @@ check('toast pauses on hover', css.indexOf('.toast-anim:hover') !== -1 && css.in
 check('overscroll containment beyond kanban', css.split('overscroll-behavior: contain').length > 2);
 check('tap highlight transparent', css.indexOf('-webkit-tap-highlight-color: transparent') !== -1);
 
-finish('theme-test');
+section('holiday calendar (Maharashtra, bundled + local cache)');
+let holApi = null;
+try {
+  holApi = loadChain(['js/crm-data.js'], '{ getDayNote: (typeof getDayNote !== "undefined" ? getDayNote : null), parseHolidayFeed: (typeof parseHolidayFeed !== "undefined" ? parseHolidayFeed : null), refreshHolidayCalendar: (typeof refreshHolidayCalendar !== "undefined" ? refreshHolidayCalendar : null), HOLIDAYS_MH: (typeof HOLIDAYS_MH !== "undefined" ? HOLIDAYS_MH : null) }');
+} catch (e) {
+  check('crm-data loads in sandbox', false, e.message);
+}
+if (holApi) {
+  check('getDayNote is a function', typeof holApi.getDayNote === 'function');
+  check('bundled years 2026-2028 present', !!(holApi.HOLIDAYS_MH && holApi.HOLIDAYS_MH['2026'] && holApi.HOLIDAYS_MH['2027'] && holApi.HOLIDAYS_MH['2028']));
+  const sun = holApi.getDayNote(new Date(2026, 11, 27)); // Sunday
+  check('Sunday is weekend note', !!sun && sun.kind === 'weekend' && sun.label.indexOf('Sunday') !== -1 && sun.label.indexOf('Weekend') !== -1, sun ? sun.label : 'null');
+  const sat = holApi.getDayNote(new Date(2026, 11, 26)); // Saturday
+  check('Saturday is weekend note', !!sat && sat.kind === 'weekend' && sat.label.indexOf('Saturday') !== -1, sat ? sat.label : 'null');
+  const rep = holApi.getDayNote(new Date(2026, 0, 26)); // Monday, Republic Day
+  check('Republic Day 2026 is holiday note', !!rep && rep.kind === 'holiday' && rep.label.indexOf('Republic Day') !== -1, rep ? rep.label : 'null');
+  const both = holApi.getDayNote(new Date(2027, 7, 15)); // Sunday + Independence Day
+  check('Sunday holiday is both', !!both && both.kind === 'both' && both.label.indexOf('Independence Day') !== -1, both ? both.label : 'null');
+  check('ordinary Wednesday has no note', holApi.getDayNote(new Date(2026, 11, 30)) === null);
+  const parsed = holApi.parseHolidayFeed({ holidays: [
+    { date: '2026-01-26', name: 'Republic Day' },
+    { date: 'bad', name: 'X' },
+    { date: '2026-13-01', name: 'Y' },
+    { name: 'No Date' }
+  ] });
+  check('feed parser keeps only valid entries', parsed.length === 1 && parsed[0].d === '2026-01-26' && parsed[0].n === 'Republic Day', JSON.stringify(parsed));
+  const refreshRes = holApi.refreshHolidayCalendar();
+  check('refresh returns a promise', !!refreshRes && typeof refreshRes.then === 'function');
+  refreshRes.then(function (ok) {
+    check('refresh without configured feed resolves false', ok === false, String(ok));
+    runHolidayRenderChecks();
+    finish('theme-test');
+  }).catch(function (e) {
+    check('refresh without configured feed resolves false', false, e.message);
+    runHolidayRenderChecks();
+    finish('theme-test');
+  });
+}
+
+function runHolidayRenderChecks() {
+  section('dashboard day note render');
+  const { loadChain: lc2, walkTree: wt2 } = require('./helpers');
+  let dash = null;
+  try {
+    const api2 = lc2(['js/crm-data.js', 'js/crm-icons.js', 'js/crm-views.js'], '{ DashboardView }');
+    dash = wt2(api2.DashboardView({
+      contacts: [], targets: [],
+      onOpenDraft: function () {}, onOpenDossier: function () {},
+      onEditProfile: function () {}, setTab: function () {}, showToast: function () {}
+    }));
+  } catch (e) {
+    check('dashboard renders for day-note check', false, e.message);
+  }
+  if (dash) {
+    const todayDow = new Date().getDay();
+    const isWeekendToday = todayDow === 0 || todayDow === 6;
+    check('weekday note matches today type', isWeekendToday
+      ? dash.strings.some(function (s) { return s.indexOf('Weekend') !== -1; })
+      : !dash.strings.some(function (s) { return s.indexOf('Networking rests today') !== -1; }));
+  }
+}
