@@ -37,11 +37,11 @@ flowchart LR
 
 | Layer | How | Why It Matters |
 |---|---|---|
-| **CRM dashboard** | `server.js` serves static React pages on port 3001. Views: Dashboard, Pipeline kanban, Flow, Directory. | Status, history, tier, and follow-up date for every contact sit in one file you own. |
+| **CRM dashboard** | `server.js` serves static React pages on port 3001. Views: Dashboard, Pipeline kanban, Flow, Directory. The Dashboard leads with today's date, the due queue, and a weekend or Maharashtra-holiday note when the day is a rest day. | Status, history, tier, and follow-up date for every contact sit in one file you own. |
 | **Extension intake** | A pill on every LinkedIn page. Profile pages sync one person. The connections page imports loaded cards. Quick Add covers manual entry. | Names and URLs land in the CRM without retyping. You confirm role and company before sync. |
 | **Profile form and templates** | The form saves `js/personal-data.js`. Seven built-in templates insert your first project's bullet points and graduation year at render time. | Edit a project bullet once and every future draft uses the new text. No code edit needed. |
 | **Agent daily pack** | `AGENTS.md` and `skills/networking-daily/SKILL.md` read state and profile, ask about replies, then draft up to 5 messages a day. | The routine runs in OpenCode, Claude Code, Codex, or Antigravity without a custom setup per tool. |
-| **Guardrails** | Headline and role regex set tier 1 to 3. `needsReview` flags missing role or company. Trust is `guessed`, `confirmed`, or `checked`. One bump after 5 silent days, then closed. | Guessed data stays visible for review instead of passing as fact. Follow-up stops by rule. |
+| **Guardrails** | Headline and role regex set tier 1 to 3. `needsReview` flags missing role or company. Trust is `guessed`, `confirmed`, or `checked`. One bump after 5 silent days, then closed. Static serving refuses hidden dot-paths, state files, and backups. | Guessed data stays visible for review instead of passing as fact. Follow-up stops by rule. |
 
 `intake-test.js` prints SKIP when the test-only `jsdom` devDependency is not installed (run `npm install` first).
 
@@ -122,6 +122,7 @@ Agent rules, templates, and the propose-only write rule are defined in [AGENTS.m
 | Variable or file | Default | Required | Purpose |
 | --- | --- | --- | --- |
 | `CRM_DEBUG` (env) | unset | No | Set to `1` to enable the debug HTML endpoint. Leave unset in normal use. |
+| `HOLIDAY_FEED_URL` in `js/crm-data.js` | empty | No | Optional JSON holiday feed shaped `{holidays: [{date: "YYYY-MM-DD", name: "..."}]}`. When set, the app fetches it once per session and caches entries in localStorage. Empty means bundled 2026 to 2028 Maharashtra data only, with no network call. |
 | Port | `3001` in `server.js` | Yes | Fixed for server, extension manifest, popup, and background relay. Change every occurrence together or change none. |
 | `NETWORKING-STATE.json` | Created from `config/state.example.json` | No | Your contacts, stats, and daily log. Gitignored. This is your backup responsibility. |
 | `js/personal-data.js` | Created by the profile form | No | Your profile and project bullets. Gitignored. The example file documents the shape for hand editing. |
@@ -142,6 +143,8 @@ Daily limits are rules, not settings: 5 fresh messages a day, 1 follow-up bump a
 | **Profile editing** | CRM form that regenerates `personal-data.js` with contacts preserved | Hand-edit only | Non-coders can set up without touching JS syntax. A broken file refuses the save instead of losing contacts. |
 | **Browser target** | Firefox first | Chrome at launch | The extension uses Firefox background scripts today. Chrome needs a service-worker port, tracked as future work. |
 | **Frontend stack** | React and Tailwind files in `vendor/`, no build | Bundler project | A fresh clone runs from `node server.js` with no install step. |
+| **Holiday calendar** | Bundled Maharashtra holidays for 2026 to 2028, plus an optional JSON feed cached in localStorage | Live holiday API on every load | The day note works offline. Bundled dates cover three years, and a configured feed corrects Islamic festival dates once they are gazetted. |
+| **Shell freshness** | Network-first for app JS and CSS, stale-while-revalidate for fonts and vendor files | Cache-first shell | A code edit appears on the next load instead of one load late. The service worker still serves the last cached shell when the server is unreachable. |
 
 **Non-goals:** auto-sending messages, multi-user sync, cloud hosting, and LinkedIn API access. None of these are planned for the current version line.
 
@@ -152,7 +155,8 @@ Daily limits are rules, not settings: 5 fresh messages a day, 1 follow-up bump a
 - Connections import reads only cards already loaded on screen. Scroll first.
 - Tier classification is regex over headlines and roles, tuned for entry-level Cloud and DevOps job seekers. `needsReview` exists because headline guesses are often wrong.
 - The Employment Check depends on an internal LinkedIn RSC endpoint. Format changes break it without notice. The profile pill path does not depend on it.
-- `intake-test.js` needs `jsdom` (test-only devDependency) and prints SKIP without it. The other fourteen suites need no dependencies.
+- `intake-test.js` needs `jsdom` (test-only devDependency) and prints SKIP without it. The other sixteen suites need no dependencies. All 17 suites pass on the current tree: 508 assertions by `node tests/run-all.js`.
+- Holiday dates are bundled for 2026 to 2028. Islamic festival dates in 2028 are estimates until gazetted, and will not refresh unless `HOLIDAY_FEED_URL` points at a JSON feed. Weekend notes need no data and stay correct in any year.
 
 </details>
 
@@ -170,7 +174,7 @@ netreach-crm/
 ├── opencode.json             # OpenCode instruction pointer
 ├── css/                      # theme.css tokens and crm.css component styles
 ├── js/
-│   ├── crm-data.js           # Profile helpers and the seven message templates
+│   ├── crm-data.js           # Profile helpers, seven templates, Maharashtra holiday calendar
 │   ├── crm-app.js            # App shell, sidebar, keyboard shortcuts
 │   ├── crm-views.js          # Dashboard, Pipeline, Directory views
 │   ├── crm-flow.js           # Flow (Sankey) view
