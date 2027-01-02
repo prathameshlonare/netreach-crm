@@ -67,6 +67,8 @@ function App() {
   var showQuickAssets = S(false);
   var showShortcuts = S(false);
   var showProfileForm = S(false);
+  var showMobileMenu = S(false);
+  var syncing = S(false);
 
   E(function () { ss("contacts", contacts[0]) }, [contacts[0]]);
   E(function () { ss("targets", targets[0]) }, [targets[0]]);
@@ -83,7 +85,7 @@ function App() {
   }
 
   function showToast(msg, action) {
-    toast[1]({ text: msg, action: action || null });
+    toast[1]({ id: Date.now() + Math.random(), text: msg, action: action || null });
   }
 
   function handleImportFile(e) {
@@ -166,12 +168,13 @@ function App() {
       if (e.key === "Escape") {
         // Dossier and Draft are native dialogs now. Their own cancel
         // handling (including dirty guards) owns Escape for them.
+        if (showMobileMenu[0]) showMobileMenu[1](false);
         if (showQuickAssets[0]) showQuickAssets[1](false);
         if (showShortcuts[0]) showShortcuts[1](false);
         return;
       }
 
-      if (isInput) return;
+      if (isInput || dossierContact[0] || draftContact[0] || showQuickAssets[0] || showShortcuts[0] || showProfileForm[0] || showMobileMenu[0]) return;
 
       if (e.key === "/" || (e.ctrlKey && e.key === "k")) {
         e.preventDefault();
@@ -208,12 +211,12 @@ function App() {
       if (e.key === "1") switchTab("dashboard");
       else if (e.key === "2") switchTab("pipeline");
       else if (e.key === "3") switchTab("flow");
-      else if (e.key === "4") switchTab("contacts");
+      else if (e.key === "4") switchTab("directory");
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return function () { window.removeEventListener("keydown", handleKeyDown) };
-  }, [dossierContact[0], draftContact[0], showQuickAssets[0], showShortcuts[0]]);
+  }, [dossierContact[0], draftContact[0], showQuickAssets[0], showShortcuts[0], showProfileForm[0], showMobileMenu[0]]);
 
   // Sidebar navigation items with live dynamic counts
   var activePipelineCount = contacts[0].filter(function (c) {
@@ -224,13 +227,14 @@ function App() {
     { id: "dashboard", label: "Dashboard", icon: "flame", badge: null },
     { id: "pipeline", label: "Pipeline", icon: "kanban", badge: activePipelineCount },
     { id: "flow", label: "Flow", icon: "flow", badge: null },
-    { id: "contacts", label: "Directory", icon: "users", badge: contacts[0].length }
+    { id: "directory", label: "Directory", icon: "users", badge: contacts[0].length }
   ];
 
-  return h("div", { className: "flex h-screen overflow-hidden bg-surface-950 text-surface-100" },
+  return h("div", { className: "flex h-screen overflow-hidden bg-surface-900 text-surface-100" },
     h("a", { href: "#main-content", className: "skip-link" }, "Skip to main content"),
     // Toast Alert
     toast[0] ? h(ToastNotification, {
+      key: toast[0].id,
       message: toast[0].text,
       actionLabel: toast[0].action ? toast[0].action.label : null,
       onAction: toast[0].action ? function () { toast[0].action.onClick(); toast[1](null); } : null,
@@ -242,11 +246,11 @@ function App() {
       // Logo / Brand
       h("div", { className: "px-4 py-5 border-b border-surface-600/60" },
         h("div", { className: "flex items-center gap-3" },
-          h("div", { className: "w-8 h-8 rounded-md bg-brand-600 flex items-center justify-center" },
-            h(Icon, { name: "users", className: "w-4 h-4 text-white" })),
+          h("div", { className: "w-8 h-8 rounded-md bg-surface-100 flex items-center justify-center" },
+            h(Icon, { name: "users", className: "w-4 h-4 text-surface-50" })),
           h("div", null,
-            h("div", { className: "text-sm font-medium text-surface-100" }, "Networking CRM"),
-            h("div", { className: "text-[11px] text-surface-400 font-mono whitespace-nowrap" }, "LinkedIn · Referrals")))),
+            h("div", { className: "text-sm font-medium text-surface-100" }, "NetReach CRM"),
+            h("div", { className: "text-[11px] text-surface-400 whitespace-nowrap" }, "LinkedIn · Referrals")))),
 
       // Nav Items
       h("nav", { className: "flex-1 py-3 overflow-y-auto" },
@@ -272,7 +276,7 @@ function App() {
       h("div", { className: "border-t border-surface-600/60 p-4 space-y-3" },
         // Quick Assets Button
         h("button", {
-          className: "w-full flex items-center gap-2 px-3 py-2 bg-surface-800/50 hover:bg-surface-800 text-brand-500/90 rounded-md text-xs font-medium transition-colors",
+          className: "w-full flex items-center gap-2 px-3 py-2 bg-surface-800/50 hover:bg-surface-800 text-surface-300 hover:text-surface-100 rounded-md text-xs font-medium",
           onClick: function () { showQuickAssets[1](true) }
         },
           h(Icon, { name: "zap", className: "w-3.5 h-3.5" }),
@@ -280,7 +284,7 @@ function App() {
 
         // Shortcuts Button
         h("button", {
-          className: "w-full flex items-center gap-2 px-3 py-2 hover:bg-surface-800/50 text-surface-400 hover:text-surface-300 rounded-md text-xs transition-colors",
+          className: "w-full flex items-center gap-2 px-3 py-2 hover:bg-surface-800/50 text-surface-400 hover:text-surface-300 rounded-md text-xs",
           onClick: function () { showShortcuts[1](true) }
         },
           h(Icon, { name: "help", className: "w-3.5 h-3.5" }),
@@ -289,7 +293,7 @@ function App() {
 
         // Export backup (JSON download of contacts + targets)
         h("button", {
-          className: "w-full flex items-center gap-2 px-3 py-2 hover:bg-surface-800/50 text-surface-400 hover:text-surface-300 rounded-md text-xs transition-colors",
+          className: "w-full flex items-center gap-2 px-3 py-2 hover:bg-surface-800/50 text-surface-400 hover:text-surface-300 rounded-md text-xs",
           onClick: function () { downloadStateBackup(contacts[0], targets[0]); }
         },
           h(Icon, { name: "download", className: "w-3.5 h-3.5" }),
@@ -304,7 +308,7 @@ function App() {
           onChange: handleImportFile
         }),
         h("button", {
-          className: "w-full flex items-center gap-2 px-3 py-2 hover:bg-surface-800/50 text-surface-400 hover:text-surface-300 rounded-md text-xs transition-colors",
+          className: "w-full flex items-center gap-2 px-3 py-2 hover:bg-surface-800/50 text-surface-400 hover:text-surface-300 rounded-md text-xs",
           onClick: function () {
             var el = document.getElementById("crm-import-file");
             if (el) el.click();
@@ -329,17 +333,22 @@ function App() {
       // Top Bar
       h("header", { className: "bg-surface-900/80 border-b border-surface-600/60 px-6 py-3 flex items-center justify-between shrink-0" },
         h("div", { className: "flex items-center gap-4" },
-          h("h2", { className: "text-sm font-medium text-surface-100" }, (navItems.find(function (i) { return i.id === tab[0]; }) || {}).label || tab[0]),
+          h("h1", { className: "text-sm font-medium text-surface-100" }, (navItems.find(function (i) { return i.id === tab[0]; }) || {}).label || tab[0]),
           h("div", { className: "flex items-center gap-2" },
-            h("span", { className: "text-[11px] text-surface-400 font-mono" },
+            h("span", { className: "text-[11px] text-surface-400 font-mono whitespace-nowrap" },
               contacts[0].length + " contacts",
-              h("span", { className: "mx-1.5" }, "·"),
-              targets[0].length + " targets"),
+              h("span", { className: "hidden sm:inline" },
+                h("span", { className: "mx-1.5" }, "·"),
+                targets[0].length + " targets")),
             h("button", {
-              className: "p-1 hover:bg-surface-800 text-surface-400 hover:text-brand-500 rounded transition-colors",
+              className: "min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 p-1 hover:bg-surface-800 text-surface-400 hover:text-brand-500 rounded flex items-center justify-center disabled:opacity-50",
               title: "Sync with disk",
+              "aria-label": "Sync with disk",
+              disabled: syncing[0],
               onClick: function () {
+                syncing[1](true);
                 loadFromDiskIntoCache(function (ok) {
+                  syncing[1](false);
                   if (ok) {
                     try {
                       contacts[1](initializeData());
@@ -349,9 +358,9 @@ function App() {
                   }
                 });
               }
-            }, h(Icon, { name: "refresh", className: "w-3 h-3" })),
+            }, h(Icon, { name: "refresh", className: "w-3 h-3" + (syncing[0] ? " animate-spin" : "") })),
             h("button", {
-              className: "p-1 hover:bg-surface-800 text-surface-400 hover:text-brand-500 rounded transition-colors",
+              className: "min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 p-1 hover:bg-surface-800 text-surface-400 hover:text-brand-500 rounded flex items-center justify-center",
               title: "Download backup (JSON)",
               "aria-label": "Download backup",
               onClick: function () {
@@ -362,7 +371,7 @@ function App() {
 
         // Add Contact Button
         h("button", {
-          className: "primary-cta px-3 py-1.5 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors",
+          className: "primary-cta px-3 py-1.5 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-xs font-medium flex items-center gap-1.5",
           onClick: function () {
             dossierContact[1]({
               id: Date.now(),
@@ -382,7 +391,7 @@ function App() {
           }
         },
           h(Icon, { name: "plus", className: "w-3.5 h-3.5" }),
-          h("span", { className: "hidden sm:inline" }, "Add Contact"))),
+          h("span", { className: "hidden sm:inline" }, "Add contact"))),
 
       // ---- Tab Content ----
       h("main", { id: "main-content", tabIndex: -1, className: "flex-1 overflow-y-auto" },
@@ -440,17 +449,70 @@ function App() {
             })),
 
       // ---- Mobile Bottom Nav ----
-      h("nav", { className: "mobile-nav bg-surface-900 border-t border-surface-600 px-2 py-2 justify-around" },
-        navItems.slice(0, 5).map(function (item) {
+      h("nav", { className: "mobile-nav bg-surface-900 border-t border-surface-600 px-2 py-2 justify-around relative" },
+        navItems.map(function (item) {
           var isActive = tab[0] === item.id;
           return h("button", {
+            type: "button",
             key: item.id,
-            className: "flex flex-col items-center gap-0.5 px-2 py-1 rounded-md " + (isActive ? "text-brand-500" : "text-surface-400"),
-            onClick: function () { switchTab(item.id) }
+            "aria-current": isActive ? "page" : null,
+            className: "flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 min-h-[44px] rounded-md " + (isActive ? "text-brand-500" : "text-surface-400"),
+            onClick: function () { showMobileMenu[1](false); switchTab(item.id); }
           },
             h(Icon, { name: item.icon, className: "w-4 h-4" }),
             h("span", { className: "text-[11px] font-medium" }, item.label));
-        }))),
+        }),
+        h("button", {
+          type: "button",
+          "aria-expanded": showMobileMenu[0],
+          className: "flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 min-h-[44px] rounded-md " + (showMobileMenu[0] ? "text-brand-500" : "text-surface-400"),
+          onClick: function () { showMobileMenu[1](function (v) { return !v; }); }
+        },
+          h(Icon, { name: "help", className: "w-4 h-4" }),
+          h("span", { className: "text-[11px] font-medium" }, "More"))),
+
+      showMobileMenu[0] ? h("div", {
+        className: "md:hidden fixed inset-0 z-40 bg-black/40 flex items-end",
+        onClick: function (e) { if (e.target === e.currentTarget) showMobileMenu[1](false); }
+      },
+        h("div", { className: "w-full bg-surface-800 border-t border-surface-600 rounded-t-[10px] p-4 space-y-2", style: { boxShadow: "var(--shadow-float)" } },
+          h("div", { className: "flex items-center justify-between pb-2 border-b border-surface-600/60" },
+            h("span", { className: "text-xs font-medium text-surface-300" }, PROFILE.name + " · Tools"),
+            h("button", {
+              type: "button",
+              className: "p-1 text-surface-400 hover:text-surface-100",
+              "aria-label": "Close menu",
+              onClick: function () { showMobileMenu[1](false); }
+            }, h(Icon, { name: "x", className: "w-4 h-4" }))),
+          h("button", {
+            type: "button",
+            className: "w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm text-surface-100 hover:bg-surface-700 text-left",
+            onClick: function () { showMobileMenu[1](false); showProfileForm[1](true); }
+          }, h(Icon, { name: "users", className: "w-4 h-4 text-surface-400" }), h("span", null, "Edit profile")),
+          h("button", {
+            type: "button",
+            className: "w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm text-surface-100 hover:bg-surface-700 text-left",
+            onClick: function () { showMobileMenu[1](false); showQuickAssets[1](true); }
+          }, h(Icon, { name: "zap", className: "w-4 h-4 text-brand-500" }), h("span", null, "Quick assets")),
+          h("button", {
+            type: "button",
+            className: "w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm text-surface-100 hover:bg-surface-700 text-left",
+            onClick: function () { showMobileMenu[1](false); downloadStateBackup(contacts[0], targets[0]); showToast("Backup downloaded"); }
+          }, h(Icon, { name: "download", className: "w-4 h-4 text-surface-400" }), h("span", null, "Export backup")),
+          h("button", {
+            type: "button",
+            className: "w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm text-surface-100 hover:bg-surface-700 text-left",
+            onClick: function () {
+              showMobileMenu[1](false);
+              var el = document.getElementById("crm-import-file");
+              if (el) el.click();
+            }
+          }, h(Icon, { name: "upload", className: "w-4 h-4 text-surface-400" }), h("span", null, "Import backup")),
+          h("button", {
+            type: "button",
+            className: "w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm text-surface-100 hover:bg-surface-700 text-left",
+            onClick: function () { showMobileMenu[1](false); showShortcuts[1](true); }
+          }, h(Icon, { name: "help", className: "w-4 h-4 text-surface-400" }), h("span", null, "Keyboard shortcuts")))) : null),
 
     // ---- Modals ----
     showProfileForm[0] ? h(ProfileFormModal, {

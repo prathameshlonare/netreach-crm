@@ -41,11 +41,11 @@
   --brand-950: #1f0704;
 
   /* Status Colors (toned for light ground; colour carries meaning only) */
-  --status-success: #1e7d4f;
+  --status-success: #176b42;
   --status-success-bg: color-mix(in srgb, var(--status-success) 8%, transparent);
   --status-success-border: color-mix(in srgb, var(--status-success) 25%, transparent);
 
-  --status-warn: #b07d10;
+  --status-warn: #8f6308;
   --status-warn-bg: color-mix(in srgb, var(--status-warn) 8%, transparent);
   --status-warn-border: color-mix(in srgb, var(--status-warn) 25%, transparent);
 
@@ -80,7 +80,7 @@
   --border-subtle: rgba(23, 23, 22, 0.09);
   --border-medium: rgba(23, 23, 22, 0.16);
   --border-active: var(--brand-500);
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* critically damped curve, no overshoot */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* strong ease-out for UI */
 
   /* Elevation (layered paper stack; neutral shadows only, no colour) */
   --shadow-card: 0 0 0 1px rgba(23,22,20,.06), 0 1px 2px -1px rgba(23,22,20,.07), 0 10px 20px -10px rgba(23,22,20,.14);

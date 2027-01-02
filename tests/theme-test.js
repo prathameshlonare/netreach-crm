@@ -63,7 +63,7 @@ check('no low-contrast slate label fill', flow.indexOf('#94a3b8') === -1);
 check('no dark canvas or export background', flow.indexOf('#08090c') === -1);
 check('no phantom font in flow export', flow.indexOf('Plus Jakarta') === -1);
 check('pool deepened for white label text', flow.indexOf("pool: '#2563eb'") !== -1);
-check('ribbon gradient stops raised', flow.indexOf('stopOpacity: 0.75') !== -1 && flow.indexOf('stopOpacity: 0.5') !== -1);
+check('ribbon gradient stops tuned for translucent clarity', flow.indexOf('stopOpacity: 0.48') !== -1 && flow.indexOf('stopOpacity: 0.3') !== -1);
 check('muted token passes on tonal panels', read('css/theme.css').indexOf('--surface-400: #64645e') !== -1);
 check('skip link and main anchor present', read('js/crm-app.js').indexOf('skip-link') !== -1 && read('js/crm-app.js').indexOf('main-content') !== -1);
 
@@ -123,11 +123,11 @@ check('kanban column is a sunken well', css.indexOf('box-shadow: var(--shadow-we
 check('sidebar sits on sunken tone', css.indexOf('background: var(--surface-850)') !== -1);
 
 section('motion details');
-check('shared ease-out token', theme.indexOf('--ease-out: cubic-bezier(0.22, 1, 0.36, 1)') !== -1);
-check('button press transition includes transform', css.indexOf('transform 100ms var(--ease-out)') !== -1);
+check('shared ease-out token', theme.indexOf('--ease-out: cubic-bezier(0.23, 1, 0.32, 1)') !== -1);
+check('button press transition includes transform', css.indexOf('transform 160ms var(--ease-out)') !== -1);
 check('modal enter uses shared curve', css.indexOf('animation: modalIn 140ms var(--ease-out) forwards') !== -1);
-check('view swap fade present', css.indexOf('main > div') !== -1 && css.indexOf('@keyframes viewIn') !== -1);
-check('toast pauses on hover', css.indexOf('.toast-anim:hover') !== -1 && css.indexOf('animation-play-state: paused') !== -1);
+check('view swap animation removed for instant tab switch', css.indexOf('@keyframes viewIn') === -1);
+check('toast uses interruptible transition', css.indexOf('.toast-anim.toast-closing') !== -1 && css.indexOf('@keyframes toastIn') === -1);
 check('overscroll containment beyond kanban', css.split('overscroll-behavior: contain').length > 2);
 check('tap highlight transparent', css.indexOf('-webkit-tap-highlight-color: transparent') !== -1);
 

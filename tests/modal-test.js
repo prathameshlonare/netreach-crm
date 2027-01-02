@@ -339,7 +339,7 @@ const pfOut = api.ProfileFormModal({ onClose: function () {}, showToast: functio
 const pfTree = walkTree(pfOut);
 const pfHas = s => pfTree.strings.some(x => x.indexOf(s) !== -1);
 check('form title renders', pfHas('Your Profile'));
-check('save button renders', pfHas('Save Profile'));
+check('save button renders', pfHas('Save profile'));
 check('project row seeded from PROFILE.projects', pfHas('Portfolio Project'));
 check('bullet inputs seeded from project bullets', pfHas('Production-ready application'));
 check('add bullet and add project controls render', pfHas('+ Add bullet') && pfHas('+ Add project'));

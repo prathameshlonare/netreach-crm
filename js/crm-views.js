@@ -176,7 +176,7 @@ function DashboardView(props) {
             h("div", { className: "mt-1 leading-snug" }, "1. Start the server: node server.js. 2. In Firefox open about:debugging, This Firefox, Load Temporary Add-on, pick extension/manifest.json from this folder. 3. Open any LinkedIn tab and confirm the CRM pill appears in the corner.")),
           stepRow(step3, "Clean up guesses",
             "Open Directory and use the Needs review filter. Fix blank role or company." + (step2 && reviewN > 0 ? " " + reviewN + " need review now." : "")),
-          stepRow(false, "Start today's networking",
+          stepRow(bumpsToday > 0 || repliesToday > 0, "Start today's networking",
             "Open this folder in your AI tool and say: let's start today's networking. Or hit Draft on any contact. Cap 5 messages a day, one follow-up bump after 5 silent days.")));
     })(),
 
@@ -245,7 +245,14 @@ function DashboardView(props) {
                   "aria-label": "Open dossier for " + c.name,
                   onClick: function () { onOpenDossier(c) }
                 }, h(Icon, { name: "edit", className: "w-3.5 h-3.5" }))));
-          }))),
+          }),
+        dueCount > 6 ? h("div", { className: "px-5 py-2.5 bg-surface-700/60 border-t border-surface-600 flex items-center justify-between text-xs text-surface-400" },
+          h("span", { className: "font-mono tabular-nums" }, "Showing 6 of " + dueCount + " due"),
+          setTab ? h("button", {
+            type: "button",
+            className: "text-surface-100 hover:text-brand-500 font-medium bg-transparent border-0 p-0 cursor-pointer",
+            onClick: function () { setTab("pipeline"); }
+          }, "View all in Pipeline") : null) : null)),
 
     // Target Insiders
     h("div", { className: "card p-4" },
@@ -281,7 +288,7 @@ function DashboardView(props) {
                 h("button", {
                   type: "button",
                   "aria-label": "Remove target " + t.company,
-                  className: "text-surface-400 hover:text-brand-500 font-semibold leading-none",
+                  className: "min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 inline-flex items-center justify-center text-surface-400 hover:text-brand-500 font-semibold leading-none",
                   onClick: function () { removeTarget(t.company); }
                 }, "×"));
             })) : h("p", { className: "text-[11px] text-surface-400" }, "No target companies yet. Add your first above.")),
@@ -299,11 +306,13 @@ function DashboardView(props) {
                   h("div", { className: "text-[11px] text-surface-400 truncate mt-0.5" }, c.role)),
                 h("div", { className: "flex items-center gap-2 shrink-0" },
                   tgt ? h("span", { className: "text-[12px] px-1.5 py-0.5 rounded-md bg-surface-700 text-surface-100 border border-surface-600" }, "• " + tgt.company) : null,
-                  h("span", { className: "text-[12px] px-1.5 py-0.5 rounded-md border " + sm.bg }, sm.label),
+                  h("span", { className: "inline-flex items-center gap-1.5 text-[12px] px-1.5 py-0.5 rounded-md border " + sm.bg },
+                    h("span", { className: "w-1.5 h-1.5 rounded-full shrink-0 " + sm.dot }),
+                    sm.label),
                   c.status !== "closed" ? h("button", {
-                    className: "px-2 py-1 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-[11px] font-medium",
-                    onClick: function () { onOpenDraft(c, "fresher_inquiry_review") }
-                  }, "Draft") : null));
+                    className: "min-h-[44px] md:min-h-0 px-2.5 py-1.5 md:px-2 md:py-1 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-[11px] font-medium",
+                    onClick: function () { onOpenDraft(c, c.status === "follow_up_due" ? "followup_bump" : "fresher_inquiry_review") }
+                  }, c.status === "follow_up_due" ? "Bump" : "Draft") : null));
             }))));
 }
 
@@ -527,8 +536,9 @@ function PipelineBoardView(props) {
                   h("div", { className: "flex items-center justify-between pt-2 border-t border-surface-600 mt-2" },
                     h("div", { className: "flex items-center gap-1" },
                       h("button", {
-                        className: "p-1 hover:bg-surface-700 text-surface-400 hover:text-surface-300 rounded",
+                        className: "min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 p-1 hover:bg-surface-700 text-surface-400 hover:text-surface-300 rounded flex items-center justify-center",
                         title: "LinkedIn",
+                        "aria-label": "Open LinkedIn for " + c.name,
                         onClick: function () { window.open(getLinkedInSearchUrl(c), "_blank") }
                       }, h(Icon, { name: "external", className: "w-3 h-3" })),
                       c.status !== "closed" ? h("button", {
@@ -542,15 +552,17 @@ function PipelineBoardView(props) {
                         }
                       }, c.status === "follow_up_due" ? "Bump" : (c.status === "bump_sent" ? "Bump Sent" : "Draft")) : null,
                       c.status === "follow_up_due" ? h("button", {
-                        className: "p-1 hover:bg-surface-700 text-surface-300 hover:text-surface-100 rounded border border-surface-600 text-[12px]",
+                        className: "min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 p-1 hover:bg-surface-700 text-surface-300 hover:text-surface-100 rounded border border-surface-600 text-[12px] flex items-center justify-center",
                         title: "Mark bump sent. Only use after you paste and send the bump on LinkedIn.",
+                        "aria-label": "Mark bump sent for " + c.name,
                         onClick: function () { moveStatus(c.id, "bump_sent", "Sent follow-up bump (Touch 2)"); }
                       }, h(Icon, { name: "check", className: "w-3 h-3" })) : null),
                     h("select", {
+                      "aria-label": "Status for " + c.name,
                       value: pendingMove[0] && pendingMove[0].contactId === c.id ? pendingMove[0].newStatus : c.status,
                       onMouseDown: function (e) { e.stopPropagation(); },
                       onChange: function (e) { handleStatusSelectChange(c.id, e.target.value) },
-                      className: "text-[12px] py-1 px-1.5 max-w-[100px]"
+                      className: "text-[12px] min-h-[44px] md:min-h-0 py-1 px-1.5 max-w-[100px]"
                     },
                       Object.keys(STATUS_META).map(function (sk) {
                         return h("option", { key: sk, value: sk }, STATUS_META[sk].label);
@@ -590,11 +602,15 @@ function isReviewNeeded(c) {
 
 // How many selected contacts are still visible under the current filters.
 // Bulk actions must only touch these; hidden selections stay untouched.
-function countVisibleSelected(selectedIds, visibleContacts) {
-  if (!selectedIds || !selectedIds.length || !visibleContacts) return 0;
+function getVisibleSelectedIds(selectedIds, visibleContacts) {
+  if (!selectedIds || !selectedIds.length || !visibleContacts) return [];
   return selectedIds.filter(function (id) {
     return visibleContacts.some(function (c) { return c.id === id; });
-  }).length;
+  });
+}
+
+function countVisibleSelected(selectedIds, visibleContacts) {
+  return getVisibleSelectedIds(selectedIds, visibleContacts).length;
 }
 
 function addTargetCompany(targets, name) {
@@ -786,9 +802,10 @@ function ContactsDirectoryView(props) {
   }
 
   function handleBulkStatus(newStatus) {
-    if (!selectedIds[0].length) return;
+    var visibleIds = getVisibleSelectedIds(selectedIds[0], filtered);
+    if (!visibleIds.length) return;
     var picked = contacts.map(function (c) {
-      if (selectedIds[0].indexOf(c.id) === -1) return c;
+      if (visibleIds.indexOf(c.id) === -1) return c;
       var newHist = (c.history || []).concat([{
         id: Date.now() + Math.random(),
         date: todayStr(),
@@ -828,18 +845,19 @@ function ContactsDirectoryView(props) {
       });
     });
     setContacts(picked);
-    showToast("Updated " + selectedIds[0].length + " contacts");
-    selectedIds[1]([]);
+    showToast("Updated " + visibleIds.length + " contacts");
+    selectedIds[1](selectedIds[0].filter(function (id) { return visibleIds.indexOf(id) === -1; }));
   }
 
   function handleBulkDelete() {
-    if (!selectedIds[0].length) return;
-    if (confirm("Delete " + selectedIds[0].length + " contacts permanently? This removes them and their history. You can undo right after from the toast.")) {
+    var visibleIds = getVisibleSelectedIds(selectedIds[0], filtered);
+    if (!visibleIds.length) return;
+    if (confirm("Delete " + visibleIds.length + " contacts permanently? This removes them and their history. You can undo right after from the toast.")) {
       var before = contacts;
-      var count = selectedIds[0].length;
-      setContacts(contacts.filter(function (c) { return selectedIds[0].indexOf(c.id) === -1 }));
+      var count = visibleIds.length;
+      setContacts(contacts.filter(function (c) { return visibleIds.indexOf(c.id) === -1 }));
       showToast("Deleted " + count + " contacts", { label: "Undo", onClick: function () { setContacts(before); } });
-      selectedIds[1]([]);
+      selectedIds[1](selectedIds[0].filter(function (id) { return visibleIds.indexOf(id) === -1; }));
     }
   }
 
@@ -887,7 +905,7 @@ function ContactsDirectoryView(props) {
             var isSel = personaFilter[0] === pt.key;
             return h("button", {
               key: pt.key,
-              className: "px-2.5 py-1 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 " +
+              className: "px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 " +
                 (isSel ? "bg-surface-100 text-surface-50" : "text-surface-400 hover:text-surface-100"),
               onClick: function () { personaFilter[1](pt.key) }
             },
@@ -973,20 +991,20 @@ function ContactsDirectoryView(props) {
         }, allPagedSelected ? "Deselect page" : "Select page")) : null),
 
     // Bulk Actions Bar
-    selectedIds[0].length > 0 ? h("div", { className: "card border-brand-500/30 p-3 flex items-center justify-between gap-3" },
-      h("span", { className: "text-xs font-medium text-brand-500 font-mono" },
-        selectedIds[0].length + " selected"),
-      h("div", { className: "flex items-center gap-2" },
+    countVisibleSelected(selectedIds[0], filtered) > 0 ? h("div", { className: "card border-brand-500/30 p-3 flex flex-wrap items-center justify-between gap-3" },
+      h("span", { className: "text-xs font-medium text-brand-500 font-mono tabular-nums" },
+        countVisibleSelected(selectedIds[0], filtered) + " selected"),
+      h("div", { className: "flex flex-wrap items-center gap-2" },
         h("button", {
-          className: "px-2.5 py-1 bg-surface-600 hover:bg-surface-600 text-surface-100 border border-surface-600 rounded text-[11px] font-medium",
+          className: "px-2.5 py-1 bg-surface-800 hover:bg-surface-700 text-surface-100 border border-surface-600 rounded text-[11px] font-medium",
           onClick: function () { handleBulkStatus("messaged") }
-        }, "Mark Messaged"),
+        }, "Mark messaged"),
         h("button", {
-          className: "px-2.5 py-1 bg-surface-600 hover:bg-surface-600 text-brand-500 border border-surface-600 rounded text-[11px] font-medium",
+          className: "px-2.5 py-1 bg-surface-800 hover:bg-surface-700 text-brand-500 border border-surface-600 rounded text-[11px] font-medium",
           onClick: function () { handleBulkStatus("follow_up_due") }
-        }, "Set Follow-Up"),
+        }, "Set follow-up"),
         h("button", {
-          className: "px-2.5 py-1 bg-surface-600 hover:bg-surface-600 text-brand-500 border border-brand-500 rounded text-[11px] font-medium",
+          className: "px-2.5 py-1 bg-surface-800 hover:bg-brand-50 text-brand-500 border border-brand-500 rounded text-[11px] font-medium",
           onClick: handleBulkDelete
         }, "Delete"),
         h("button", {
@@ -998,10 +1016,11 @@ function ContactsDirectoryView(props) {
     viewMode[0] === "list"
       ? h("div", { className: "card overflow-hidden" },
         // Table Column Header
-        h("div", { className: "bg-surface-950/80 px-4 py-2 border-b border-surface-600/60 grid grid-cols-12 gap-3 text-[11px] font-mono text-surface-400 items-center" },
+        h("div", { className: "bg-surface-950/80 px-4 py-2 border-b border-surface-600/60 hidden lg:grid lg:grid-cols-12 gap-3 text-[11px] text-surface-400 items-center" },
           h("div", { className: "col-span-4 flex items-center gap-2" },
             h("input", {
               type: "checkbox",
+              "aria-label": "Select all visible contacts",
               checked: allPagedSelected,
               onChange: toggleSelectAll,
               className: "rounded bg-surface-800 border-surface-600 text-brand-500"
@@ -1014,7 +1033,7 @@ function ContactsDirectoryView(props) {
 
         // Table Rows
         filtered.length === 0
-          ? h("div", { className: "py-12 flex flex-col items-center gap-3 text-surface-400 font-mono text-xs" },
+          ? h("div", { className: "py-12 flex flex-col items-center gap-3 text-surface-400 text-xs" },
               h("span", null, "No matching contacts found."),
               h("button", {
                 className: "px-3 py-1.5 rounded-md border border-surface-600/80 bg-surface-950 text-surface-300 hover:text-surface-100 text-xs font-medium",
@@ -1031,13 +1050,14 @@ function ContactsDirectoryView(props) {
 
             return h("div", {
               key: c.id,
-              className: "table-row-hover px-4 py-2 grid grid-cols-12 gap-3 items-center border-b border-surface-600/20 text-xs " +
-                (isSel ? "bg-brand-950/20" : "")
+              className: "table-row-hover px-4 py-3 lg:py-2 grid grid-cols-1 lg:grid-cols-12 gap-2 lg:gap-3 items-start lg:items-center border-b border-surface-600/20 text-xs " +
+                (isSel ? "bg-brand-50" : "")
             },
               // Col 1: Checkbox + Avatar + Name + Role
-              h("div", { className: "col-span-4 flex items-center gap-2 min-w-0" },
+              h("div", { className: "lg:col-span-4 flex items-center gap-2 min-w-0" },
                 h("input", {
                   type: "checkbox",
+                  "aria-label": "Select " + c.name,
                   checked: isSel,
                   onChange: function () { toggleSelect(c.id) },
                   className: "rounded bg-surface-800 border-surface-600 text-brand-500 shrink-0"
@@ -1052,49 +1072,59 @@ function ContactsDirectoryView(props) {
                   h("div", { className: "text-[11px] text-surface-400 truncate mt-0.5" }, c.role || "Role Pending"))),
 
               // Col 2: Company + Target Pill + Signal
-              h("div", { className: "col-span-3 min-w-0" },
+              h("div", { className: "lg:col-span-3 min-w-0" },
                 h("div", { className: "flex items-center gap-1.5 truncate" },
                   h(Icon, { name: "building", className: "w-3 h-3 text-surface-400 shrink-0" }),
                   h("span", { className: "font-medium text-surface-100 truncate" }, c.company || "Unspecified"),
-                  tgt ? h("span", { className: "text-[11px] px-1.5 py-0.2 rounded bg-surface-700 text-surface-100 border border-surface-600 font-mono shrink-0" }, "TARGET") : null),
-                h("div", { className: "text-[12px] text-surface-400 font-mono truncate mt-0.5" }, c.signal || c.notes || "No signal recorded")),
+                  tgt ? h("span", { className: "text-[11px] px-1.5 py-0.2 rounded bg-surface-700 text-surface-100 border border-surface-600 shrink-0" }, "Target") : null),
+                h("div", { className: "text-[12px] text-surface-400 truncate mt-0.5" }, c.signal || c.notes || "No signal recorded")),
 
               // Col 3: Unified Tier Badge
-              h("div", { className: "col-span-2" },
+              h("div", { className: "lg:col-span-2" },
                 h("span", { className: "text-xs px-2 py-0.5 rounded-md border " + tm.badge }, tierLabel)),
 
               // Col 4: Status Badge + Overdue Flag
-              h("div", { className: "col-span-2 flex items-center gap-1.5 flex-wrap" },
-                h("span", { className: "text-xs px-2 py-0.5 rounded-md border " + sm.bg }, sm.label),
+              h("div", { className: "lg:col-span-2 flex items-center gap-1.5 flex-wrap" },
+                h("span", { className: "inline-flex items-center gap-1.5 text-xs px-2 py-0.5 rounded-md border " + sm.bg },
+                  h("span", { className: "w-1.5 h-1.5 rounded-full shrink-0 " + sm.dot }),
+                  sm.label),
                 isOverdue ? h("span", { className: "text-[12px] text-brand-500 font-mono" }, "Overdue") : null),
 
               // Col 5: Actions
-              h("div", { className: "col-span-1 flex items-center justify-end gap-1" },
+              h("div", { className: "lg:col-span-1 flex items-center justify-end gap-1" },
                 h("div", { className: "hover-actions flex items-center gap-0.5" },
                   h("button", {
-                    className: "p-1 hover:bg-surface-800 text-surface-400 hover:text-surface-100 rounded",
+                    className: "min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 p-1 hover:bg-surface-800 text-surface-400 hover:text-surface-100 rounded flex items-center justify-center",
                     title: "LinkedIn",
+                    "aria-label": "Open LinkedIn for " + c.name,
                     onClick: function () { window.open(getLinkedInSearchUrl(c), "_blank") }
                   }, h(Icon, { name: "external", className: "w-3 h-3" })),
                   h("button", {
-                    className: "p-1 hover:bg-surface-800 text-surface-400 hover:text-surface-100 rounded",
+                    className: "min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 p-1 hover:bg-surface-800 text-surface-400 hover:text-surface-100 rounded flex items-center justify-center",
                     title: "Edit contact",
+                    "aria-label": "Edit " + c.name,
                     onClick: function () { onOpenDossier(c) }
                   }, h(Icon, { name: "edit", className: "w-3 h-3" })),
                   h("button", {
-                    className: "p-1 hover:bg-surface-700 text-surface-400 hover:text-brand-500 rounded",
+                    className: "min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 p-1 hover:bg-surface-700 text-surface-400 hover:text-brand-500 rounded flex items-center justify-center",
                     title: "Delete",
+                    "aria-label": "Delete " + c.name,
                     onClick: function () { handleDelete(c.id, c.name) }
                   }, h(Icon, { name: "trash", className: "w-3 h-3" }))),
                 c.status !== "closed" ? h("button", {
-                  className: "px-2.5 py-1 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-[11px] font-semibold shrink-0",
+                  className: "min-h-[44px] md:min-h-0 px-3 py-1.5 md:px-2.5 md:py-1 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-[11px] font-semibold shrink-0",
                   onClick: function () { onOpenDraft(c, c.status === "follow_up_due" ? "followup_bump" : null) }
                 }, c.status === "follow_up_due" ? "Bump" : "Draft") : null));
           }))
       // Alternative Cleaned Card Grid
       : h("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3" },
         filtered.length === 0
-          ? h("div", { className: "col-span-full py-12 text-center text-surface-400 card" }, "No matching contacts.")
+          ? h("div", { className: "col-span-full py-12 flex flex-col items-center gap-3 text-center text-surface-400 card text-xs" },
+              h("span", null, "No matching contacts found."),
+              h("button", {
+                className: "px-3 py-1.5 rounded-md border border-surface-600/80 bg-surface-950 text-surface-300 hover:text-surface-100 text-xs font-medium",
+                onClick: function () { clearSecondaryFilters(); search[1](""); personaFilter[1]("all"); }
+              }, "Clear all filters"))
           : paged.map(function (c) {
             var isSel = selectedIds[0].indexOf(c.id) !== -1;
             var tgt = getMatchTarget(c, targets);
@@ -1111,6 +1141,7 @@ function ContactsDirectoryView(props) {
                 h("div", { className: "flex items-center gap-2 min-w-0" },
                   h("input", {
                     type: "checkbox",
+                    "aria-label": "Select " + c.name,
                     checked: isSel,
                     onChange: function () { toggleSelect(c.id) },
                     className: "rounded bg-surface-700 border-surface-600 text-brand-500 shrink-0"
@@ -1126,30 +1157,35 @@ function ContactsDirectoryView(props) {
                 c.company ? h("div", { className: "flex items-center gap-1.5 truncate" },
                   h(Icon, { name: "building", className: "w-3 h-3 text-surface-400 shrink-0" }),
                   h("span", null, c.company),
-                  tgt ? h("span", { className: "text-[11px] px-1 py-0.2 bg-surface-700 text-surface-100 rounded border border-surface-600 font-mono" }, "TARGET") : null) : null,
-                c.signal ? h("div", { className: "text-[12px] font-mono text-surface-400 truncate" }, c.signal) : null),
+                  tgt ? h("span", { className: "text-[11px] px-1 py-0.2 bg-surface-700 text-surface-100 rounded border border-surface-600" }, "Target") : null) : null,
+                c.signal ? h("div", { className: "text-[12px] text-surface-400 truncate" }, c.signal) : null),
               h("div", { className: "flex items-center justify-between pt-2 border-t border-surface-600/40" },
                 h("div", { className: "flex items-center gap-1.5" },
-                  h("span", { className: "text-xs px-2 py-0.5 rounded-md border " + sm.bg }, sm.label),
+                  h("span", { className: "inline-flex items-center gap-1.5 text-xs px-2 py-0.5 rounded-md border " + sm.bg },
+                    h("span", { className: "w-1.5 h-1.5 rounded-full shrink-0 " + sm.dot }),
+                    sm.label),
                   isOverdue ? h("span", { className: "text-[12px] text-brand-500 font-mono" }, "Overdue") : null),
                 h("div", { className: "flex items-center gap-1" },
                   h("button", {
-                    className: "p-1 hover:bg-surface-800 text-surface-400 hover:text-surface-300 rounded",
+                    className: "min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 p-1 hover:bg-surface-800 text-surface-400 hover:text-surface-300 rounded flex items-center justify-center",
                     title: "LinkedIn",
+                    "aria-label": "Open LinkedIn for " + c.name,
                     onClick: function () { window.open(getLinkedInSearchUrl(c), "_blank") }
                   }, h(Icon, { name: "external", className: "w-3 h-3" })),
                   h("button", {
-                    className: "p-1 hover:bg-surface-800 text-surface-400 hover:text-surface-300 rounded",
+                    className: "min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 p-1 hover:bg-surface-800 text-surface-400 hover:text-surface-300 rounded flex items-center justify-center",
                     title: "Edit contact",
+                    "aria-label": "Edit " + c.name,
                     onClick: function () { onOpenDossier(c) }
                   }, h(Icon, { name: "edit", className: "w-3 h-3" })),
                   h("button", {
-                    className: "p-1 hover:bg-surface-700 text-surface-400 hover:text-brand-500 rounded",
+                    className: "min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 p-1 hover:bg-surface-700 text-surface-400 hover:text-brand-500 rounded flex items-center justify-center",
                     title: "Delete",
+                    "aria-label": "Delete " + c.name,
                     onClick: function () { handleDelete(c.id, c.name) }
                   }, h(Icon, { name: "trash", className: "w-3 h-3" })),
                   c.status !== "closed" ? h("button", {
-                    className: "px-2.5 py-1 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-[11px] font-semibold",
+                    className: "min-h-[44px] md:min-h-0 px-3 py-1.5 md:px-2.5 md:py-1 bg-surface-100 hover:bg-surface-200 text-surface-50 rounded-md text-[11px] font-semibold",
                     onClick: function () { onOpenDraft(c, c.status === "follow_up_due" ? "followup_bump" : null) }
                   }, c.status === "follow_up_due" ? "Bump" : "Draft") : null)));
           })),

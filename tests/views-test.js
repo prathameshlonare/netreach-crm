@@ -16,7 +16,7 @@ const state = { contacts: synthContacts, targets: [] };
 let api;
 try {
   api = loadChain(['js/crm-data.js', 'js/crm-icons.js', 'js/crm-views.js'],
-    '{ ContactsDirectoryView, PipelineBoardView, DashboardView, isReviewNeeded, countVisibleSelected: (typeof countVisibleSelected !== "undefined" ? countVisibleSelected : null), addTargetCompany: (typeof addTargetCompany !== "undefined" ? addTargetCompany : null), removeTargetCompany: (typeof removeTargetCompany !== "undefined" ? removeTargetCompany : null) }');
+    '{ ContactsDirectoryView, PipelineBoardView, DashboardView, isReviewNeeded, getVisibleSelectedIds: (typeof getVisibleSelectedIds !== "undefined" ? getVisibleSelectedIds : null), countVisibleSelected: (typeof countVisibleSelected !== "undefined" ? countVisibleSelected : null), addTargetCompany: (typeof addTargetCompany !== "undefined" ? addTargetCompany : null), removeTargetCompany: (typeof removeTargetCompany !== "undefined" ? removeTargetCompany : null) }');
 } catch (e) {
   check('crm-views.js loads in the sandbox', false, e.message);
   finish('views-test');
@@ -173,6 +173,9 @@ check('countVisibleSelected counts only on-screen contacts',
 check('countVisibleSelected is zero when every selected contact is filtered out',
   typeof api.countVisibleSelected === 'function' &&
   api.countVisibleSelected([99], [{ id: 1 }, { id: 2 }]) === 0);
+check('getVisibleSelectedIds returns only visible IDs',
+  typeof api.getVisibleSelectedIds === 'function' &&
+  JSON.stringify(api.getVisibleSelectedIds([1, 2, 99], [{ id: 2 }, { id: 3 }])) === '[2]');
 
 const closedContact = { id: 1, name: 'Closed Person', role: 'SRE', company: 'Acme', tier: 3,
   status: 'closed', needsReview: false, history: [] };

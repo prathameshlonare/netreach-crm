@@ -44,10 +44,10 @@ check('built virtual DOM tree with nodes', tree.nodes.length > 50, 'nodeCount=' 
 
 // Verify headers are present in strings
 const stringsJoined = tree.strings.join(' ');
-check('contains stage 1 header', stringsJoined.indexOf('SOURCING POOL') !== -1);
-check('contains stage 2 header', stringsJoined.indexOf('TARGET PERSONAS') !== -1);
-check('contains stage 3 header', stringsJoined.indexOf('OUTREACH LIFECYCLE') !== -1);
-check('contains stage 4 header', stringsJoined.indexOf('CONVERSIONS') !== -1);
+check('contains stage 1 header', stringsJoined.indexOf('Sourcing pool') !== -1);
+check('contains stage 2 header', stringsJoined.indexOf('Target personas') !== -1);
+check('contains stage 3 header', stringsJoined.indexOf('Outreach lifecycle') !== -1);
+check('contains stage 4 header', stringsJoined.indexOf('Conversions') !== -1);
 
 // Verify KPI metric badges rendered
 check('contains contacts metric label', stringsJoined.indexOf('Contacts') !== -1);

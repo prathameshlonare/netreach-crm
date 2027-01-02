@@ -6,7 +6,10 @@
 
 * {
   box-sizing: border-box;
-  font-family: var(--font-sans);
+}
+
+button, input, select, textarea {
+  font-family: inherit;
 }
 
 h1, h2, h3, h4 {
@@ -28,15 +31,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* View swap: short crossfade when a tab view mounts */
-main > div {
-  animation: viewIn 160ms var(--ease-out);
-}
-
-@keyframes viewIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+/* Tab swaps are instant (keyboard & 100+/day navigation never animates). */
 
 /* Scroll containment: inner scrollers never chain into the app shell */
 main, .sidebar-nav {
@@ -64,15 +59,16 @@ body::before {
 
 /* ---- Functional Interactions ---- */
 button, [role="button"] {
-  transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out), border-color 120ms var(--ease-out), transform 100ms var(--ease-out);
+  transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out), border-color 120ms var(--ease-out), transform 160ms var(--ease-out);
 }
 
 a {
   transition: color 120ms var(--ease-out);
 }
 
-button:active:not(:disabled) {
-  transform: scale(0.98);
+button:active:not(:disabled),
+[role="button"]:not(g):active {
+  transform: scale(0.97);
 }
 
 /* ---- Scrollbars — Clean, Minimal ---- */
@@ -148,36 +144,26 @@ dialog::backdrop {
   }
 }
 
-/* ---- Toast Notifications ---- */
+/* ---- Toast Notifications (interruptible CSS transition) ---- */
 .toast-anim {
-  animation: toastIn 150ms var(--ease-out), toastOut 200ms var(--ease-out) 2.8s forwards;
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 200ms var(--ease-out);
 }
 
-.toast-anim:hover,
-.toast-anim:focus-within {
-  animation-play-state: paused;
-}
-
-@keyframes toastIn {
-  from {
+@starting-style {
+  .toast-anim {
     opacity: 0;
     transform: translateY(8px);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
-@keyframes toastOut {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(4px);
-  }
+.toast-anim.toast-closing {
+  opacity: 0;
+  transform: translateY(4px);
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* ---- Status Badges (quiet surface; colour lives in dots) ---- */
@@ -205,7 +191,7 @@ dialog::backdrop {
   transition: box-shadow 150ms var(--ease-out);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .card:hover {
     box-shadow: var(--shadow-card-hover);
   }
@@ -276,24 +262,24 @@ select::picker(select) {
   max-width: min(320px, 90vw);
   font-size: 13px;
   transition:
-    display,
-    overlay,
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete,
     opacity 200ms var(--ease-out),
-    height 200ms var(--ease-out);
-  transition-behavior: allow-discrete;
+    transform 200ms var(--ease-out);
+  transform-origin: top center;
   opacity: 0;
-  height: 0;
+  transform: translateY(-4px) scale(0.98);
 }
 
 select:open::picker(select) {
   opacity: 1;
-  height: auto;
+  transform: translateY(0) scale(1);
 }
 
 @starting-style {
   select:open::picker(select) {
     opacity: 0;
-    height: 0;
+    transform: translateY(-4px) scale(0.98);
   }
 }
 
@@ -315,8 +301,10 @@ select option {
   color: var(--surface-100);
 }
 
-select option:hover {
-  background: var(--surface-700);
+@media (hover: hover) and (pointer: fine) {
+  select option:hover {
+    background: var(--surface-700);
+  }
 }
 
 select option:checked {
@@ -353,9 +341,11 @@ select option::checkmark {
   transition: background-color 100ms var(--ease-out), color 100ms var(--ease-out);
 }
 
-.sidebar-nav-item:hover {
-  background: color-mix(in srgb, var(--surface-800) 65%, transparent);
-  color: var(--surface-100);
+@media (hover: hover) and (pointer: fine) {
+  .sidebar-nav-item:hover {
+    background: color-mix(in srgb, var(--surface-800) 65%, transparent);
+    color: var(--surface-100);
+  }
 }
 
 .sidebar-nav-item.active {
@@ -408,7 +398,7 @@ button.sidebar-nav-item {
   transition: transform 120ms var(--ease-out), box-shadow 150ms var(--ease-out);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .kanban-card:hover {
     box-shadow: var(--shadow-card-hover);
   }
@@ -424,13 +414,21 @@ button.sidebar-nav-item {
   contain-intrinsic-size: 0 44px;
   transition: background-color 100ms var(--ease-out);
 }
-.table-row-hover:hover {
-  background-color: var(--surface-700) !important;
+@media (hover: hover) and (pointer: fine) {
+  .table-row-hover:hover {
+    background-color: var(--surface-700) !important;
+  }
+  .table-row-hover:hover .hover-actions,
+  .table-row-hover:focus-within .hover-actions {
+    opacity: 1;
+    visibility: visible;
+  }
 }
-.table-row-hover:hover .hover-actions,
-.table-row-hover:focus-within .hover-actions {
-  opacity: 1;
-  visibility: visible;
+@media (hover: none), (pointer: coarse) {
+  .hover-actions {
+    opacity: 1;
+    visibility: visible;
+  }
 }
 
 /* ---- Accessibility: skip link, Flow SVG focus ---- */
@@ -504,15 +502,16 @@ button.sidebar-nav-item {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
-  button:active:not(:disabled) { transform: none; }
+  button:active:not(:disabled), [role="button"]:not(g):active { transform: none; }
   .skip-link, .crm-flow-drawer { transition: none; }
   .modal-enter { animation: fadeReduced 120ms var(--ease-out) forwards !important; }
-  .toast-anim { animation: toastInReduced 150ms var(--ease-out), toastOutReduced 200ms var(--ease-out) 2.8s forwards !important; }
-  select::picker(select) { transition: opacity 120ms var(--ease-out) !important; }
+  .toast-anim { transform: none !important; transition: opacity 150ms var(--ease-out), visibility 150ms var(--ease-out) !important; }
+  select::picker(select) {
+    transform: none !important;
+    transition: display 120ms allow-discrete, overlay 120ms allow-discrete, opacity 120ms var(--ease-out) !important;
+  }
   select::picker-icon { transition: none !important; }
 }
 @keyframes fadeReduced { from { opacity: 0; } }
-@keyframes toastInReduced { from { opacity: 0; } }
-@keyframes toastOutReduced { to { opacity: 0; } }
 
 
